@@ -6,9 +6,14 @@ const out=document.getElementById('identifyResult'),file=document.getElementById
 if(!file||!code){out.textContent='写真とアクセスコードを入力してください。';return;}
 this.disabled=true;out.textContent='AI診断中…';
 try{
-const bitmap=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-const res=await fetch('/api/identify',{method:'POST',headers:{'Content-Type':'application/json','X-Access-Code':code},body:JSON.stringify({image:canvas.toDataURL('image/jpeg',0.85)})});
-const data=await res.json();if(!res.ok||!data.result)throw new Error(data.error||'診断結果を取得できませんでした');out.textContent=data.result;
+let stage='写真の読み込み';
+try {
+const img=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('写真を読み込めません'));reader.onload=()=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('JPEGまたはPNGの写真を選んでください'));im.src=reader.result;};reader.readAsDataURL(file);});
+stage='写真の変換';const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+stage='サーバー接続';const res=await fetch(new URL('/api/identify',location.href).href,{method:'POST',headers:{'Content-Type':'application/json','X-Access-Code':code},body:JSON.stringify({image:canvas.toDataURL('image/jpeg',0.85)})});
+stage='サーバー応答';const raw=await res.text();let data;try{data=JSON.parse(raw)}catch{throw new Error('APIがJSONを返していません（HTTP '+res.status+'）。公開先のWorker設定を確認してください');}if(!res.ok||!data.result)throw new Error(data.error||'診断結果を取得できませんでした');
+out.textContent=data.result;
+}catch(e){throw new Error(stage+'：'+e.message);}
 }catch(e){out.textContent='診断できませんでした：'+e.message;}finally{this.disabled=false;}
 };
 </script></html>
