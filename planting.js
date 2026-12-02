@@ -3,7 +3,10 @@
     {name: 'ベニバスモモ', aliases: '紅葉李 スモモ プラム 紫葉 prunus plum', file: 'plum'},
     {name: 'セイヨウトチノキ', aliases: '西洋栃の木 マロニエ aesculus chestnut', file: 'chestnut'},
     {name: 'シダ', aliases: '羊歯 しだ fern', file: 'fern'},
-    {name: 'スイセン', aliases: '水仙 すいせん narcissus daffodil', file: 'daffodil'}
+    {name: 'スイセン', aliases: '水仙 すいせん narcissus daffodil', file: 'daffodil'},
+    {name: 'クローバー', aliases: 'シロツメクサ 三つ葉 clover trifolium', file: 'clover'},
+    {name: 'デイジー（花）', aliases: 'デージー ヒナギク 雛菊 daisy', file: 'daisy'},
+    {name: 'ヒマワリ（花）', aliases: 'ひまわり 向日葵 sunflower helianthus', file: 'sunflower'}
   ];
   const get = (name) => document.getElementById('planting-' + name);
   const fileInput = get('file');
