@@ -1,10 +1,11 @@
 export default {async fetch(request, env) {
 const url=new URL(request.url);
-if(url.pathname!=="/api/identify") return env.ASSETS.fetch(request);
+if(url.pathname!=="/api/identify" && url.pathname!=="/api/planting") return env.ASSETS.fetch(request);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 if(request.method!=="POST") return reply({error:"POST required"},405);
 if(!env.OPENAI_API_KEY||!env.IDENTIFY_ACCESS_CODE) return reply({error:"AIの設定が未完了です"},503);
 if(request.headers.get("X-Access-Code")!==env.IDENTIFY_ACCESS_CODE) return reply({error:"アクセスコードが違います"},403);
+if(url.pathname==="/api/planting") return generatePlanting(request, env, reply);
 try {
 if(Number(request.headers.get("content-length"))>6000000) return reply({error:"画像が大きすぎます"},413);
 const raw=await request.text(); if(raw.length>6000000)return reply({error:"画像が大きすぎます"},413);
@@ -24,3 +25,72 @@ if (!res.ok) {
 const data=await res.json();const result=data.choices?.[0]?.message?.content;if(!result)return reply({error:"識別結果を取得できませんでした"},502);return reply({result});
 }catch{return reply({error:"画像の処理に失敗しました"},400);}
 }};
+
+async function generatePlanting(request, env, reply) {
+  const maxBytes = 6_000_000;
+  if (Number(request.headers.get('content-length')) > maxBytes) {
+    return reply({error: 'AIに送る写真が大きすぎます。'}, 413);
+  }
+
+  let input;
+  try {
+    const raw = await request.text();
+    if (raw.length > maxBytes) return reply({error: 'AIに送る写真が大きすぎます。'}, 413);
+    input = JSON.parse(raw);
+  } catch {
+    return reply({error: 'AIに送る写真を読み取れませんでした。'}, 400);
+  }
+
+  const {image, plant, x, y, size} = input ?? {};
+  const plants = ['ベニバスモモ', 'セイヨウトチノキ', 'シダ', 'スイセン', 'オリーブ', 'イロハモミジ（紅葉）'];
+  const jpegPrefix = 'data:image/jpeg;base64,';
+  if (!plants.includes(plant) || ![x, y, size].every(value =>
+    Number.isFinite(value) && value >= 0 && value <= 100
+  ) || typeof image !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) {
+    return reply({error: 'AIに送る写真または植木の指定を確認してください。'}, 400);
+  }
+
+  let bytes;
+  try {
+    bytes = Uint8Array.from(atob(image.slice(jpegPrefix.length)), char => char.charCodeAt(0));
+  } catch {
+    return reply({error: 'AIに送る写真の形式を確認してください。'}, 400);
+  }
+  if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) {
+    return reply({error: 'AIに送る写真の形式を確認してください。'}, 400);
+  }
+
+  const form = new FormData();
+  form.set('model', 'gpt-image-1.5');
+  form.set('image', new Blob([bytes], {type: 'image/jpeg'}), 'garden.jpg');
+  form.set('quality', 'medium');
+  form.set('size', 'auto');
+  form.set('input_fidelity', 'high');
+  form.set('prompt', [
+    '元の庭写真を編集し、指定した植木を地植えしたリアルな完成写真を1枚作る。',
+    'カメラ位置、画角、住宅、窓、外構、既存植栽、時間帯を維持し、追加する植木とその自然な影だけを描く。',
+    '植木の葉、樹形、幹は樹種らしく表現し、地面と自然に接地させる。鉢、文字、枠、比較パネルは描かない。',
+    `植木は「${plant}」。幹元は写真の左から${x}%、上から${y}%付近。植木の幅は写真の短辺の${size}%程度。`,
+    '指定位置が舗装や構造物に当たる場合は、元の景色を維持して最寄りの植えられる場所に配置する。'
+  ].join('\n'));
+
+  try {
+    const response = await fetch('https://api.openai.com/v1/images/edits', {
+      method: 'POST',
+      headers: {Authorization: 'Bearer ' + env.OPENAI_API_KEY},
+      body: form
+    });
+    const data = await response.json();
+    const image = data.data?.[0]?.b64_json;
+    if (response.ok && image) return reply({image});
+    if (response.status === 429 && data.error?.code === 'insufficient_quota') {
+      return reply({error: 'AI画像生成のAPI利用枠が不足しています。'}, 503);
+    }
+    if (response.status === 401 || response.status === 403) {
+      return reply({error: 'AI画像生成のAPI認証または利用権限を確認してください。'}, 503);
+    }
+  } catch {
+    return reply({error: 'AI画像生成サービスに接続できませんでした。'}, 502);
+  }
+  return reply({error: 'AIが画像を生成できませんでした。別の庭写真でお試しください。'}, 502);
+}

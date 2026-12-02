@@ -23,6 +23,13 @@
   const y = get('y');
   const size = get('size');
   const asset = plant => './images/planting/' + plant.file + '.webp';
+  const generateForm = get('generate-form');
+  const generateButton = get('generate');
+  const generateStatus = get('generate-status');
+  const result = get('result');
+  const generated = get('generated');
+  const onPages = location.hostname === 'uekinavi0024.github.io';
+  get('live-link').hidden = !onPages;
   let photoUrl;
   let revision = 0;
   let treeRevision = 0;
@@ -73,6 +80,7 @@
       tree.alt = plant.name;
       overlay.hidden = false;
       adjust.hidden = false;
+      generateForm.hidden = onPages;
       const scroll = list.scrollLeft;
       const restoreFocus = list.contains(document.activeElement);
       updateChoices();
@@ -113,6 +121,9 @@
       before.src = nextUrl;
       photo.src = nextUrl;
       editor.hidden = false;
+      result.hidden = true;
+      generated.removeAttribute('src');
+      generateStatus.textContent = '';
       showStatus('');
       if (!selected && treeRevision === 0) {
         selectPlant(catalog.find(plant => plant.file === 'olive'));
@@ -125,6 +136,45 @@
       showStatus('写真を読み込めませんでした。JPEGやPNGなど、別の写真を選んでください。');
     };
     candidate.src = nextUrl;
+  });
+
+  generateForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selected || !photo.naturalWidth || generateButton.disabled) return;
+    const sourceRevision = revision;
+    generateButton.disabled = true;
+    generateStatus.textContent = 'AIが庭のイメージを作成中です…';
+    try {
+      const scale = Math.min(1, 1536 / Math.max(photo.naturalWidth, photo.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(photo, 0, 0, canvas.width, canvas.height);
+      const response = await fetch('/api/planting', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-Access-Code': get('code').value.trim()},
+        body: JSON.stringify({
+          image: canvas.toDataURL('image/jpeg', 0.85),
+          plant: selected.name,
+          x: Number(x.value),
+          y: Number(y.value),
+          size: Number(size.value)
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      if (sourceRevision !== revision) return;
+      generated.src = 'data:image/png;base64,' + data.image;
+      result.hidden = false;
+      generateStatus.textContent = '植栽イメージができました。';
+    } catch (error) {
+      if (sourceRevision === revision) {
+        generateStatus.textContent = error.message.startsWith('AI') || error.message.includes('アクセスコード')
+          ? error.message : '画像を作成できませんでした。少し時間をおいてお試しください。';
+      }
+    } finally {
+      generateButton.disabled = false;
+    }
   });
 
   function limit(value, min, max) {
