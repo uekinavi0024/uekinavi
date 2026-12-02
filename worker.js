@@ -1,9 +1,12 @@
+import {searchWasteFacilities} from './waste-facilities.js';
+
 const plantingEnabled = false;
 
 export default {async fetch(request, env) {
 const url=new URL(request.url);
-if(url.pathname!=="/api/planting") return env.ASSETS.fetch(request);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
+if(url.pathname==="/api/waste-facilities") return searchWasteFacilities(request,url,reply);
+if(url.pathname!=="/api/planting") return env.ASSETS.fetch(request);
 if(!plantingEnabled) return reply({error:"植栽イメージは現在お休み中です。"},503);
 if(request.method!=="POST") return reply({error:"植栽イメージの作成にはPOSTが必要です"},405);
 if(!env.OPENAI_API_KEY||!env.IDENTIFY_ACCESS_CODE) return reply({error:"AIの設定が未完了です"},503);
