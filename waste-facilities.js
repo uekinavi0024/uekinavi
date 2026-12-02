@@ -1,7 +1,9 @@
+import facilityRows from './waste-facility-data.js';
+
 // Addresses identify the actual treatment facility, not the operator's head office.
 const prefectures = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split(' ');
 const ministrySource = 'https://www.maff.go.jp/chushi/kyoku/shizaitanka/attach/pdf/index-361.pdf#page=30';
-const facilities = [
+const tokushimaRows = [
   ['徳島市', '有限会社徳島興産 木材団地工場', '徳島市津田海岸町2番90号', '088-663-4467', 'https://www.tokushima-kousan.co.jp/standard.php'],
   ['徳島市', '有限会社徳島興産 論田工場', '徳島市論田町新開66-101', '088-663-1153', 'https://www.tokushimakousan.com/'],
   ['徳島市', 'バンドウクリエート株式会社 木材再生工場', '徳島市入田町月ノ宮8-1', '088-636-5277', ministrySource],
@@ -11,11 +13,17 @@ const facilities = [
   ['三好市', '株式会社明和クリーン 再資源化施設', '三好市山城町寺野字大休場956', '0883-86-3053', ministrySource],
   ['板野町', '有限会社矢野商会 再資源化施設', '板野郡板野町矢武字鏡松4-1', '088-672-1418', ministrySource],
   ['阿波市', '有限会社大塚クリーンリネス 再資源化施設', '阿波市阿波町北正広183', '0883-35-4466', ministrySource],
-].map(([municipality, name, address, phone, source]) => ({
-  prefecture: '徳島県',
+];
+
+const facilities = [
+  ...tokushimaRows.map(([municipality, name, address, phone, source]) =>
+    ['徳島県', municipality, name, '徳島県' + address, phone, source]),
+  ...facilityRows,
+].map(([prefecture, municipality, name, address, phone, source]) => ({
+  prefecture,
   municipality,
   name,
-  address: '徳島県' + address,
+  address,
   phone,
   source,
   checkedAt: '2026-12-02',
@@ -39,8 +47,9 @@ export function searchWasteFacilities(request, url, reply) {
   const regional = facilities.filter(facility => facility.prefecture === prefecture);
   const matches = regional.filter(facility => {
     if (!municipality) return true;
-    const locality = facility.address.slice(prefecture.length).split(facility.municipality)[0] + facility.municipality;
-    return [facility.municipality, locality].some(name => name.startsWith(municipality));
+    const address = normalize(facility.address.slice(prefecture.length));
+    const localAddress = address.slice(address.indexOf(facility.municipality));
+    return address.startsWith(municipality) || localAddress.startsWith(municipality);
   });
 
   // Purchase verification will be required before returning any additional records.
