@@ -30,6 +30,7 @@
   const generated = get('generated');
   const onPages = location.hostname === 'uekinavi0024.github.io';
   get('live-link').hidden = !onPages;
+  if (location.hash === '#sim') goPlant('sim');
   let photoUrl;
   let revision = 0;
   let treeRevision = 0;
