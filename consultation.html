@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>お庭の無料相談 | 植木ナビ</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#254b36;background:#f6f5ed}
+body{max-width:680px;margin:auto;padding:20px 16px 60px}
+a{color:#315d43} h1{font-size:clamp(1.55rem,6vw,2.35rem);line-height:1.25}
+form,article{background:#fff;border:1px solid #cfdbcc;border-radius:16px;padding:clamp(16px,4vw,28px);margin:16px 0}
+label{display:block;margin:12px 0}select,textarea,input:not([type=checkbox]){display:block;box-sizing:border-box;width:100%;max-width:100%;font:inherit;padding:10px;margin-top:6px;border:1px solid #6f8773;border-radius:8px;background:white;color:#254b36}
+textarea{min-height:105px}button{font:inherit;font-weight:700;color:white;background:#315d43;border:0;border-radius:9px;padding:10px 16px;margin:6px 6px 0 0;cursor:pointer;min-height:44px}
+button:disabled{opacity:.55} article p{white-space:pre-wrap;overflow-wrap:anywhere} img{max-width:100%;height:auto}
+#trap{position:absolute;left:-10000px} [hidden]{display:none!important}
+</style>
+<script src="/consultation.js" defer></script>
+</head>
+<body>
+<header><a href="/">植木ナビ ホーム</a></header>
+<main>
+<h1 id="title">お庭のお悩み無料相談</h1>
+<p id="status" role="status">受付状況を確認しています。</p>
+<div id="public-view" hidden>
+<p>造園経験のある運営者が、植木やお庭のお悩みにメールで回答します。会員登録は不要です。</p>
+<form id="consultation">
+<label>相談したい内容
+<select name="category" required>
+<option value="">選択してください</option>
+<option>植木の病気</option><option>害虫</option><option>剪定方法</option>
+<option>植木の育て方</option><option>庭づくり</option><option>その他</option>
+</select></label>
+<label>詳しい状況<textarea name="question" maxlength="4000" required placeholder="植木の名前や、いつ頃から気になっているか"></textarea></label>
+<label>写真（任意・1枚）<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<p>人物、表札、住所などが写っていない写真を添付してください。</p>
+<label>回答を受け取るメールアドレス<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<div id="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<details><summary>個人情報の取り扱い</summary><p>植木ナビ運営者が、相談への回答とその連絡のために入力内容を利用します。写真は相談の確認に利用します。回答の送信にメール配信サービスを利用します。Q&amp;Aへの掲載に同意いただいた場合は、個人を特定できる情報を取り除いた相談内容と回答を掲載することがあります。</p></details>
+<label><input name="privacy" type="checkbox" required> 個人情報の取り扱いに同意する</label>
+<label><input name="publication" type="checkbox"> 個人を特定できる情報を除いた相談内容と回答のQ&amp;A掲載に同意する（任意）</label>
+<button>相談を送信</button>
+</form>
+<section id="qa" hidden><h2>お庭のお悩みQ&amp;A</h2><div id="qa-list"></div></section>
+</div>
+<div id="admin-view" hidden>
+<form id="login">
+<label>管理者キー<input name="secret" type="password" autocomplete="off" required></label>
+<button>相談一覧を開く</button>
+</form>
+<div id="admin-controls" hidden>
+<button id="previous" type="button">前のページ</button>
+<button id="next" type="button">次のページ</button>
+<button id="logout" type="button">ログアウト</button>
+</div>
+<div id="admin-list"></div>
+</div>
+</main>
+</body>
+</html>

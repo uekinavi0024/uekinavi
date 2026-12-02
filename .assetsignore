@@ -7,3 +7,7 @@ README.md
 waste-facilities.js
 pro-waste-search-plan.md
 waste-facility-data.js
+
+consultation-worker.js
+migrations/
+tests/
