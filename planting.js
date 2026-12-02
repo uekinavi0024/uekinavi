@@ -14,10 +14,10 @@
   const search = get('search');
   const list = get('list');
   const stage = get('stage');
+  const before = get('before');
   const photo = get('photo');
   const overlay = get('overlay');
   const tree = get('tree');
-  const handle = get('handle');
   const adjust = get('adjust');
   const x = get('x');
   const y = get('y');
@@ -110,9 +110,13 @@
       }
       if (photoUrl) URL.revokeObjectURL(photoUrl);
       photoUrl = nextUrl;
+      before.src = nextUrl;
       photo.src = nextUrl;
       editor.hidden = false;
       showStatus('');
+      if (!selected && treeRevision === 0) {
+        selectPlant(catalog.find(plant => plant.file === 'olive'));
+      }
     };
     candidate.onerror = () => {
       URL.revokeObjectURL(nextUrl);
@@ -130,21 +134,23 @@
   overlay.addEventListener('pointerdown', event => {
     if (gesture || event.button !== 0) return;
     const bounds = stage.getBoundingClientRect();
-    const resizing = handle.contains(event.target);
+    const resizing = event.target.classList.contains('plant-handle');
     const originX = bounds.left + bounds.width * Number(x.value) / 100;
     const originY = bounds.top + bounds.height * Number(y.value) / 100;
     gesture = {id: event.pointerId, startX: event.clientX, startY: event.clientY,
       x: Number(x.value), y: Number(y.value), size: Number(size.value),
-      width: bounds.width, height: bounds.height, resizing, originX, originY,
-      distance: Math.max(1, Math.hypot(event.clientX - originX, event.clientY - originY))};
+      width: bounds.width, height: bounds.height, resizing,
+      dx: event.clientX - originX, dy: event.clientY - originY};
     overlay.setPointerCapture(event.pointerId);
   });
 
   overlay.addEventListener('pointermove', event => {
     if (event.pointerId !== gesture?.id) return;
     if (gesture.resizing) {
-      const distance = Math.hypot(event.clientX - gesture.originX, event.clientY - gesture.originY);
-      size.value = limit(gesture.size * distance / gesture.distance, 8, 95);
+      const {dx, dy, startX, startY} = gesture;
+      const delta = ((event.clientX - startX) * dx + (event.clientY - startY) * dy)
+        / Math.max(1, dx * dx + dy * dy);
+      size.value = limit(gesture.size * (1 + delta), 8, 95);
     } else {
       x.value = limit(gesture.x + (event.clientX - gesture.startX) / gesture.width * 100, 0, 100);
       y.value = limit(gesture.y + (event.clientY - gesture.startY) / gesture.height * 100, 0, 100);
@@ -155,14 +161,6 @@
   overlay.addEventListener('lostpointercapture', event => {
     if (gesture?.id === event.pointerId) gesture = undefined;
   });
-  handle.addEventListener('keydown', event => {
-    const step = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1}[event.key];
-    if (!step) return;
-    event.preventDefault();
-    size.value = limit(Number(size.value) + step, 8, 95);
-    render();
-  });
-
   search.addEventListener('input', () => {
     updateChoices();
     list.scrollLeft = 0;

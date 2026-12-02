@@ -84,12 +84,20 @@ body.homeview {
     #sim .plant-choice[aria-pressed=true]{border:2px solid #24683d;background:#e8f4e9}
     #sim .plant-choice img{width:84px;height:70px;object-fit:contain}
     #sim .plant-choice span{font-size:13px;text-align:center}
-    #sim .plant-stage{position:relative;width:fit-content;max-width:100%;margin:14px auto;overflow:hidden;isolation:isolate;background:#edf2ed;border-radius:10px}
-    #sim .plant-photo{display:block;width:auto;height:auto;max-width:100%;max-height:65vh;margin:0;border-radius:0}
-    #sim .plant-overlay{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab;user-select:none;outline:2px solid #278343}
+    #sim .plant-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:16px 0;background:#fff;border:1px solid #dce4dd;border-radius:10px;overflow:hidden}
+    #sim .plant-panel{min-width:0;margin:0}
+    #sim .plant-panel figcaption{text-align:center;background:#fff;padding:9px 4px;font-weight:700}
+    #sim .plant-stage{position:relative;overflow:hidden;isolation:isolate;background:#edf2ed}
+    #sim .plant-photo{display:block;width:100%;height:auto;margin:0;border-radius:0}
+    #sim .plant-overlay{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab;user-select:none;outline:1.5px solid #278343}
     #sim .plant-overlay img{display:block;width:100%;height:auto;margin:0;border-radius:0;pointer-events:none}
-    #sim .plant-handle{position:absolute;right:0;top:0;transform:translate(50%,-50%);width:44px;height:44px;min-width:0;min-height:0;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;cursor:nesw-resize;touch-action:none}
-    #sim .plant-handle::before{content:"";width:13px;height:13px;border:2px solid #278343;border-radius:50%;background:#fff}
+    #sim .plant-handle{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;min-width:0;min-height:0;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;cursor:nesw-resize;touch-action:none}
+    #sim .plant-handle[data-corner="tl"]{left:0;top:0;cursor:nwse-resize}
+    #sim .plant-handle[data-corner="tr"]{left:100%;top:0}
+    #sim .plant-handle[data-corner="bl"]{left:0;top:100%}
+    #sim .plant-handle[data-corner="br"]{left:100%;top:100%;cursor:nwse-resize}
+    #sim .plant-handle::before{content:"";width:12px;height:12px;border:1.5px solid #278343;border-radius:50%;background:#fff}
+    #sim .plant-overlay::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:60%;height:8%;left:20%;bottom:-4%;background:radial-gradient(ellipse,rgba(25,28,21,.35),transparent 72%)}
     #sim .plant-adjust{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:10px}
   </style>
   <label class="plant-field">庭の写真を選ぶ
@@ -104,13 +112,25 @@ body.homeview {
     </label>
     <div class="plant-list" id="planting-list" aria-label="植木の写真一覧" tabindex="0"></div>
     <p id="planting-empty" class="note" role="status" hidden>該当する植木がありません。</p>
-    <p class="note">一覧を横にスクロールできます。木をドラッグして移動し、右上の丸を引っ張って大きさを変えられます。</p>
-    <div id="planting-stage" class="plant-stage">
-      <img id="planting-photo" class="plant-photo" alt="選んだ庭の写真">
-      <div id="planting-overlay" class="plant-overlay" hidden>
-        <img id="planting-tree" alt="" draggable="false">
-        <button id="planting-handle" class="plant-handle" type="button" aria-label="植木の大きさを調整"></button>
-      </div>
+    <p class="note">一覧を横にスクロールできます。木をドラッグして移動し、緑の枠の四隅を引っ張って大きさを変えられます。</p>
+    <div class="plant-compare">
+      <figure class="plant-panel">
+        <figcaption>配置前</figcaption>
+        <img id="planting-before" class="plant-photo" alt="植木を置く前の庭の写真">
+      </figure>
+      <figure class="plant-panel">
+        <figcaption>配置後</figcaption>
+        <div id="planting-stage" class="plant-stage">
+          <img id="planting-photo" class="plant-photo" alt="植木を配置する庭の写真">
+          <div id="planting-overlay" class="plant-overlay" hidden>
+            <img id="planting-tree" alt="" draggable="false">
+            <span class="plant-handle" data-corner="tl" aria-hidden="true"></span>
+            <span class="plant-handle" data-corner="tr" aria-hidden="true"></span>
+            <span class="plant-handle" data-corner="bl" aria-hidden="true"></span>
+            <span class="plant-handle" data-corner="br" aria-hidden="true"></span>
+          </div>
+        </div>
+      </figure>
     </div>
     <div id="planting-adjust" class="plant-adjust" hidden>
       <label class="plant-field">左右<input id="planting-x" type="range" min="0" max="100" step="0.1" value="50"></label>
