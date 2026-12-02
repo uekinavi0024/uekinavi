@@ -1,12 +1,21 @@
 (() => {
-  const catalog = [
-    {name: 'ベニバスモモ', aliases: '紅葉李 スモモ プラム 紫葉 prunus plum', file: 'plum'},
-    {name: 'セイヨウトチノキ', aliases: '西洋栃の木 マロニエ aesculus chestnut', file: 'chestnut'},
-    {name: 'シダ', aliases: '羊歯 しだ fern', file: 'fern'},
-    {name: 'スイセン', aliases: '水仙 すいせん narcissus daffodil', file: 'daffodil'},
-    {name: 'オリーブ', aliases: 'オリーヴ 橄欖 olive olea europaea', file: 'olive'},
-    {name: 'イロハモミジ（紅葉）', aliases: 'イロハカエデ 紅葉 もみじ acer palmatum japanese maple', file: 'maple'}
-  ];
+  const photos = {
+    'ベニバスモモ': {file: 'plum', aliases: '紅葉李 スモモ プラム'},
+    'セイヨウトチノキ': {file: 'chestnut', aliases: '西洋栃の木 マロニエ'},
+    'オリーブ': {file: 'olive', aliases: 'オリーヴ 橄欖 olive'},
+    'イロハモミジ': {file: 'maple', aliases: 'イロハカエデ 紅葉 もみじ japanese maple'}
+  };
+  const treeCategories = new Set(['常緑広葉樹', '落葉広葉樹', '針葉樹・コニファー', '花木・低木', '果樹']);
+  // Use the same plant names and scientific names as the encyclopedia.
+  const catalog = plants
+    .filter(([name]) => treeCategories.has(categories[name]) || Object.hasOwn(photos, name))
+    .map(([name, scientific]) => ({name, scientific, ...photos[name]}));
+  for (const [name, scientific] of [
+    ['ベニバスモモ', 'Prunus cerasifera'],
+    ['セイヨウトチノキ', 'Aesculus hippocastanum']
+  ]) {
+    if (!catalog.some(plant => plant.name === name)) catalog.push({name, scientific, ...photos[name]});
+  }
   const get = (name) => document.getElementById('planting-' + name);
   const fileInput = get('file');
   const status = get('status');
@@ -33,7 +42,6 @@
   if (location.hash === '#sim') goPlant('sim');
   let photoUrl;
   let revision = 0;
-  let treeRevision = 0;
   let selected;
   let gesture;
 
@@ -45,7 +53,7 @@
   function updateChoices() {
     const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
     const matches = catalog.filter(plant => {
-      const words = normalize(plant.name + ' ' + plant.aliases);
+      const words = normalize([plant.name, plant.scientific, plant.aliases].join(' '));
       return terms.every(term => words.includes(term));
     });
     const choices = matches.map(plant => {
@@ -53,12 +61,22 @@
       button.type = 'button';
       button.className = 'plant-choice';
       button.setAttribute('aria-pressed', String(plant === selected));
-      const image = new Image();
-      image.src = asset(plant);
-      image.alt = '';
       const label = document.createElement('span');
       label.textContent = plant.name;
-      button.append(image, label);
+      if (plant.file) {
+        const image = new Image();
+        image.src = asset(plant);
+        image.alt = '';
+        button.append(image);
+      } else {
+        button.classList.add('plant-choice-text');
+      }
+      if (!plant.file && plant.scientific) {
+        const scientific = document.createElement('small');
+        scientific.textContent = plant.scientific;
+        label.append(scientific);
+      }
+      button.append(label);
       button.addEventListener('click', () => selectPlant(plant));
       return button;
     });
@@ -72,28 +90,26 @@
   }
 
   function selectPlant(plant) {
-    const version = ++treeRevision;
-    const preview = new Image();
-    preview.onload = () => {
-      if (version !== treeRevision) return;
-      selected = plant;
-      tree.src = preview.src;
+    selected = plant;
+    tree.hidden = !plant.file;
+    if (plant.file) {
+      tree.src = asset(plant);
       tree.alt = plant.name;
-      overlay.hidden = false;
-      adjust.hidden = false;
-      generateForm.hidden = onPages;
-      const scroll = list.scrollLeft;
-      const restoreFocus = list.contains(document.activeElement);
-      updateChoices();
-      list.scrollLeft = scroll;
-      if (restoreFocus) list.querySelector('[aria-pressed=true]')?.focus({preventScroll: true});
-      showStatus('');
-      render();
-    };
-    preview.onerror = () => {
-      if (version === treeRevision) showStatus('植木の写真を読み込めませんでした。');
-    };
-    preview.src = asset(plant);
+    } else {
+      tree.removeAttribute('src');
+      tree.alt = '';
+    }
+    overlay.classList.toggle('plant-marker', !plant.file);
+    overlay.hidden = false;
+    adjust.hidden = false;
+    generateForm.hidden = onPages;
+    get('selection').textContent = plant.name;
+    const scroll = list.scrollLeft;
+    const restoreFocus = list.contains(document.activeElement);
+    updateChoices();
+    list.scrollLeft = scroll;
+    if (restoreFocus) list.querySelector('[aria-pressed=true]')?.focus({preventScroll: true});
+    render();
   }
 
   function render() {
@@ -126,7 +142,7 @@
       generated.removeAttribute('src');
       generateStatus.textContent = '';
       showStatus('');
-      if (!selected && treeRevision === 0) {
+      if (!selected) {
         selectPlant(catalog.find(plant => plant.file === 'olive'));
       }
     };
@@ -157,6 +173,7 @@
         body: JSON.stringify({
           image: canvas.toDataURL('image/jpeg', 0.85),
           plant: selected.name,
+          scientific: selected.scientific,
           x: Number(x.value),
           y: Number(y.value),
           size: Number(size.value)

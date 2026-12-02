@@ -85,7 +85,10 @@ body.homeview {
     #sim .plant-choice{width:116px;flex:none;display:grid;grid-template-rows:72px auto;gap:4px;justify-items:center;align-items:center;padding:7px;color:#234032;background:#fff;border:1px solid #cbd6cc;border-radius:10px;scroll-snap-align:start}
     #sim .plant-choice[aria-pressed=true]{border:2px solid #24683d;background:#e8f4e9}
     #sim .plant-choice img{width:84px;height:70px;object-fit:contain}
-    #sim .plant-choice span{font-size:13px;text-align:center}
+    #sim .plant-choice span{font-size:13px;text-align:center;overflow-wrap:anywhere}
+    #sim .plant-choice-text{grid-template-rows:1fr}
+    #sim .plant-choice small{display:block;font-size:11px;font-weight:400;margin-top:4px}
+    #sim .plant-marker{aspect-ratio:3/4;outline-style:dashed;background:#36704726}
     #sim .plant-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin:16px 0;background:#fff;border:1px solid #dce4dd;border-radius:10px;overflow:hidden}
     #sim .plant-panel{min-width:0;margin:0}
     #sim .plant-panel figcaption{text-align:center;background:#fff;padding:9px 4px;font-weight:700}
@@ -114,7 +117,8 @@ body.homeview {
     </label>
     <div class="plant-list" id="planting-list" aria-label="植木の写真一覧" tabindex="0"></div>
     <p id="planting-empty" class="note" role="status" hidden>該当する植木がありません。</p>
-    <p class="note">一覧を横にスクロールできます。木をドラッグして移動し、緑の枠の四隅を引っ張って大きさを変えられます。</p>
+    <p class="note">一覧を横にスクロールできます。写真がない植木は緑の枠で位置と大きさを指定できます。</p>
+    <p class="note">選択中の植木 <strong id="planting-selection"></strong></p>
     <div class="plant-compare">
       <figure class="plant-panel">
         <figcaption>配置前</figcaption>

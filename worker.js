@@ -41,10 +41,12 @@ async function generatePlanting(request, env, reply) {
     return reply({error: 'AIに送る写真を読み取れませんでした。'}, 400);
   }
 
-  const {image, plant, x, y, size} = input ?? {};
-  const plants = ['ベニバスモモ', 'セイヨウトチノキ', 'シダ', 'スイセン', 'オリーブ', 'イロハモミジ（紅葉）'];
+  const {image, plant, scientific, x, y, size} = input ?? {};
+  const plantName = /^[\p{L}\p{M}\p{N}・ー（）()×' -]{1,80}$/u;
+  const hasScientificName = typeof scientific === 'string' && /^[\p{L}\p{M}\p{N}.×' -]{1,100}$/u.test(scientific);
   const jpegPrefix = 'data:image/jpeg;base64,';
-  if (!plants.includes(plant) || ![x, y, size].every(value =>
+  if (typeof plant !== 'string' || !plantName.test(plant) ||
+    ![x, y, size].every(value =>
     Number.isFinite(value) && value >= 0 && value <= 100
   ) || typeof image !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) {
     return reply({error: 'AIに送る写真または植木の指定を確認してください。'}, 400);
@@ -70,7 +72,7 @@ async function generatePlanting(request, env, reply) {
     '元の庭写真を編集し、指定した植木を地植えしたリアルな完成写真を1枚作る。',
     'カメラ位置、画角、住宅、窓、外構、既存植栽、時間帯を維持し、追加する植木とその自然な影だけを描く。',
     '植木の葉、樹形、幹は樹種らしく表現し、地面と自然に接地させる。鉢、文字、枠、比較パネルは描かない。',
-    `植木は「${plant}」。幹元は写真の左から${x}%、上から${y}%付近。植木の幅は写真の短辺の${size}%程度。`,
+    `植木は「${plant}」${hasScientificName ? `（学名 ${scientific}）` : ""}。幹元は写真の左から${x}%、上から${y}%付近。植木の幅は写真の短辺の${size}%程度。`,
     '指定位置が舗装や構造物に当たる場合は、元の景色を維持して最寄りの植えられる場所に配置する。'
   ].join('\n'));
 
