@@ -2,7 +2,7 @@ export default {async fetch(request, env) {
 const url=new URL(request.url);
 if(url.pathname!=="/api/identify" && url.pathname!=="/api/planting") return env.ASSETS.fetch(request);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
-if(request.method!=="POST") return reply({error:"POST required"},405);
+if(request.method!=="POST") return reply({error:url.pathname==="/api/planting" ? "植栽イメージの作成にはPOSTが必要です" : "POST required"},405);
 if(!env.OPENAI_API_KEY||!env.IDENTIFY_ACCESS_CODE) return reply({error:"AIの設定が未完了です"},503);
 if(request.headers.get("X-Access-Code")!==env.IDENTIFY_ACCESS_CODE) return reply({error:"アクセスコードが違います"},403);
 if(url.pathname==="/api/planting") return generatePlanting(request, env, reply);
@@ -63,11 +63,10 @@ async function generatePlanting(request, env, reply) {
   }
 
   const form = new FormData();
-  form.set('model', 'gpt-image-1.5');
+  form.set('model', 'gpt-image-2.6-flare');
   form.set('image', new Blob([bytes], {type: 'image/jpeg'}), 'garden.jpg');
   form.set('quality', 'medium');
   form.set('size', 'auto');
-  form.set('input_fidelity', 'high');
   form.set('prompt', [
     '元の庭写真を編集し、指定した植木を地植えしたリアルな完成写真を1枚作る。',
     'カメラ位置、画角、住宅、窓、外構、既存植栽、時間帯を維持し、追加する植木とその自然な影だけを描く。',
@@ -82,17 +81,24 @@ async function generatePlanting(request, env, reply) {
       headers: {Authorization: 'Bearer ' + env.OPENAI_API_KEY},
       body: form
     });
-    const data = await response.json();
-    const image = data.data?.[0]?.b64_json;
+    const data = await response.json().catch(() => null);
+    const image = data?.data?.[0]?.b64_json;
+    const code = data?.error?.code;
     if (response.ok && image) return reply({image});
-    if (response.status === 429 && data.error?.code === 'insufficient_quota') {
+    if (response.status === 429 && code === 'insufficient_quota') {
       return reply({error: 'AI画像生成のAPI利用枠が不足しています。'}, 503);
     }
-    if (response.status === 401 || response.status === 403) {
-      return reply({error: 'AI画像生成のAPI認証または利用権限を確認してください。'}, 503);
+    if ([401, 403, 404].includes(response.status) || code === 'model_not_found') {
+      return reply({error: 'AI画像生成のAPI認証またはモデルの利用権限を確認してください。'}, 503);
+    }
+    if (response.status === 429) {
+      return reply({error: 'AI画像生成の呼び出し上限に達しました。少し時間をおいてお試しください。'}, 503);
+    }
+    if (!response.ok) {
+      return reply({error: `AI画像生成APIでエラーが発生しました（HTTP ${response.status}）。`}, 502);
     }
   } catch {
     return reply({error: 'AI画像生成サービスに接続できませんでした。'}, 502);
   }
-  return reply({error: 'AIが画像を生成できませんでした。別の庭写真でお試しください。'}, 502);
+  return reply({error: 'AI画像生成APIから完成画像を取得できませんでした。'}, 502);
 }
