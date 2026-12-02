@@ -26,7 +26,7 @@
   const before = get('before');
   const photo = get('photo');
   const overlay = get('overlay');
-  const tree = get('tree');
+  const markerLabel = get('marker-label');
   const adjust = get('adjust');
   const x = get('x');
   const y = get('y');
@@ -42,6 +42,7 @@
   if (location.hash === '#sim') goPlant('sim');
   let photoUrl;
   let revision = 0;
+  let photoLoadVersion = 0;
   let selected;
   let gesture;
 
@@ -89,17 +90,17 @@
     status.hidden = !message;
   }
 
+  function clearResult() {
+    revision++;
+    result.hidden = true;
+    generated.removeAttribute('src');
+    generateStatus.textContent = '';
+  }
+
   function selectPlant(plant) {
+    if (selected !== plant) clearResult();
     selected = plant;
-    tree.hidden = !plant.file;
-    if (plant.file) {
-      tree.src = asset(plant);
-      tree.alt = plant.name;
-    } else {
-      tree.removeAttribute('src');
-      tree.alt = '';
-    }
-    overlay.classList.toggle('plant-marker', !plant.file);
+    markerLabel.textContent = plant.name;
     overlay.hidden = false;
     adjust.hidden = false;
     generateForm.hidden = onPages;
@@ -124,12 +125,12 @@
   fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
     if (!file) return;
-    const version = ++revision;
+    const version = ++photoLoadVersion;
     const nextUrl = URL.createObjectURL(file);
     const candidate = new Image();
     showStatus('写真を読み込み中…');
     candidate.onload = () => {
-      if (version !== revision) {
+      if (version !== photoLoadVersion) {
         URL.revokeObjectURL(nextUrl);
         return;
       }
@@ -138,9 +139,7 @@
       before.src = nextUrl;
       photo.src = nextUrl;
       editor.hidden = false;
-      result.hidden = true;
-      generated.removeAttribute('src');
-      generateStatus.textContent = '';
+      clearResult();
       showStatus('');
       if (!selected) {
         selectPlant(catalog.find(plant => plant.file === 'olive'));
@@ -148,7 +147,7 @@
     };
     candidate.onerror = () => {
       URL.revokeObjectURL(nextUrl);
-      if (version !== revision) return;
+      if (version !== photoLoadVersion) return;
       fileInput.value = '';
       showStatus('写真を読み込めませんでした。JPEGやPNGなど、別の写真を選んでください。');
     };
@@ -185,6 +184,7 @@
       generated.src = 'data:image/png;base64,' + data.image;
       result.hidden = false;
       generateStatus.textContent = '植栽イメージができました。';
+      result.scrollIntoView({block: 'nearest'});
     } catch (error) {
       if (sourceRevision === revision) {
         generateStatus.textContent = error.message.startsWith('AI') || error.message.includes('アクセスコード')
@@ -214,6 +214,7 @@
 
   overlay.addEventListener('pointermove', event => {
     if (event.pointerId !== gesture?.id) return;
+    clearResult();
     if (gesture.resizing) {
       const {dx, dy, startX, startY} = gesture;
       const delta = ((event.clientX - startX) * dx + (event.clientY - startY) * dy)
@@ -233,7 +234,10 @@
     updateChoices();
     list.scrollLeft = 0;
   });
-  [x, y, size].forEach(control => control.addEventListener('input', render));
+  [x, y, size].forEach(control => control.addEventListener('input', () => {
+    clearResult();
+    render();
+  }));
   photo.addEventListener('load', render);
   new ResizeObserver(render).observe(stage);
   updateChoices();
