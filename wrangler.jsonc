@@ -6,7 +6,11 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*", "/policies/*", "/plants", "/plants/*", "/sitemap.xml"
+      "/api/*",
+      "/policies/*",
+      "/plants",
+      "/plants/*",
+      "/sitemap.xml"
     ]
   },
   "keep_vars": true,
@@ -15,10 +19,23 @@
       "binding": "CONTRACTOR_DB",
       "database_name": "uekinavi-contractors",
       "database_id": "4a5c6db8-ce40-4bd0-a274-619bddfcfcbf"
+    },
+    {
+      "binding": "GARDEN_DB",
+      "database_name": "uekinavi-garden",
+      "database_id": "8db74638-af9c-40a9-8ffd-8670c3690e58"
     }
   ],
   "vars": {
     "CONTRACTOR_ENABLED": "1",
-    "CONTRACTOR_PRIVACY_URL": "/contractor-privacy.html"
+    "CONTRACTOR_PRIVACY_URL": "/contractor-privacy.html",
+    "CONSULTATION_ENABLED": "1",
+    "CONSULTATION_FROM": "植木ナビ <consultation@mail.uekinavi.com>",
+    "CONSULTATION_OPERATOR": "uekinavi.com@gmail.com"
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
   }
 }
