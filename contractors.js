@@ -70,6 +70,7 @@ function renderAccount(data) {
   for (const field of ['company', 'contact', 'prefecture', 'municipality', 'address', 'phone', 'intro']) {
     profile.elements[field].value = info[field];
   }
+  profile.elements.listed.checked = info.listed === true;
   profile.elements.areas.value = info.areas.join('\n');
   for (const box of profile.querySelectorAll('[name=services]')) box.checked = info.services.includes(box.value);
   photos = [...info.photos];
@@ -120,6 +121,7 @@ profile.onsubmit = event => {
     const input = Object.fromEntries(data);
     input.areas = data.get('areas').split(/\r?\n/).map(area => area.trim()).filter(Boolean);
     input.services = data.getAll('services');
+    input.listed = data.has('listed');
     input.acceptPrivacy = data.has('acceptPrivacy');
     input.photos = photos;
     const editing = Boolean(activeAccount);

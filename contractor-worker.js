@@ -1,5 +1,5 @@
 import {readBody} from './consultation-worker.js';
-import {prefectures} from './contractor-prefectures.js';
+import {prefectures, works} from './contractor-prefectures.js';
 
 const sessionCookie = '__Host-uekinavi_pro';
 const sessionLifetime = 7 * 24 * 3600;
@@ -45,7 +45,6 @@ async function tokenHash(request) {
 }
 
 const field = (value, max) => typeof value === 'string' && value.length <= max ? value.trim() : '';
-const works = ['剪定', '伐採・抜根', '草刈り', '植栽', '庭づくり', '外構', '消毒・病害虫対策', 'その他'];
 
 function validateProfile(input) {
   const company = field(input.company, 120);
@@ -64,7 +63,7 @@ function validateProfile(input) {
       !services.length || services.some(service => !works.includes(service)) ||
       photos.length > 3 || photos.some(photo => typeof photo !== 'string' || photo.length > 210000 ||
         !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) return null;
-  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos};
+  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos, listed: input.listed === true};
 }
 
 async function limited(db, request, kind, now) {
@@ -85,6 +84,48 @@ function accountView(row) {
   return {email: row.email, verification: row.verification, profile: JSON.parse(row.profile)};
 }
 
+async function searchDirectory(db, params) {
+  const prefecture = params.get('prefecture') || '';
+  const municipality = (params.get('municipality') || '').trim();
+  const service = params.get('service') || '';
+  const page = Number(params.get('page') || 1);
+  if (!prefectures.includes(prefecture) || municipality.length > 60 ||
+      (service && !works.includes(service)) || !Number.isSafeInteger(page) || page < 1 || page > 500) {
+    return fail('検索条件を確認してください。', 400);
+  }
+
+  const {results} = await db.prepare(`SELECT
+    json_extract(profile, '$.company') AS company,
+    json_extract(profile, '$.prefecture') AS prefecture,
+    json_extract(profile, '$.municipality') AS municipality,
+    json_extract(profile, '$.phone') AS phone,
+    json_extract(profile, '$.intro') AS intro,
+    json_extract(profile, '$.areas') AS areas,
+    json_extract(profile, '$.services') AS services
+    FROM contractors
+    WHERE verification = 'verified' AND json_extract(profile, '$.listed') = 1
+      AND (? = '' OR EXISTS (
+        SELECT 1 FROM json_each(profile, '$.services') WHERE value = ?
+      ))
+      AND EXISTS (
+        SELECT 1 FROM json_each(profile, '$.areas') AS area
+        WHERE instr(area.value, ?) > 0 AND (
+          instr(area.value, ?) = 1 OR (
+            json_extract(profile, '$.prefecture') = ? AND
+            NOT EXISTS (SELECT 1 FROM json_each(?) AS pref WHERE instr(area.value, pref.value) = 1)
+          )
+        )
+      )
+    ORDER BY company, id LIMIT 21 OFFSET ?`)
+    .bind(service, service, municipality, prefecture, prefecture, JSON.stringify(prefectures), (page - 1) * 20).all();
+  return json({
+    contractors: results.slice(0, 20).map(row => ({
+      ...row, areas: JSON.parse(row.areas), services: JSON.parse(row.services)
+    })),
+    more: results.length > 20 && page < 500
+  });
+}
+
 export async function handleContractors(request, env, url) {
   const route = url.pathname.slice('/api/contractors/'.length);
   const db = env.CONTRACTOR_DB;
@@ -95,6 +136,7 @@ export async function handleContractors(request, env, url) {
   if (!enabled) return fail('業者登録は現在準備中です。', 503);
 
   const method = request.method;
+  if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams);
   if (method !== 'GET' && request.headers.get('Origin') !== url.origin) return fail('サイトを開き直してください。', 403);
   const now = timestamp();
   const session = await tokenHash(request);

@@ -158,17 +158,20 @@ byId('next').onclick = () => loadAdmin(offset + 25).catch(error => statusText(er
 byId('logout').onclick = () => location.reload();
 
 async function start() {
+  const admin = location.hash === '#admin';
+  if (admin) byId('email-view').hidden = true;
   const status = await api('status');
   if (!status.consultation) {
-    statusText('お庭の無料相談は現在受け付けていません。');
+    if (admin) statusText('相談管理画面は現在利用できません。');
     return;
   }
-  if (location.hash === '#admin') {
+  if (admin) {
     byId('title').textContent = 'お庭相談の管理';
     byId('admin-view').hidden = false;
     statusText('');
     return;
   }
+  byId('email-view').hidden = true;
   byId('public-view').hidden = false;
   statusText('');
   const results = await api('qa');
@@ -181,4 +184,6 @@ async function start() {
     }
   }
 }
-start().catch(() => statusText('受付状況を確認できませんでした。時間をおいてお試しください。'));
+start().catch(() => {
+  if (location.hash === '#admin') statusText('受付状況を確認できませんでした。時間をおいてお試しください。');
+});
