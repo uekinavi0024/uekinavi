@@ -11,6 +11,48 @@ let page = 1;
 for (const value of prefectures) form.elements.prefecture.add(new Option(value));
 for (const value of works) form.elements.service.add(new Option(value));
 
+function reportForm(id) {
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '掲載内容・対応を通報する';
+  const form = document.createElement('form');
+  const reason = document.createElement('select');
+  reason.setAttribute('aria-label', '通報理由');
+  for (const value of ['掲載内容が事実と異なる', '不適切な勧誘・対応', '個人情報・権利の侵害', 'その他']) {
+    reason.add(new Option(value));
+  }
+  const detail = document.createElement('textarea');
+  detail.required = true;
+  detail.maxLength = 1000;
+  detail.setAttribute('aria-label', '通報の詳細');
+  detail.placeholder = '個人名や住所などを含めず、具体的な状況をご入力ください。';
+  const submit = document.createElement('button');
+  submit.textContent = '通報を送信';
+  const feedback = document.createElement('p');
+  feedback.setAttribute('role', 'status');
+  form.append(reason, detail, submit, feedback);
+  details.append(summary, form);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    try {
+      const response = await fetch('/api/contractors/report', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id, reason: reason.value, detail: detail.value})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      form.reset();
+      feedback.textContent = '通報を受け付けました。';
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  return details;
+}
+
 function contractorCard(contractor) {
   const card = document.createElement('article');
   const heading = document.createElement('h2');
@@ -33,6 +75,7 @@ function contractorCard(contractor) {
   const notice = document.createElement('p');
   notice.textContent = '見積もり・工事契約・お支払いは業者と直接ご確認ください。ご依頼前に、作業範囲と追加費用の条件をご確認ください。';
   card.append(phone, notice);
+  if (contractor.reportable) card.append(reportForm(contractor.id));
   return card;
 }
 

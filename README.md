@@ -28,3 +28,13 @@ Cloudflare Worker が `/plants`、`/plants/<和名>`、`/sitemap.xml` を HTML/X
 ## 規約の有効化
 
 法的確認を終えた5文書にのみ版番号を付けます。検証環境で `0003_policies.sql` を業者・相談の両方のD1に適用し、`CONTRACTOR_DB` の `policy_documents` に同じ版の5文書を登録します。検証環境の Worker に `POLICY_VERSION` を設定し、フッター・文書本文・登録と相談の送信時の必須チェックおよび `policy_consents` の記録を確認します。相談のメール受付には別途、上記「お庭のお悩み無料相談」の設定が必要です。本番の版番号設定は承認済み文書の登録と検証を終えた後に行います。既存の同意記録は推定で補完しません。
+
+## 業者の通報と掲載管理
+
+検証用の `CONTRACTOR_DB` に `migrations/0004_moderation.sql` を適用します。`MODERATOR_SECRET` に32バイト以上の暗号学的乱数をBase64URL化した管理者キーを設定し、`MODERATION_ENABLED=1` で有効にします。通報は検索結果から受け付け、`/contractor-moderation.html` で審査します。掲載停止は検索から除外し、登録解除はログインと既存セッションも無効にします。登録解除後も既存データを保存し、削除は確定した保管・削除方針に従います。
+
+## 造園資材・道具
+
+検証用の `CONTRACTOR_DB` に `migrations/0005_products.sql` を適用し、`PRODUCTS_ENABLED=1` と `MODERATOR_SECRET` を設定します。商品は `/product-admin.html` で下書き、追加、編集、公開、一覧からの削除を行います。商品名から調査する際は、メーカー資料を優先し、掲載者の推薦内容と画像の利用許可を確かめ、承認済み資料から各欄を入力してください。
+
+Amazonと楽天で発行された当サイト用リンクは各商品に設定します。参加承認・広告表示・画像の利用条件の確認を終えるまでは `AFFILIATE_APPROVED` を設定しません。商品価格は販売サイトで確認する運用です。

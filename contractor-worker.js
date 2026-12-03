@@ -1,3 +1,4 @@
+import {handleModeration, moderationReady} from './moderation-worker.js';
 import {policyVersion, recordConsent} from './policy-worker.js';
 import {readBody} from './consultation-worker.js';
 import {prefectures, works} from './contractor-prefectures.js';
@@ -85,7 +86,7 @@ function accountView(row) {
   return {email: row.email, verification: row.verification, profile: JSON.parse(row.profile)};
 }
 
-async function searchDirectory(db, params) {
+async function searchDirectory(db, params, moderated, reportable) {
   const prefecture = params.get('prefecture') || '';
   const municipality = (params.get('municipality') || '').trim();
   const service = params.get('service') || '';
@@ -96,6 +97,7 @@ async function searchDirectory(db, params) {
   }
 
   const {results} = await db.prepare(`SELECT
+    ${reportable ? 'id, 1 AS reportable,' : ''}
     json_extract(profile, '$.company') AS company,
     json_extract(profile, '$.prefecture') AS prefecture,
     json_extract(profile, '$.municipality') AS municipality,
@@ -105,6 +107,7 @@ async function searchDirectory(db, params) {
     json_extract(profile, '$.services') AS services
     FROM contractors
     WHERE verification = 'verified' AND json_extract(profile, '$.listed') = 1
+      ${moderated ? 'AND id NOT IN (SELECT contractor_id FROM contractor_restrictions)' : ''}
       AND (? = '' OR EXISTS (
         SELECT 1 FROM json_each(profile, '$.services') WHERE value = ?
       ))
@@ -137,7 +140,10 @@ export async function handleContractors(request, env, url) {
   if (!enabled) return fail('業者登録は現在準備中です。', 503);
 
   const method = request.method;
-  if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams);
+  const moderated = env.MODERATION_ENABLED === '1';
+  const activeAccount = moderated ? "AND id NOT IN (SELECT contractor_id FROM contractor_restrictions WHERE state = 'revoked')" : '';
+  if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams, moderated, moderationReady(env));
+  if (route === 'report' || route.startsWith('moderation/')) return handleModeration(request, env, url, limited);
   if (method !== 'GET' && request.headers.get('Origin') !== url.origin) return fail('サイトを開き直してください。', 403);
   const now = timestamp();
   const session = await tokenHash(request);
@@ -153,7 +159,7 @@ export async function handleContractors(request, env, url) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' ||
         password.length < 12 || password.length > 128) return fail('メールアドレスと12文字以上のパスワードを確認してください。', 400);
     if (route === 'login') {
-      const row = await db.prepare('SELECT * FROM contractors WHERE email = ?').bind(email).first();
+      const row = await db.prepare(`SELECT * FROM contractors WHERE email = ? ${activeAccount}`).bind(email).first();
       const hash = await passwordHash(password, row?.password_salt || '0'.repeat(32));
       if (!row || !equalHash(hash, row.password_hash)) return fail('メールアドレスかパスワードを確認してください。', 401);
       return json(accountView(row), 200, await createSession(db, row.id, now, session));
@@ -183,7 +189,7 @@ export async function handleContractors(request, env, url) {
   if (route !== 'profile' || !['GET', 'PUT'].includes(method)) return fail('ページが見つかりません。', 404);
   const row = session && await db.prepare(`SELECT contractors.* FROM contractors
     JOIN contractor_sessions ON contractors.id = contractor_sessions.contractor_id
-    WHERE token_hash = ? AND expires_at > ?`).bind(session, now).first();
+    WHERE token_hash = ? AND expires_at > ? ${activeAccount}`).bind(session, now).first();
   if (!row) return fail('ログインしてください。', 401);
   if (method === 'GET') return json(accountView(row));
   const input = await readBody(request, 670000);
@@ -196,7 +202,7 @@ export async function handleContractors(request, env, url) {
   const changed = email !== row.email || identityFields.some(key => profile[key] !== previous[key]);
   const updated = await db.prepare(`UPDATE contractors SET profile = ?, updated_at = ?, email = ?,
     verification = CASE WHEN ? THEN 'pending' ELSE verification END
-    WHERE id = ? AND profile = ? AND email = ? AND NOT EXISTS
+    WHERE id = ? AND profile = ? AND email = ? ${activeAccount} AND NOT EXISTS
       (SELECT 1 FROM contractors WHERE email = ? AND id <> ?)
     RETURNING email, verification, profile`)
     .bind(JSON.stringify(profile), now, email, Number(changed), row.id, row.profile, row.email, email, row.id).first();

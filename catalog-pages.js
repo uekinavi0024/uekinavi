@@ -67,6 +67,7 @@ ${photoMarkup(photo, name)}
 <nav aria-label="庭のお手入れ">
 <ul><li><a href="/find-contractors.html">近くの造園業者を探す</a></li>
 <li><a href="/consultation.html">お庭の無料相談</a></li>
+<li><a href="/products.html?category=%E5%89%AA%E5%AE%9A%E3%81%B0%E3%81%95%E3%81%BF">関連する造園資材・道具</a></li>
 <li><a href="/#care">今月のお手入れ</a></li></ul></nav>`, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [

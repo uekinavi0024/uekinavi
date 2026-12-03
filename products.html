@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>造園資材・道具｜植木ナビ.com</title>
+<style>
+body{max-width:760px;margin:auto;padding:16px;color:#203d30;background:#f5f5ed;font:16px/1.65 system-ui,sans-serif}
+h1{font-size:clamp(24px,6vw,38px)}
+a{color:#27543a}
+article{padding:16px;background:white;border-radius:14px;margin:16px 0;overflow-wrap:anywhere}
+img{display:block;width:auto;max-width:100%;max-height:340px;object-fit:contain}
+select,input,textarea,button{padding:8px;font:inherit;min-height:44px;max-width:100%;box-sizing:border-box}
+label{display:block}
+form p label input:not([type=checkbox]),textarea{width:100%}
+</style>
+<script type="module" src="/products.js"></script>
+</head>
+<body>
+<main>
+<a href="/">植木ナビ.com</a>
+<h1>造園資材・道具</h1>
+<p id="disclosure" hidden></p>
+<div id="catalog" hidden>
+<label>カテゴリー <select id="category"><option value="">すべて</option></select></label>
+<div id="results"></div>
+</div>
+<p id="status" role="status"></p>
+</main>
+</body>
+</html>

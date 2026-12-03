@@ -14,7 +14,7 @@ export function consultationReady(env) {
     env.CONSULTATION_SECRET?.length >= 43);
 }
 
-async function authorized(request, secret) {
+export async function authorized(request, secret) {
   const value = request.headers.get('Authorization') || '';
   const encoder = new TextEncoder();
   const hash = async text => new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(text)));

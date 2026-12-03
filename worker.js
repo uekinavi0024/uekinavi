@@ -1,3 +1,4 @@
+import {handleProducts} from './products-worker.js';
 import {servePolicy} from './policy-worker.js';
 import {serveCatalog} from './catalog-pages.js';
 import {handleContractors} from './contractor-worker.js';
@@ -13,6 +14,10 @@ const url=new URL(request.url);
 if (url.pathname === "/sitemap.xml" || url.pathname === "/plants" || url.pathname.startsWith("/plants/")) return serveCatalog(request, url);
 if (url.pathname.startsWith("/policies/")) return servePolicy(request, env, url);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
+if (url.pathname.startsWith("/api/products/")) {
+  try { return await handleProducts(request, env, url); }
+  catch { return reply({error:"処理できませんでした。時間をおいてお試しください。"},503); }
+}
 if(url.pathname.startsWith("/api/contractors/")) {
   try { return await handleContractors(request, env, url); }
   catch { return reply({error:"処理できませんでした。時間をおいてお試しください。"},503); }
