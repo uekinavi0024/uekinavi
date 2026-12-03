@@ -4,6 +4,7 @@ const byId = id => document.getElementById(id);
 const statusText = value => { byId('status').textContent = value; };
 let policyVersion;
 let offset = 0;
+let requestId;
 
 async function api(path, data) {
   const headers = {};
@@ -59,6 +60,7 @@ async function encodePhoto(file) {
   } finally { bitmap.close(); }
 }
 
+byId('consultation').addEventListener('input', () => { requestId = undefined; });
 byId('consultation').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -67,13 +69,16 @@ byId('consultation').addEventListener('submit', async event => {
   submit.disabled = true;
   statusText('送信しています。');
   try {
+    requestId ??= crypto.randomUUID();
     await api('consultations', {
+      requestId,
       category: data.get('category'), email: data.get('email'),
       question: data.get('question'), photo: await encodePhoto(data.get('photo')),
       acceptPrivacy: data.has('privacy'), publicationConsent: data.has('publication'),
       website: data.get('website'), policyVersion
     });
     form.reset();
+    requestId = undefined;
     form.hidden = true;
     statusText('相談を受け付けました。運営者からの回答は、入力したメールアドレスにお送りします。');
   } catch (error) { statusText(error.message); }
@@ -107,6 +112,7 @@ async function loadAdmin(page = 0) {
       element('p', new Date(item.created_at * 1000).toLocaleString('ja-JP', {timeZone:'Asia/Tokyo'})),
       element('p', item.email), element('p', item.question),
       element('p', '運営者への通知　' + mail(item.new_sent, item.new_status)));
+    if (item.receipt_queued) card.append(element('p', 'お客様への受付メール　' + mail(item.receipt_sent, item.receipt_status)));
     if (item.has_photo) appendButton(card, '写真を確認', async () => {
       if (card.querySelector('img')) return;
       const image = element('img');

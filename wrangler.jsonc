@@ -25,6 +25,7 @@
     "REVIEWS_ENABLED": "1",
     "CONTRACTOR_PRIVACY_URL": "/contractor-privacy.html",
     "CONSULTATION_ENABLED": "1",
+    "CONSULTATION_BUSINESS_DAYS": "weekdays-excluding-jp-holidays",
     "CONSULTATION_FROM": "植木ナビ <consultation@mail.uekinavi.com>",
     "CONSULTATION_OPERATOR": "uekinavi.com@gmail.com"
   },

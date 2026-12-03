@@ -16,7 +16,7 @@ const tokushimaRows = [
   ['阿波市', '有限会社大塚クリーンリネス 再資源化施設', '阿波市阿波町北正広183', '0883-35-4466', ministrySource],
 ];
 
-const facilities = [
+const facilityRecords = [
   ...tokushimaRows.map(([municipality, name, address, phone, source]) =>
     ['徳島県', municipality, name, '徳島県' + address, phone, source]),
   ...facilityRows,
@@ -32,6 +32,23 @@ const facilities = [
 }));
 
 const normalize = value => value.normalize('NFKC').replace(/\s+/gu, '');
+
+const bySite = new Map();
+for (const facility of facilityRecords) {
+  const normalizedAddress = normalize(facility.address).replace(/[‐‑–―−ー]/gu, '-');
+  const key = [facility.prefecture, normalize(facility.name), normalizedAddress].join('/');
+  const previous = bySite.get(key);
+  if (!previous || facility.checkedAt >= previous.checkedAt) bySite.set(key, facility);
+}
+const facilities = [...bySite.values()];
+
+export function wasteRegions() {
+  return prefectures.map(name => ({
+    name,
+    facilities: facilities.filter(facility => facility.prefecture === name && facility.source)
+  })).filter(region => region.facilities.length >= 5);
+}
+
 
 export function searchWasteFacilities(request, url, reply) {
   if (request.method !== 'GET') return reply({error: 'GETで検索してください。'}, 405);

@@ -1,15 +1,18 @@
+import {guides} from './garden-guides.js';
+import {wasteRegions} from './waste-facilities.js';
 import './catalog-data.js';
 import './catalog-care.js';
 import './catalog-photos.js';
 
 const origin = 'https://uekinavi.com';
 const {plants, categories, info} = globalThis.plantCatalog;
+const byGenus = Map.groupBy(plants, plant => (plant[1] ?? "").split(" ")[0]);
 const byName = new Map(plants.map(plant => [plant[0], plant]));
 const plantPath = name => '/plants/' + encodeURIComponent(name);
-const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
+export const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[character]);
 
-function page(title, description, path, body, schema) {
+export function page(title, description, path, body, schema, section = ['植木図鑑', '/plants']) {
   const structured = schema
     ? '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>'
     : '';
@@ -30,7 +33,7 @@ figure{margin:24px 0}
 img{display:block;max-width:100%;max-height:440px;border-radius:12px}
 figcaption{font-size:.875rem;margin-top:6px}
 </style>${structured}</head>
-<body><main><nav aria-label="パンくず"><a href="/">植木ナビ.com</a> / <a href="/plants">植木図鑑</a></nav>
+<body><main><nav aria-label="パンくず"><a href="/">植木ナビ.com</a> / <a href="${escape(section[1])}">${escape(section[0])}</a></nav>
 ${body}</main></body></html>`;
 }
 
@@ -38,7 +41,7 @@ function photoMarkup(photo, name) {
   if (!photo) return '<p>写真準備中です。</p>';
   const [image, author, license, source, taxon, reference, specimen] = photo;
   const label = specimen ? '標本写真' : reference ? '参考写真' : '写真';
-  return `<figure><img src="${escape(image)}" alt="${escape((reference || specimen) ? taxon + 'の' + label : name + 'の写真')}" referrerpolicy="no-referrer">
+  return `<figure><img src="${escape(image)}" alt="${escape((reference || specimen) ? taxon + 'の' + label : name + 'の写真')}" decoding="async" referrerpolicy="no-referrer">
 <figcaption>${escape(label + '（' + taxon + '） · ' + author)}
 · <a href="${escape(source)}">出典</a> · <a href="${escape(license)}">ライセンス</a></figcaption></figure>`;
 }
@@ -52,6 +55,8 @@ function detailPage(plant) {
   const taxonomy = [scientific, family, classification].filter(Boolean).map(escape).join(' ｜ ');
   const description = name + '（' + scientific + '）。' + care.description + ' 剪定の目安：' + care.timing;
   const path = plantPath(name);
+  const genus = scientific?.split(' ')[0];
+  const relatives = genus ? (byGenus.get(genus) ?? []).filter(record => record[0] !== name).slice(0, 4) : [];
   return page(name + 'の特徴・剪定時期と手入れ', description, path, `
 <article>
 <h1>${escape(name)}</h1><p>${taxonomy}</p>
@@ -64,12 +69,14 @@ ${photoMarkup(photo, name)}
 <p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
 <h2>植木の価格相場</h2>
 <p>樹高や鉢・根鉢の大きさ、品種、運搬・植え付けの有無で価格が変わります。この樹種の確認済み相場は準備中です。</p>
+${relatives.length ? '<h2>同じ属の植木</h2><ul>' + relatives.map(([related]) =>
+  `<li><a href="${plantPath(related)}">${escape(related)}</a></li>`).join('') + '</ul>' : ''}
 </article>
 <nav aria-label="庭のお手入れ">
 <ul><li><a href="/find-contractors.html">近くの造園業者を探す</a></li>
 <li><a href="/consultation.html">お庭の無料相談</a></li>
 <li><a href="/products.html?category=%E5%89%AA%E5%AE%9A%E3%81%B0%E3%81%95%E3%81%BF">関連する造園資材・道具</a></li>
-<li><a href="/#care">今月のお手入れ</a></li></ul></nav>`, {
+<li><a href="/#care">今月のお手入れ</a></li><li><a href="/guides/tree-pruning-prices">剪定料金の見方と見積もりの比べ方</a></li></ul></nav>`, {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: '植木ナビ.com', item: origin + '/' },
@@ -79,8 +86,62 @@ ${photoMarkup(photo, name)}
   });
 }
 
+export function contractorPage(item, id) {
+  const path = '/pro/' + id;
+  const avatar = item.avatar ? '/api/contractors/directory/' + id + '/avatar' : '/icon-v16.svg';
+  const phone = item.phone?.replace(/[^+0-9]/g, '');
+  return page(item.company, `${item.prefecture}${item.municipality}の造園業者。対応地域・仕事内容・お問い合わせ先を確認できます。`, path,
+    `<article><h1><img src="${escape(avatar)}" width="48" height="48" alt="" style="display:inline-block;vertical-align:middle;object-fit:cover;border-radius:50%;margin-inline-end:8px">${escape(item.company)}</h1>
+    <p>所在地：${escape(item.prefecture + item.municipality)}</p>
+    <p>対応地域：${escape(item.areas.join('、'))}</p>
+    <p>仕事内容：${escape(item.services.join('、'))}</p>
+    ${item.intro ? `<p style="white-space:pre-wrap">${escape(item.intro)}</p>` : ''}
+    ${phone ? `<p><a href="tel:${escape(phone)}">電話で問い合わせる ${escape(item.phone)}</a></p>` : ''}
+    <p><a href="/operator-intake.html?contractor=${escape(id)}">この業者への依頼を送る</a></p></article>`,
+    null, ['造園業者を探す', '/find-contractors']);
+}
+
+const regions = wasteRegions();
+const wastePath = name => '/wood-waste/' + encodeURIComponent(name);
+const wasteSection = ['木くず処分場一覧', '/wood-waste'];
+
+function wastePage(region) {
+  if (!region) return page('木くず処分場を都道府県から探す',
+    '木くず処分場の施設名、所在地、電話、出典を地域別に確認できます。', '/wood-waste',
+    '<h1>木くず処分場を都道府県から探す</h1><ul>' +
+    regions.map(({name, facilities}) => `<li><a href="${wastePath(name)}">${escape(name)}の木くず処分場（${facilities.length}件）</a></li>`).join('') +
+    '</ul><p><a href="/#waste">市町村名で検索する</a> · <a href="/guides/disposing-of-pruning-waste">剪定枝・伐採木の処分先の調べ方</a></p>', null, wasteSection);
+
+  const {name, facilities} = region;
+  const groups = Map.groupBy(facilities, facility => facility.municipality);
+  const listings = [...groups].map(([municipality, localFacilities]) =>
+    `<section><h2>${escape(municipality)}</h2><ul>${localFacilities.map(facility => {
+      const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(facility.name + ' ' + facility.address);
+      const phone = facility.phone?.replace(/[^+0-9]/g, '');
+      return `<li><strong>${escape(facility.name)}</strong><br>${escape(facility.address)}<br>
+        ${phone ? `<a href="tel:${escape(phone)}">${escape(facility.phone)}</a> · ` : ''}
+        <a href="${escape(map)}">地図</a> · <a href="${escape(facility.source)}">出典</a>
+        <br><small>資料の確認日 ${escape(facility.checkedAt)}</small></li>`;
+    }).join('')}</ul></section>`).join('');
+  const title = name + 'の木くず処分場一覧';
+  const path = wastePath(name);
+  return page(title, `${name}の木くず処分場${facilities.length}件。市町村ごとに施設名・住所・電話番号・地図・出典を掲載しています。`,
+    path, `<h1>${escape(title)}</h1><p>${facilities.length}件を市町村別に掲載しています。</p>
+    <p>剪定枝・伐採木・根株の受入可否、一般の方の持ち込み、営業時間、料金は搬入前に施設へ確認してください。</p>
+    ${listings}<p><a href="/#waste">木くず処分場検索</a></p>`, {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        {'@type': 'ListItem', position: 1, name: '植木ナビ.com', item: origin + '/'},
+        {'@type': 'ListItem', position: 2, name: wasteSection[0], item: origin + '/wood-waste'},
+        {'@type': 'ListItem', position: 3, name: title, item: origin + path}
+      ]
+    }, wasteSection);
+}
+
 function sitemap() {
-  const paths = ['/', '/documents', '/find-contractors', '/contractors?view=register', '/plants', ...plants.map(([name]) => plantPath(name))];
+  const paths = ['/', '/documents', '/find-contractors', '/contractors?view=register', '/plants', '/wood-waste', '/guides',
+    ...guides.map(({slug}) => '/guides/' + slug),
+    ...regions.map(region => wastePath(region.name)), ...plants.map(([name]) => plantPath(name))];
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     paths.map(path => '  <url><loc>' + escape(origin + path) + '</loc></url>').join('\n') + '\n</urlset>';
@@ -93,6 +154,31 @@ export function serveCatalog(request, url) {
   if (url.pathname === '/sitemap.xml') {
     body = sitemap();
     contentType = 'application/xml; charset=utf-8';
+  } else if (url.pathname === '/guides' || url.pathname.startsWith('/guides/')) {
+    const section = ['庭のお手入れガイド', '/guides'];
+    if (url.pathname === '/guides') {
+      body = page(section[0], '庭木のお手入れや剪定枝の処分、造園業者への相談に役立つガイドです。', '/guides',
+        '<h1>庭のお手入れガイド</h1><ul>' + guides.map(guide =>
+          `<li><a href="/guides/${guide.slug}">${escape(guide.title)}</a></li>`).join('') + '</ul>', null, section);
+    } else {
+      const guide = guides.find(item => '/guides/' + item.slug === url.pathname);
+      if (!guide) return new Response('ページが見つかりません。', {status: 404});
+      body = page(guide.title, guide.description, url.pathname,
+        `<article><h1>${escape(guide.title)}</h1><p>${escape(guide.description)}</p>` +
+        guide.sections.map(([title, paragraph]) => `<h2>${escape(title)}</h2><p>${escape(paragraph)}</p>`).join('') +
+        '<h2>参考資料・関連ページ</h2><ul>' + guide.links.map(([label, href]) =>
+          `<li><a href="${escape(href)}">${escape(label)}</a></li>`).join('') + '</ul></article>', {
+          '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description,
+          mainEntityOfPage: origin + url.pathname,
+          publisher: {'@type': 'Organization', name: '植木ナビ.com', url: origin + '/'}
+        }, section);
+    }
+  } else if (url.pathname === '/wood-waste') {
+    body = wastePage();
+  } else if (url.pathname.startsWith('/wood-waste/')) {
+    const region = regions.find(item => wastePath(item.name) === url.pathname);
+    if (!region) return new Response('ページが見つかりません。', {status: 404});
+    body = wastePage(region);
   } else if (url.pathname === '/plants') {
     const count = plants.length.toLocaleString('ja-JP');
     body = page('植木図鑑' + count + '件', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',

@@ -61,13 +61,17 @@ function validateProfile(input) {
   const areas = Array.isArray(input.areas) ? [...new Set(input.areas.map(area => field(area, 70)))] : [];
   const services = Array.isArray(input.services) ? [...new Set(input.services)] : [];
   const photos = Array.isArray(input.photos) ? input.photos : [];
+  const avatar = input.avatar;
+  if (avatar !== undefined && avatar !== null &&
+      (input.avatarPermission !== true || typeof avatar !== 'string' || avatar.length > 40000 ||
+       !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(avatar))) return null;
   if (!company || !contact || !prefectures.includes(prefecture) || !municipality || !address ||
       !/^[+0-9() -]{8,30}$/.test(phone) || phone.replace(/\D/g, '').length < 8 ||
       !areas.length || areas.length > 60 || areas.some(area => !area) ||
       !services.length || services.some(service => !works.includes(service)) ||
       photos.length > 3 || photos.some(photo => typeof photo !== 'string' || photo.length > 210000 ||
         !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) return null;
-  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos, listed: input.listed === true};
+  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos, ...(avatar !== undefined && {avatar}), listed: input.listed === true};
 }
 
 async function limited(db, request, kind, now) {
@@ -100,6 +104,7 @@ async function searchDirectory(db, params, moderated, reportable, reviews) {
 
   const {results} = await db.prepare(`SELECT
     contractors.id,
+    json_extract(profile, '$.avatar') IS NOT NULL AS hasAvatar,
     ${reportable ? '1 AS reportable,' : ''}
     ${reviews ? `(SELECT COUNT(*) FROM contractor_jobs j WHERE j.contractor_id = contractors.id) AS completedJobs,
     (SELECT COUNT(*) FROM contractor_jobs j WHERE j.contractor_id = contractors.id AND j.published_at > 0) AS reviewCount,
@@ -136,6 +141,17 @@ async function searchDirectory(db, params, moderated, reportable, reviews) {
   });
 }
 
+export async function publicContractor(env, id) {
+  if (env.CONTRACTOR_ENABLED !== '1' || !env.CONTRACTOR_DB || !/^[a-f0-9-]{36}$/.test(id)) return null;
+  const restrictions = env.MODERATION_ENABLED === '1'
+    ? 'AND id NOT IN (SELECT contractor_id FROM contractor_restrictions)' : '';
+  const row = await env.CONTRACTOR_DB.prepare(`SELECT profile FROM contractors WHERE id = ?
+    AND verification = 'verified' AND json_extract(profile, '$.listed') = 1 ${restrictions}`).bind(id).first();
+  if (!row) return null;
+  const {company, prefecture, municipality, phone, intro, areas, services, avatar} = JSON.parse(row.profile);
+  return {company, prefecture, municipality, phone, intro, areas, services, avatar};
+}
+
 export async function handleContractors(request, env, url) {
   const route = url.pathname.slice('/api/contractors/'.length);
   const db = env.CONTRACTOR_DB;
@@ -150,6 +166,15 @@ export async function handleContractors(request, env, url) {
   const activeAccount = moderated ? "AND id NOT IN (SELECT contractor_id FROM contractor_restrictions WHERE state = 'revoked')" : '';
   if (route === 'intake') return handleIntake(request, env, url, limited);
   if (route.startsWith("operator/")) return handleOperatorAdmin(request, env, url, route);
+  const avatarMatch = /^directory\/([a-f0-9-]{36})\/avatar$/.exec(route);
+  if (avatarMatch && ['GET', 'HEAD'].includes(method)) {
+    const item = await publicContractor(env, avatarMatch[1]);
+    if (!item?.avatar) return fail('画像が見つかりません。', 404);
+    const bytes = Uint8Array.from(atob(item.avatar.split(',')[1]), char => char.charCodeAt(0));
+    return new Response(method === 'HEAD' ? null : bytes, {headers: {
+      'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'
+    }});
+  }
   if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams, moderated, moderationReady(env), reviewsEnabled(env));
   if (route === 'reviews') return handleReviews(request, env, route, limited);
   if (route === 'report' || route.startsWith('moderation/')) return handleModeration(request, env, url, limited);
@@ -162,7 +187,7 @@ export async function handleContractors(request, env, url) {
   }
   if ((route === 'register' || route === 'login') && method === 'POST') {
     if (await limited(db, request, route, now)) return fail('時間をおいてお試しください。', 429);
-    const input = await readBody(request, route === 'register' ? 670000 : 4096);
+    const input = await readBody(request, route === 'register' ? 710000 : 4096);
     const email = field(input?.email, 254).toLowerCase();
     const password = input?.password;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' ||
@@ -201,12 +226,13 @@ export async function handleContractors(request, env, url) {
     WHERE token_hash = ? AND expires_at > ? ${activeAccount}`).bind(session, now).first();
   if (!row) return fail('ログインしてください。', 401);
   if (method === 'GET') return json(accountView(row));
-  const input = await readBody(request, 670000);
+  const input = await readBody(request, 710000);
   const profile = input && validateProfile(input);
   if (!profile) return fail('入力内容を確認してください。', 400);
   const email = field(input.email, 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('メールアドレスを確認してください。', 400);
   const previous = JSON.parse(row.profile);
+  if (profile.avatar === undefined && previous.avatar) profile.avatar = previous.avatar;
   const identityFields = ['company', 'contact', 'prefecture', 'municipality', 'address', 'phone'];
   const changed = email !== row.email || identityFields.some(key => profile[key] !== previous[key]);
   const updated = await db.prepare(`UPDATE contractors SET profile = ?, updated_at = max(?, updated_at + 1), email = ?,

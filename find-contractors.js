@@ -56,7 +56,17 @@ function reportForm(id) {
 function contractorCard(contractor) {
   const card = document.createElement('article');
   const heading = document.createElement('h2');
-  heading.textContent = contractor.company;
+  const avatar = new Image(44, 44);
+  avatar.alt = '';
+  avatar.loading = 'lazy';
+  avatar.decoding = 'async';
+  avatar.style.cssText = 'border-radius:50%;vertical-align:middle;margin-inline-end:8px;object-fit:cover';
+  avatar.src = contractor.hasAvatar ? '/api/contractors/directory/' + encodeURIComponent(contractor.id) + '/avatar' : '/icon-v16.svg';
+  avatar.addEventListener('error', () => { avatar.src = '/icon-v16.svg'; }, {once: true});
+  const name = document.createElement('a');
+  name.href = '/pro/' + encodeURIComponent(contractor.id);
+  name.textContent = contractor.company;
+  heading.append(avatar, name);
   card.append(heading);
   const lines = [
     '所在地：' + contractor.prefecture + contractor.municipality,

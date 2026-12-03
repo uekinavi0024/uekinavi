@@ -9,6 +9,18 @@ const json = (data, status = 200) => Response.json(data, {
 });
 const fail = (error, status) => json({error}, status);
 const seconds = () => Math.floor(Date.now() / 1000);
+const receiptBody = `🌿 ご相談ありがとうございます。
+植木ナビです。
+
+ご相談いただいた内容を確認し、現役の造園業者が翌営業日までにご返信いたします。
+
+追加のお写真やご質問などがございましたら、お気軽にお送りください。
+
+お庭のお悩みを少しでも解決できるよう、丁寧に対応させていただきます。
+
+ご返信まで今しばらくお待ちください。
+
+植木ナビ.com`;
 
 export function consultationReady(env) {
   return Boolean(env.CONSULTATION_ENABLED === '1' && env.GARDEN_DB &&
@@ -78,19 +90,36 @@ async function submit(request, env, ctx) {
     return fail('相談内容、メールアドレス、写真を確認してください。', 400);
   }
   if (input.website) return json({accepted: true}, 201);
+  const db = env.GARDEN_DB;
+  const requestId = input.requestId;
+  if (requestId !== undefined && (typeof requestId !== 'string' ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(requestId))) {
+    return fail('送信情報を確認できませんでした。ページを開き直してください。', 400);
+  }
+  const alreadyAccepted = async () => Boolean(requestId && await db.prepare(
+    'SELECT id FROM consultations WHERE id = ? AND email = ? AND category = ? AND question = ?'
+  ).bind(requestId, email, category, question).first());
+  if (await alreadyAccepted()) return json({accepted: true}, 201);
   const now = seconds();
   if (!await limitIntake(request, env, now)) return fail('送信回数の上限に達しました。時間をおいてお試しください。', 429);
-  const id = crypto.randomUUID();
-  const db = env.GARDEN_DB;
+  const id = requestId ?? crypto.randomUUID();
   const statements = [
     db.prepare('INSERT INTO consultations(id, category, email, question, publication_consent, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(id, category, email, question, Number(input.publicationConsent === true), now),
     db.prepare("INSERT INTO consultation_mail(id, consultation_id, kind, created_at, next_attempt) VALUES (?, ?, 'new', ?, ?)")
       .bind('new/' + id, id, now, now)
   ];
+  if (env.CONSULTATION_BUSINESS_DAYS === 'weekdays-excluding-jp-holidays') {
+    statements.push(db.prepare("INSERT INTO consultation_mail(id, consultation_id, kind, created_at, next_attempt) VALUES (?, ?, 'new', ?, ?)")
+      .bind('receipt/' + id, id, now, now));
+  }
   if (version) statements.push(recordConsent(db, 'consultation', id, version, now));
   if (photo) statements.push(db.prepare('INSERT INTO consultation_photos VALUES (?, ?)').bind(id, photo));
-  await db.batch(statements);
+  try {
+    await db.batch(statements);
+  } catch (error) {
+    if (!await alreadyAccepted()) throw error;
+  }
   ctx.waitUntil(flushConsultationMail(env));
   return json({accepted: true}, 201);
 }
@@ -110,7 +139,10 @@ export async function flushConsultationMail(env) {
     const item = await db.prepare('SELECT email, answer FROM consultations WHERE id = ?').bind(mail.consultation_id).first();
     if (!item) continue;
     const reply = mail.kind === 'answer';
-    const status = await sendMail(env, id, reply ? item.email : env.CONSULTATION_OPERATOR,
+    const receipt = id.startsWith('receipt/');
+    const status = receipt
+      ? await sendMail(env, id, item.email, '【植木ナビ】お庭の無料相談を受け付けました', receiptBody, env.CONSULTATION_OPERATOR)
+      : await sendMail(env, id, reply ? item.email : env.CONSULTATION_OPERATOR,
       reply ? '植木ナビ｜お庭の無料相談への回答' : '植木ナビ｜新着のお庭相談',
       reply ? item.answer : '新しいお庭の相談が届きました。植木ナビの相談管理画面から確認してください。\n\nhttps://uekinavi.com/consultation.html#admin');
     const sent = status >= 200 && status < 300;
@@ -141,9 +173,11 @@ export async function handleConsultation(request, env, ctx, url) {
     if (!Number.isSafeInteger(offset) || offset < 0) return fail('ページ番号を確認してください。', 400);
     const {results} = await db.prepare(`SELECT c.*, p.consultation_id IS NOT NULL AS has_photo,
       n.sent_at AS new_sent, n.last_status AS new_status, a.sent_at AS answer_sent, a.last_status AS answer_status,
+      r.id IS NOT NULL AS receipt_queued, r.sent_at AS receipt_sent, r.last_status AS receipt_status,
       q.consultation_id IS NOT NULL AS published FROM consultations c
       LEFT JOIN consultation_photos p ON p.consultation_id = c.id
       LEFT JOIN consultation_mail n ON n.id = 'new/' || c.id
+      LEFT JOIN consultation_mail r ON r.id = 'receipt/' || c.id
       LEFT JOIN consultation_mail a ON a.id = 'answer/' || c.id
       LEFT JOIN garden_qa q ON q.consultation_id = c.id
       ORDER BY c.created_at DESC, c.id DESC LIMIT 25 OFFSET ?`).bind(offset).all();

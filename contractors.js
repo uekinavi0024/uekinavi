@@ -8,6 +8,61 @@ const status = element('status');
 const view = new URL(location.href).searchParams.get('view');
 let activeAccount = null;
 let photos = [];
+let avatar;
+let avatarSource;
+let avatarChanged = false;
+const avatarInput = element('avatar-input');
+
+function showAvatar() {
+  element('avatar-editor').hidden = !avatar;
+  element('avatar-remove').hidden = !avatar;
+  element('avatar-permission-label').hidden = !avatar || !avatarChanged;
+  for (const axis of ['avatar-x', 'avatar-y']) element(axis).disabled = !avatarSource;
+  if (avatar) element('avatar-preview').src = avatar;
+}
+
+function cropAvatar() {
+  const image = avatarSource;
+  const side = Math.min(image.naturalWidth, image.naturalHeight);
+  const x = (image.naturalWidth - side) * Number(element('avatar-x').value) / 100;
+  const y = (image.naturalHeight - side) * Number(element('avatar-y').value) / 100;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = Math.min(side, 192);
+  const paint = canvas.getContext('2d', {alpha: false});
+  paint.fillStyle = '#fff';
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(image, x, y, side, side, 0, 0, canvas.width, canvas.height);
+  avatar = canvas.toDataURL('image/jpeg', 0.78);
+  showAvatar();
+}
+
+avatarInput.onchange = async () => {
+  const [file] = avatarInput.files;
+  avatarInput.value = '';
+  if (!file) return;
+  avatarInput.disabled = true;
+  try {
+    const image = new Image();
+    image.src = await compress(file);
+    await image.decode();
+    avatarSource = image;
+    avatarChanged = true;
+    element('avatar-x').value = element('avatar-y').value = 50;
+    element('avatar-permission').checked = false;
+    cropAvatar();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    avatarInput.disabled = false;
+  }
+};
+for (const axis of ['avatar-x', 'avatar-y']) element(axis).oninput = cropAvatar;
+element('avatar-remove').onclick = () => {
+  avatarSource = undefined;
+  avatar = null;
+  avatarChanged = true;
+  showAvatar();
+};
 let policyVersion;
 
 for (const prefecture of prefectures) profile.elements.prefecture.add(new Option(prefecture, prefecture));
@@ -76,6 +131,10 @@ function renderAccount(data) {
   profile.elements.areas.value = info.areas.join('\n');
   for (const box of profile.querySelectorAll('[name=services]')) box.checked = info.services.includes(box.value);
   photos = [...info.photos];
+  avatar = info.avatar;
+  avatarChanged = false;
+  avatarSource = undefined;
+  showAvatar();
   renderPhotos();
 }
 
@@ -119,7 +178,7 @@ account.onsubmit = event => {
 
 profile.onsubmit = event => {
   event.preventDefault();
-  if (element('photo-input').disabled) return;
+  if (element('photo-input').disabled || avatarInput.disabled) return;
   void submit(element('save'), async () => {
     const data = new FormData(profile);
     const input = Object.fromEntries(data);
@@ -129,6 +188,12 @@ profile.onsubmit = event => {
     input.acceptPrivacy = data.has('acceptPrivacy');
     input.policyVersion = policyVersion;
     input.photos = photos;
+    if (avatarChanged) {
+      if (avatar && !element('avatar-permission').checked) throw new Error('プロフィール画像を公開する権限を確認してください。');
+      if (avatar?.length > 40000) throw new Error('プロフィール画像を小さくしてから追加してください。');
+      input.avatar = avatar;
+      input.avatarPermission = Boolean(avatar);
+    }
     const editing = Boolean(activeAccount);
     if (!input.services.length) throw new Error('仕事内容を1つ以上選んでください。');
     renderAccount(await api(editing ? 'profile' : 'register', editing ? 'PUT' : 'POST', input));

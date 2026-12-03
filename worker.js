@@ -2,8 +2,8 @@ import {handleAdminAuth} from './admin-auth-worker.js';
 import {flushOperatorMail} from './operator-worker.js';
 import {handleProducts} from './products-worker.js';
 import {servePolicy} from './policy-worker.js';
-import {serveCatalog} from './catalog-pages.js';
-import {handleContractors} from './contractor-worker.js';
+import {serveCatalog, contractorPage} from './catalog-pages.js';
+import {handleContractors, publicContractor} from './contractor-worker.js';
 import {handleConsultation, flushConsultationMail} from './consultation-worker.js';
 import {searchWasteFacilities} from './waste-facilities.js';
 
@@ -19,7 +19,15 @@ if (url.hostname === "uekinavi.akira002403.workers.dev" &&
   url.host = "uekinavi.com";
   return Response.redirect(url, 301);
 }
-if (url.pathname === "/sitemap.xml" || url.pathname === "/plants" || url.pathname.startsWith("/plants/")) return serveCatalog(request, url);
+if (url.pathname === "/sitemap.xml" || url.pathname === "/plants" || url.pathname.startsWith("/plants/") || url.pathname === "/wood-waste" || url.pathname.startsWith("/wood-waste/") || url.pathname === "/guides" || url.pathname.startsWith("/guides/")) return serveCatalog(request, url);
+const profile = /^\/pro\/([a-f0-9-]{36})$/.exec(url.pathname);
+if (profile && ["GET", "HEAD"].includes(request.method)) {
+  const item = await publicContractor(env, profile[1]);
+  if (!item) return new Response("ページが見つかりません。", {status: 404});
+  return new Response(request.method === "HEAD" ? null : contractorPage(item, profile[1]), {
+    headers: {"Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store"}
+  });
+}
 if (url.pathname.startsWith("/policies/")) return servePolicy(request, env, url);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 if (url.pathname.startsWith("/api/admin-auth/")) {

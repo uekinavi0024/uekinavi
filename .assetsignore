@@ -27,3 +27,5 @@ mail-worker.js
 review-worker.js
 
 admin-auth-worker.js
+
+garden-guides.js

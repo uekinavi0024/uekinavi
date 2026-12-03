@@ -95,3 +95,21 @@ for (let i = 0; i < 3; i++) {
 }
 assert.equal((await request('consultations', {data:proposal})).status, 429);
 console.log('Consultation intake, photo access, notification retry, replies, Q&A, and rate limit passed.');
+
+sqlite.exec('DELETE FROM consultation_limits');
+const receiptConfig = {...env, CONSULTATION_BUSINESS_DAYS: 'weekdays-excluding-jp-holidays'};
+const data = {...proposal, requestId: crypto.randomUUID(), question: '受付メールの検証'};
+const initialMailCount = mails.length;
+assert.equal((await request('consultations', {data, config:receiptConfig})).status, 201);
+await Promise.all(pending.splice(0));
+assert.equal((await request('consultations', {data, config:receiptConfig})).status, 201);
+await Promise.all(pending.splice(0));
+assert.equal(mails.length, initialMailCount + 2);
+const receipt = mails.slice(initialMailCount).find(mail => mail.reply_to);
+assert.deepEqual(receipt.to, [proposal.email]);
+assert.equal(receipt.subject, '【植木ナビ】お庭の無料相談を受け付けました');
+assert.equal(receipt.reply_to, env.CONSULTATION_OPERATOR);
+const received = (await request('admin/consultations', {admin:true})).body.find(row => row.id === data.requestId);
+assert.ok(received.receipt_sent);
+assert.ok(received.new_sent);
+console.log('Receipt, reply address, delivery status and repeat submission passed.');

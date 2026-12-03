@@ -67,6 +67,17 @@
     <label><input type="checkbox" name="services" value="その他"> その他</label>
   </fieldset>
   <label>会社紹介（任意）<textarea name="intro" rows="4" maxlength="1500"></textarea></label>
+  <fieldset>
+    <legend>業者プロフィール画像（任意）</legend>
+    <label>画像を選ぶ<input type="file" id="avatar-input" accept="image/jpeg,image/png,image/webp"></label>
+    <div id="avatar-editor" hidden>
+      <img id="avatar-preview" alt="プロフィール画像のプレビュー" width="96" height="96" style="border-radius:50%">
+      <label>切り抜きの左右位置<input type="range" id="avatar-x" min="0" max="100" value="50"></label>
+      <label>切り抜きの上下位置<input type="range" id="avatar-y" min="0" max="100" value="50"></label>
+    </div>
+    <button type="button" id="avatar-remove" hidden>プロフィール画像を削除</button>
+    <label id="avatar-permission-label" hidden><input type="checkbox" id="avatar-permission"> 本人の同意を得ており、公開する権限がある画像です。</label>
+  </fieldset>
   <label>施工実績写真（任意・3枚まで）<input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple></label>
   <div class="photo-grid" id="photos"></div>
   <label>メールアドレス<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
