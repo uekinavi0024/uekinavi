@@ -99,13 +99,9 @@ export async function handleMessages(request, env, ctx, url) {
     const linkHash = await hash('link/' + input.token);
     const age = 7 * 86400;
     const sessionHash = await hash('session/' + value);
-    await db.batch([
-      db.prepare(`INSERT INTO message_tokens SELECT ?, guest_email, ? FROM message_tokens WHERE hash = ? AND expires_at > ?`)
-        .bind(sessionHash, time + age, linkHash, time),
-      db.prepare('DELETE FROM message_tokens WHERE hash = ?').bind(linkHash)
-    ]);
-    const saved = await db.prepare('SELECT hash FROM message_tokens WHERE hash = ?').bind(sessionHash).first();
-    if (!saved) return fail('認証リンクは使用済みか、期限切れです。', 401);
+    const saved = await db.prepare(`UPDATE message_tokens SET hash = ?, expires_at = ?
+      WHERE hash = ? AND expires_at > ?`).bind(sessionHash, time + age, linkHash, time).run();
+    if (saved.meta.changes !== 1) return fail('認証リンクは使用済みか、期限切れです。', 401);
     return reply({verified:true}, 200, {'Set-Cookie':cookieName + '=' + value + '; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=' + age});
   }
   if (route === 'reports' && method === 'GET' && await adminSession(request, env)) {
