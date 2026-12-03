@@ -1,6 +1,8 @@
+import {addPolicyLinks} from './policy-links.js';
 const byId = id => document.getElementById(id);
 const statusText = value => { byId('status').textContent = value; };
 let secret = '';
+let policyVersion;
 let offset = 0;
 
 async function api(path, data) {
@@ -70,7 +72,7 @@ byId('consultation').addEventListener('submit', async event => {
       category: data.get('category'), email: data.get('email'),
       question: data.get('question'), photo: await encodePhoto(data.get('photo')),
       acceptPrivacy: data.has('privacy'), publicationConsent: data.has('publication'),
-      website: data.get('website')
+      website: data.get('website'), policyVersion
     });
     form.reset();
     form.hidden = true;
@@ -172,6 +174,8 @@ async function start() {
     return;
   }
   byId('email-view').hidden = true;
+  policyVersion = status.policyVersion;
+  if (policyVersion) addPolicyLinks(byId('consultation-policy-links'), ['terms', 'disclaimer', 'privacy', 'customers']);
   byId('public-view').hidden = false;
   statusText('');
   const results = await api('qa');

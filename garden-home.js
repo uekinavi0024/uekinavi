@@ -1,6 +1,9 @@
+import {addPolicyLinks} from './policy-links.js';
 fetch('./api/contractors/status', {cache: 'no-store'})
   .then(response => response.ok ? response.json() : null)
   .then(status => {
+    if (status?.policyVersion) addPolicyLinks(document.getElementById('footer-policy-links'),
+      ['terms', 'disclaimer', 'privacy', 'contractors', 'customers']);
     if (!status?.enabled) return;
     for (const mode of ['register', 'login']) {
       const pending = document.getElementById('contractor-' + mode + '-pending');

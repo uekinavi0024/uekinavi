@@ -265,7 +265,7 @@ Liriope|ヤブランの仲間。細長い葉が株元に集まり、花が穂状
     return names.split('/').map(name => [name, {timing, method, description, source, scope: '樹種・園芸名別の目安'}]);
   }));
 
-  window.catalogCare = ([name, scientific, family], category, existingDescription) => {
+  globalThis.catalogCare = ([name, scientific, family], category, existingDescription) => {
     if (Object.hasOwn(species, name)) {
       const plant = species[name];
       return {...plant, url: sources[plant.source]};

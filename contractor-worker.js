@@ -1,3 +1,4 @@
+import {policyVersion, recordConsent} from './policy-worker.js';
 import {readBody} from './consultation-worker.js';
 import {prefectures, works} from './contractor-prefectures.js';
 
@@ -131,7 +132,7 @@ export async function handleContractors(request, env, url) {
   const db = env.CONTRACTOR_DB;
   const enabled = Boolean(db && env.CONTRACTOR_ENABLED === '1' && env.CONTRACTOR_PRIVACY_URL);
   if (route === 'status' && request.method === 'GET') {
-    return json({enabled, privacyUrl: enabled ? env.CONTRACTOR_PRIVACY_URL : null});
+    return json({enabled, privacyUrl: enabled ? env.CONTRACTOR_PRIVACY_URL : null, policyVersion: policyVersion(env)});
   }
   if (!enabled) return fail('業者登録は現在準備中です。', 503);
 
@@ -157,6 +158,8 @@ export async function handleContractors(request, env, url) {
       if (!row || !equalHash(hash, row.password_hash)) return fail('メールアドレスかパスワードを確認してください。', 401);
       return json(accountView(row), 200, await createSession(db, row.id, now, session));
     }
+    const version = policyVersion(env);
+    if (version && input.policyVersion !== version) return fail('最新の規約をご確認のうえ、同意してください。', 409);
     const profile = validateProfile(input);
     if (!profile || input.acceptPrivacy !== true) return fail('入力内容と個人情報の取り扱いへの同意を確認してください。', 400);
     const id = crypto.randomUUID();
@@ -170,6 +173,7 @@ export async function handleContractors(request, env, url) {
       db.prepare(`INSERT INTO contractor_sessions
         SELECT ?, id, ? FROM contractors WHERE id = ?`).bind(await digest(token), now + sessionLifetime, id)
     ];
+    if (version) operations.push(recordConsent(db, 'contractor', id, version, now));
     if (session) operations.push(db.prepare(`DELETE FROM contractor_sessions
       WHERE token_hash = ? AND EXISTS (SELECT 1 FROM contractors WHERE id = ?)`).bind(session, id));
     const [created] = await db.batch(operations);

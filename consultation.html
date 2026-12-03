@@ -17,7 +17,7 @@ textarea{min-height:105px}button{font:inherit;font-weight:700;color:white;backgr
 button:disabled{opacity:.55} article p{white-space:pre-wrap;overflow-wrap:anywhere} img{max-width:100%;height:auto}
 #trap{position:absolute;left:-10000px} [hidden]{display:none!important}
 </style>
-<script src="/consultation.js" defer></script>
+<script type="module" src="/consultation.js" defer></script>
 </head>
 <body>
 <header><a href="/">植木ナビ.com ホーム</a></header>
@@ -50,7 +50,7 @@ button:disabled{opacity:.55} article p{white-space:pre-wrap;overflow-wrap:anywhe
 <label>回答を受け取るメールアドレス<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
 <div id="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <details><summary>個人情報の取り扱い</summary><p>植木ナビ運営者が、相談への回答とその連絡のために入力内容を利用します。写真は相談の確認に利用します。回答の送信にメール配信サービスを利用します。Q&amp;Aへの掲載に同意いただいた場合は、個人を特定できる情報を取り除いた相談内容と回答を掲載することがあります。</p></details>
-<label><input name="privacy" type="checkbox" required> 個人情報の取り扱いに同意する</label>
+<label><input name="privacy" type="checkbox" required> <span id="consultation-policy-links">個人情報の取り扱い</span>に同意する</label>
 <label><input name="publication" type="checkbox"> 個人を特定できる情報を除いた相談内容と回答のQ&amp;A掲載に同意する（任意）</label>
 <button>相談を送信</button>
 </form>

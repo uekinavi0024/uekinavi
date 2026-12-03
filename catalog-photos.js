@@ -1,5 +1,5 @@
 // Photograph sources and licenses are displayed in each encyclopedia entry.
-window.catalogPhotos = {
+globalThis.catalogPhotos = {
   "シマトネリコ": ["https://inaturalist-open-data.s3.amazonaws.com/photos/467356833/medium.jpeg", "no rights reserved, uploaded by 葉子", "https://creativecommons.org/publicdomain/zero/1.0/", "https://www.inaturalist.org/photos/467356833", "Fraxinus griffithii", false, false],
   "オリーブ": ["https://inaturalist-open-data.s3.amazonaws.com/photos/602303597/medium.jpg", "(c) zebedeugalinha, some rights reserved (CC BY)", "https://creativecommons.org/licenses/by/4.0/", "https://www.inaturalist.org/photos/602303597", "Olea europaea", false, false],
   "ソヨゴ": ["https://inaturalist-open-data.s3.amazonaws.com/photos/277390986/medium.jpg", "(c) 岸本年郎, some rights reserved (CC BY)", "https://creativecommons.org/licenses/by/4.0/", "https://www.inaturalist.org/photos/277390986", "Ilex pedunculosa", false, false],

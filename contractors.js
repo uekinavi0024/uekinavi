@@ -1,3 +1,4 @@
+import {addPolicyLinks} from './policy-links.js';
 import {prefectures} from './contractor-prefectures.js';
 
 const element = id => document.getElementById(id);
@@ -7,6 +8,7 @@ const status = element('status');
 const view = new URL(location.href).searchParams.get('view');
 let activeAccount = null;
 let photos = [];
+let policyVersion;
 
 for (const prefecture of prefectures) profile.elements.prefecture.add(new Option(prefecture, prefecture));
 
@@ -87,6 +89,8 @@ async function start() {
     const privacy = new URL(config.privacyUrl, location.href);
     if (privacy.protocol !== 'https:') throw new Error('個人情報の取り扱いページを確認できませんでした。');
     element('privacy').href = privacy.href;
+    policyVersion = config.policyVersion;
+    if (policyVersion) addPolicyLinks(element('registration-policy-links'), ['terms', 'disclaimer', 'privacy', 'contractors']);
     const data = await api('profile').catch(error => {
       if (error.status === 401) return null;
       throw error;
@@ -123,6 +127,7 @@ profile.onsubmit = event => {
     input.services = data.getAll('services');
     input.listed = data.has('listed');
     input.acceptPrivacy = data.has('acceptPrivacy');
+    input.policyVersion = policyVersion;
     input.photos = photos;
     const editing = Boolean(activeAccount);
     if (!input.services.length) throw new Error('仕事内容を1つ以上選んでください。');

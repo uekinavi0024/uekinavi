@@ -1,3 +1,4 @@
+import {policyVersion, recordConsent} from './policy-worker.js';
 const categories = ['植木の病気', '害虫', '剪定方法', '植木の育て方', '庭づくり', 'その他'];
 const root = '/api/garden/';
 const json = (data, status = 200) => Response.json(data, {
@@ -65,6 +66,8 @@ async function limitIntake(request, env, now) {
 async function submit(request, env, ctx) {
   const input = await readBody(request, 550000);
   if (!input || input.acceptPrivacy !== true) return fail('内容と個人情報の取り扱いへの同意を確認してください。', 400);
+  const version = policyVersion(env);
+  if (version && input.policyVersion !== version) return fail('最新の規約をご確認のうえ、同意してください。', 409);
   const {category, photo} = input;
   const question = field(input.question, 4000);
   const email = field(input.email, 254);
@@ -83,6 +86,7 @@ async function submit(request, env, ctx) {
     db.prepare("INSERT INTO consultation_mail(id, consultation_id, kind, created_at, next_attempt) VALUES (?, ?, 'new', ?, ?)")
       .bind('new/' + id, id, now, now)
   ];
+  if (version) statements.push(recordConsent(db, 'consultation', id, version, now));
   if (photo) statements.push(db.prepare('INSERT INTO consultation_photos VALUES (?, ?)').bind(id, photo));
   await db.batch(statements);
   ctx.waitUntil(flushConsultationMail(env));
@@ -132,7 +136,7 @@ export async function flushConsultationMail(env) {
 
 export async function handleConsultation(request, env, ctx, url) {
   const route = url.pathname.slice(root.length);
-  if (route === 'status' && request.method === 'GET') return json({consultation: consultationReady(env)});
+  if (route === 'status' && request.method === 'GET') return json({consultation: consultationReady(env), ...(policyVersion(env) && {policyVersion: policyVersion(env)})});
   if (!consultationReady(env)) return fail('お庭の無料相談は現在受け付けていません。', 503);
   if (request.method === 'POST' && (request.headers.get('Origin') !== url.origin ||
       !request.headers.get('Content-Type')?.startsWith('application/json'))) {

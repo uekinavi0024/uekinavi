@@ -1,3 +1,5 @@
+import {servePolicy} from './policy-worker.js';
+import {serveCatalog} from './catalog-pages.js';
 import {handleContractors} from './contractor-worker.js';
 import {handleConsultation, flushConsultationMail} from './consultation-worker.js';
 import {searchWasteFacilities} from './waste-facilities.js';
@@ -8,6 +10,8 @@ export default {
 async scheduled(_controller, env, ctx) { ctx.waitUntil(flushConsultationMail(env)); },
 async fetch(request, env, ctx) {
 const url=new URL(request.url);
+if (url.pathname === "/sitemap.xml" || url.pathname === "/plants" || url.pathname.startsWith("/plants/")) return serveCatalog(request, url);
+if (url.pathname.startsWith("/policies/")) return servePolicy(request, env, url);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 if(url.pathname.startsWith("/api/contractors/")) {
   try { return await handleContractors(request, env, url); }

@@ -13,3 +13,8 @@ migrations/
 tests/
 
 contractor-worker.js
+
+drafts/
+
+catalog-pages.js
+policy-worker.js
