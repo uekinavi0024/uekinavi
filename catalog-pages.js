@@ -48,6 +48,7 @@ function detailPage(plant) {
   const classification = categories[name];
   const care = globalThis.catalogCare(plant, classification, info[name]?.[0]);
   const photo = globalThis.catalogPhotos[name];
+  const reference = info[name]?.[2];
   const taxonomy = [scientific, family, classification].filter(Boolean).map(escape).join(' ｜ ');
   const description = name + '（' + scientific + '）。' + care.description + ' 剪定の目安：' + care.timing;
   const path = plantPath(name);
@@ -55,7 +56,7 @@ function detailPage(plant) {
 <article>
 <h1>${escape(name)}</h1><p>${taxonomy}</p>
 ${photoMarkup(photo, name)}
-<h2>特徴</h2><p>${escape(care.description)}</p>
+<h2>特徴</h2><p>${escape(care.description)}${reference ? ` <a href="${escape(reference)}">樹種の参考資料</a>` : ''}</p>
 <h2>剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
 <p>${escape(care.method)}</p><p>${escape(care.scope)}。地域・品種・その年の生育状況を考慮してください。
 <a href="${escape(care.url)}">剪定の参考資料</a></p>
@@ -93,8 +94,9 @@ export function serveCatalog(request, url) {
     body = sitemap();
     contentType = 'application/xml; charset=utf-8';
   } else if (url.pathname === '/plants') {
-    body = page('植木図鑑1,000種類', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',
-      '<h1>植木図鑑</h1><p>和名で探せる1,000件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
+    const count = plants.length.toLocaleString('ja-JP');
+    body = page('植木図鑑' + count + '件', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',
+      '<h1>植木図鑑</h1><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
       plants.map(([name]) => '<li><a href="' + plantPath(name) + '">' + escape(name) + '</a></li>').join('') + '</ul>');
   } else {
     let name;
