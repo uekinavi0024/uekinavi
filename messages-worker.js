@@ -23,8 +23,12 @@ async function throttle(db, entries, time) {
   return counts.every(result => result.results.length);
 }
 
+function guestToken(request) {
+  return (request.headers.get('Cookie') || '').match(/(?:^|;\s*)__Host-uekinavi_messages=([a-f0-9]{64})(?:;|$)/)?.[1];
+}
+
 async function guestEmail(request, db, time) {
-  const value = (request.headers.get('Cookie') || '').match(/(?:^|;\s*)__Host-uekinavi_messages=([a-f0-9]{64})(?:;|$)/)?.[1];
+  const value = guestToken(request);
   if (!value) return null;
   const row = await db.prepare('SELECT guest_email FROM message_tokens WHERE hash = ? AND expires_at > ?')
     .bind(await hash('session/' + value), time).first();
@@ -41,8 +45,10 @@ export async function flushMessages(env) {
     const job = await db.prepare(`UPDATE message_mail SET next_attempt = ?
       WHERE id = ? AND sent_at IS NULL AND next_attempt <= ? RETURNING recipient, created_at`).bind(time + 600, id, time).first();
     if (!job) continue;
+    const message = await db.prepare('SELECT sender FROM message_entries WHERE id=?').bind(id).first();
+    const inbox = 'https://uekinavi.com/messages.html' + (message?.sender === 'guest' ? '?role=pro' : '');
     const status = await sendMail(env, 'message/' + id, job.recipient, '【植木ナビ】新着メッセージがあります',
-      '植木ナビに新着メッセージがあります。\n\nhttps://uekinavi.com/messages.html');
+      '植木ナビに新着メッセージがあります。\n\n' + inbox);
     await db.prepare('UPDATE message_mail SET status = ?, sent_at = ? WHERE id = ?')
       .bind(status, status >= 200 && status < 300 ? now() : null, id).run();
   }
@@ -62,6 +68,11 @@ export async function handleMessages(request, env, ctx, url) {
   const time = now();
   const input = method === 'POST' ? await readBody(request, 290000) : null;
   if (method === 'POST' && !input) return fail('入力内容または写真の容量を確認してください。', 400);
+  if (route === 'logout' && method === 'POST') {
+    const value = guestToken(request);
+    if (value) await db.prepare('DELETE FROM message_tokens WHERE hash=?').bind(await hash('session/' + value)).run();
+    return reply({ok:true},200,{'Set-Cookie':cookieName + '=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0'});
+  }
   if (route === 'start' && method === 'POST') {
     const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || input.consent !== true) {

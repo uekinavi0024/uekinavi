@@ -78,7 +78,35 @@ async function load(number) {
   }
 }
 
+async function loadStats() {
+  const container = byId('stats');
+  try {
+    const {businesses,weeks} = await api('stats');
+    const current = document.createElement('p');
+    current.textContent = '登録業者 ' + businesses.total + '件（事業者確認済み ' + businesses.verified + '件）';
+    const table = document.createElement('table');
+    table.createCaption().textContent = '直近8週（月曜始まり・日本時間）';
+    const heading = table.createTHead().insertRow();
+    for (const label of ['週の開始日','新規業者通知','無料相談','業者への依頼']) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = label;
+      heading.append(th);
+    }
+    const body = table.createTBody();
+    for (const week of weeks) {
+      const row = body.insertRow();
+      for (const value of [week.monday,week.registrations,week.consultations,week.requests]) row.insertCell().textContent = value;
+    }
+    const note = document.createElement('small');
+    note.textContent = '新規業者通知は初回送信試行日で集計します。週途中の件数も含みます。';
+    container.replaceChildren(current,table,note);
+  } catch {
+    container.textContent = '受付件数を読み込めませんでした。';
+  }
+}
+
 byId('previous').onclick = () => load(page - 1);
 byId('next').onclick = () => load(page + 1);
 
-void setupAdminLogin(byId('login'), load);
+void setupAdminLogin(byId('login'), () => Promise.all([load(0),loadStats()]));

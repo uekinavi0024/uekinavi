@@ -77,6 +77,29 @@ export async function handleOperatorAdmin(request, env, url, route) {
     return json({error: '管理者の認証が必要です。'}, 401);
   }
   const db = env.CONTRACTOR_DB;
+  if (route === 'operator/stats' && request.method === 'GET') {
+    const day = 86400;
+    const offset = 9 * 3600;
+    const localDay = Math.floor((now() + offset) / day) * day;
+    const monday = localDay - ((new Date(localDay * 1000).getUTCDay() + 6) % 7) * day - offset;
+    const start = monday - 49 * day;
+    const week = column => `CAST((${column} - ?) / 604800 AS INTEGER)`;
+    const [registrations, requests, consultations, businesses] = await Promise.all([
+      db.prepare(`SELECT ${week('first_attempt')} AS week, count(*) AS count FROM operator_mail
+        WHERE kind='registration' AND first_attempt >= ? GROUP BY week`).bind(start,start).all(),
+      db.prepare(`SELECT ${week('created_at')} AS week, count(*) AS count FROM operator_intake
+        WHERE contractor_id IS NOT NULL AND created_at >= ? GROUP BY week`).bind(start,start).all(),
+      env.GARDEN_DB.prepare(`SELECT ${week('created_at')} AS week, count(*) AS count FROM consultations
+        WHERE created_at >= ? AND substr(question,1,7)<>'【運営テスト】' GROUP BY week`).bind(start,start).all(),
+      db.prepare("SELECT count(*) AS total, count(CASE WHEN verification='verified' THEN 1 END) AS verified FROM contractors").first()
+    ]);
+    const count = (items, index) => items.results.find(row => row.week === index)?.count || 0;
+    const weeks = Array.from({length:8}, (_, index) => ({
+      monday:new Date((start + offset + index * 7 * day) * 1000).toISOString().slice(0,10),
+      registrations:count(registrations,index), requests:count(requests,index), consultations:count(consultations,index)
+    })).reverse();
+    return json({businesses,weeks});
+  }
   if (route === 'operator/approve' && request.method === 'POST') {
     const input = await readBody(request, 1000);
     if (!validId(input?.id) || !Number.isSafeInteger(input.updated_at)) return json({error: '登録情報を確認してください。'}, 400);

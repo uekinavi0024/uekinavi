@@ -36,6 +36,7 @@ async function inbox(select = false) {
   try {
     const {threads} = await api('threads');
     byId('inbox').hidden = false;
+    byId('guest-logout').hidden = pro;
     byId('auth').hidden = true;
     byId('new').hidden = pro || !contractor;
     byId('threads').replaceChildren(...threads.map(thread => {
@@ -175,4 +176,8 @@ for (const action of ['block','report']) {
     status(action === 'report' ? '運営へ通報しました。' : 'このやり取りをブロックしました。');
   });
 }
+byId('guest-logout').onclick = event => run(event.currentTarget, async () => {
+  await api('logout',{});
+  location.reload();
+});
 if (!token) inbox(true).catch(error => status(error.message));

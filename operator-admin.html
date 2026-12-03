@@ -7,6 +7,7 @@
 <style>
 body{max-width:680px;margin:auto;padding:16px;color:#203d30;background:#f5f5ed;font:16px/1.6 system-ui,sans-serif}
 article{background:white;padding:16px;border-radius:14px;margin:16px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;padding:5px;border-bottom:1px solid #d2ded1}
 input,button{font:inherit;min-height:44px;margin:4px}
 </style>
 <script type="module" src="/operator-admin.js"></script>
@@ -16,6 +17,10 @@ input,button{font:inherit;min-height:44px;margin:4px}
 <div id="login"></div>
 <p id="status" role="status"></p>
 <div id="inbox" hidden>
+<section>
+<h2>週別の受付件数</h2><div id="stats"></div>
+<p><a href="https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Auekinavi.com">検索クリック・表示回数・平均順位</a> · <a href="https://search.google.com/search-console/index?resource_id=sc-domain%3Auekinavi.com">インデックス登録状況</a></p>
+</section>
 <h2>確認待ちの業者登録</h2><div id="registration"></div>
 <h2>業者への依頼・お問い合わせ</h2><div id="intake"></div>
 <h2>サイト内メッセージの通報</h2><div id="message-reports"></div>
