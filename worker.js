@@ -13,6 +13,12 @@ export default {
 async scheduled(_controller, env, ctx) { ctx.waitUntil(Promise.all([flushConsultationMail(env), flushOperatorMail(env)])); },
 async fetch(request, env, ctx) {
 const url=new URL(request.url);
+if (url.hostname === "uekinavi.akira002403.workers.dev" &&
+    ["GET", "HEAD"].includes(request.method) && !url.pathname.startsWith("/api/")) {
+  url.protocol = "https:";
+  url.host = "uekinavi.com";
+  return Response.redirect(url, 301);
+}
 if (url.pathname === "/sitemap.xml" || url.pathname === "/plants" || url.pathname.startsWith("/plants/")) return serveCatalog(request, url);
 if (url.pathname.startsWith("/policies/")) return servePolicy(request, env, url);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
