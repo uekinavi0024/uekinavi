@@ -1,3 +1,4 @@
+import {flushOperatorMail} from './operator-worker.js';
 import {handleProducts} from './products-worker.js';
 import {servePolicy} from './policy-worker.js';
 import {serveCatalog} from './catalog-pages.js';
@@ -8,7 +9,7 @@ import {searchWasteFacilities} from './waste-facilities.js';
 const plantingEnabled = false;
 
 export default {
-async scheduled(_controller, env, ctx) { ctx.waitUntil(flushConsultationMail(env)); },
+async scheduled(_controller, env, ctx) { ctx.waitUntil(Promise.all([flushConsultationMail(env), flushOperatorMail(env)])); },
 async fetch(request, env, ctx) {
 const url=new URL(request.url);
 if (url.pathname === "/sitemap.xml" || url.pathname === "/plants" || url.pathname.startsWith("/plants/")) return serveCatalog(request, url);

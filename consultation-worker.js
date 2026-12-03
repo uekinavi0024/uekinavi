@@ -1,3 +1,4 @@
+import {sendMail} from './mail-worker.js';
 import {policyVersion, recordConsent} from './policy-worker.js';
 const categories = ['植木の病気', '害虫', '剪定方法', '植木の育て方', '庭づくり', 'その他'];
 const root = '/api/garden/';
@@ -108,25 +109,9 @@ export async function flushConsultationMail(env) {
     const item = await db.prepare('SELECT email, answer FROM consultations WHERE id = ?').bind(mail.consultation_id).first();
     if (!item) continue;
     const reply = mail.kind === 'answer';
-    let status = 0;
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        signal: AbortSignal.timeout(10000),
-        headers: {Authorization: 'Bearer ' + env.CONSULTATION_MAIL_KEY,
-          'Content-Type': 'application/json', 'Idempotency-Key': 'uekinavi/' + id},
-        body: JSON.stringify({
-          from: env.CONSULTATION_FROM,
-          to: [reply ? item.email : env.CONSULTATION_OPERATOR],
-          subject: reply ? '植木ナビ｜お庭の無料相談への回答' : '植木ナビ｜新着のお庭相談',
-          text: reply ? item.answer : '新しいお庭の相談が届きました。植木ナビの相談管理画面から確認してください。'
-        })
-      });
-      status = response.status;
-      await response.body?.cancel();
-    } catch {
-      // A later scheduled run will retry the same message.
-    }
+    const status = await sendMail(env, id, reply ? item.email : env.CONSULTATION_OPERATOR,
+      reply ? '植木ナビ｜お庭の無料相談への回答' : '植木ナビ｜新着のお庭相談',
+      reply ? item.answer : '新しいお庭の相談が届きました。植木ナビの相談管理画面から確認してください。\n\nhttps://uekinavi.com/consultation.html#admin');
     const sent = status >= 200 && status < 300;
     await db.prepare('UPDATE consultation_mail SET sent_at = ?, last_status = ?, next_attempt = ? WHERE id = ? AND attempts = ?')
       .bind(sent ? seconds() : null, status, now + Math.min(3600, 120 * 2 ** Math.min(mail.attempts, 6)), id, mail.attempts).run();

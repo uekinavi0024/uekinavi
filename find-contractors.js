@@ -75,6 +75,12 @@ function contractorCard(contractor) {
   const notice = document.createElement('p');
   notice.textContent = '見積もり・工事契約・お支払いは業者と直接ご確認ください。ご依頼前に、作業範囲と追加費用の条件をご確認ください。';
   card.append(phone, notice);
+  if (contractor.id) {
+    const request = document.createElement('a');
+    request.href = '/operator-intake.html?contractor=' + encodeURIComponent(contractor.id);
+    request.textContent = 'この業者への依頼を送る';
+    card.append(request);
+  }
   if (Number.isInteger(contractor.completedJobs)) card.append(reviewDetails(contractor));
   if (contractor.reportable) card.append(reportForm(contractor.id));
   return card;
