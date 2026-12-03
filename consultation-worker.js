@@ -21,7 +21,7 @@ async function authorized(request, secret) {
   return actual.reduce((difference, byte, index) => difference | (byte ^ expected[index]), 0) === 0;
 }
 
-async function readBody(request, limit) {
+export async function readBody(request, limit) {
   const reader = request.body?.getReader();
   if (!reader) return null;
   const decoder = new TextDecoder();

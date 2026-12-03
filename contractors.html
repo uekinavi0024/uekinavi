@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>業者無料登録・業者マイページ｜植木ナビ.com</title>
+<link rel="icon" href="./icon-v16.svg">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f5ed; color: #203d30; font: 16px/1.6 system-ui, sans-serif; }
+  main { width: min(100% - 32px, 650px); margin: 24px auto; padding-bottom: 28px; }
+  h1 { font-size: clamp(1.5rem, 6vw, 2rem); margin: 12px 0; }
+  form { padding: clamp(14px, 4vw, 24px); background: white; border: 1px solid #dce5d7; border-radius: 16px; }
+  label { display: block; margin: 12px 0; }
+  input:not([type=checkbox]), select, textarea { display: block; width: 100%; padding: 10px 12px; border: 1px solid #9cad9e; border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+  textarea { resize: vertical; }
+  fieldset { border: 1px solid #dce5d7; border-radius: 8px; padding: 0 12px; }
+  fieldset label { display: inline-block; margin: 6px 10px 6px 0; padding: 5px 0; }
+  input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+  button { border: 1px solid #315d43; border-radius: 8px; min-height: 44px; padding: 8px 15px; background: #315d43; color: white; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .65; cursor: wait; }
+  a { color: #27543a; }
+  nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .photo-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .photo-grid img { width: 112px; height: 78px; object-fit: cover; display: block; border-radius: 6px; }
+  .photo-grid button { background: white; color: #203d30; }
+  #status:empty { display: none; }
+  #status { background: #fff; border-left: 4px solid #315d43; padding: 8px 12px; }
+</style>
+<script type="module" src="./contractors.js"></script>
+</head>
+<body>
+<main>
+<nav aria-label="業者向けメニュー">
+  <a href="./">植木ナビ.com</a>
+  <a id="switch-view" href="?view=login" hidden>ログイン</a>
+</nav>
+<h1 id="heading">業者無料登録・業者マイページ</h1>
+<p id="status" role="status">読み込み中です。</p>
+<section id="profile-summary" hidden>
+  <p id="verification"></p>
+  <button type="button" id="logout">ログアウト</button>
+</section>
+<form id="account" hidden>
+  <label>メールアドレス<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+  <label>パスワード（12文字以上）<input type="password" name="password" minlength="12" maxlength="128" required></label>
+  <button type="submit" id="login-button">ログイン</button>
+</form>
+<form id="profile" hidden>
+  <p id="fee">登録料・月額料金・紹介手数料は無料です。</p>
+  <label>会社名・屋号<input name="company" maxlength="120" autocomplete="organization" required></label>
+  <label>担当者名<input name="contact" maxlength="80" autocomplete="name" required></label>
+  <label>所在地の都道府県<select name="prefecture" autocomplete="address-level1" required><option value="">選択してください</option></select></label>
+  <label>所在地の市区町村<input name="municipality" maxlength="60" autocomplete="address-level2" required></label>
+  <label>町名・番地・建物名<input name="address" maxlength="150" autocomplete="street-address" required></label>
+  <label>電話番号<input name="phone" type="tel" maxlength="30" autocomplete="tel" required></label>
+  <label>対応可能な市区町村（1行に1件）<textarea name="areas" rows="3" maxlength="4259" placeholder="徳島県徳島市&#10;徳島県鳴門市" required></textarea></label>
+  <fieldset>
+    <legend>対応できる仕事内容</legend>
+    <label><input type="checkbox" name="services" value="剪定"> 剪定</label>
+    <label><input type="checkbox" name="services" value="伐採・抜根"> 伐採・抜根</label>
+    <label><input type="checkbox" name="services" value="草刈り"> 草刈り</label>
+    <label><input type="checkbox" name="services" value="植栽"> 植栽</label>
+    <label><input type="checkbox" name="services" value="庭づくり"> 庭づくり</label>
+    <label><input type="checkbox" name="services" value="外構"> 外構</label>
+    <label><input type="checkbox" name="services" value="消毒・病害虫対策"> 消毒・病害虫対策</label>
+    <label><input type="checkbox" name="services" value="その他"> その他</label>
+  </fieldset>
+  <label>会社紹介（任意）<textarea name="intro" rows="4" maxlength="1500"></textarea></label>
+  <label>施工実績写真（任意・3枚まで）<input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple></label>
+  <div class="photo-grid" id="photos"></div>
+  <label>メールアドレス<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+  <div id="registration-fields">
+    <label>パスワード（12文字以上）<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label>
+    <label><input type="checkbox" name="acceptPrivacy" required> <a id="privacy" target="_blank" rel="noopener">個人情報の取り扱い</a>に同意する</label>
+  </div>
+  <button type="submit" id="save">無料で登録する</button>
+</form>
+</main>
+</body>
+</html>

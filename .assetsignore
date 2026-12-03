@@ -11,3 +11,5 @@ waste-facility-data.js
 consultation-worker.js
 migrations/
 tests/
+
+contractor-worker.js

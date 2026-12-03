@@ -1,3 +1,4 @@
+import {handleContractors} from './contractor-worker.js';
 import {handleConsultation, flushConsultationMail} from './consultation-worker.js';
 import {searchWasteFacilities} from './waste-facilities.js';
 
@@ -8,6 +9,10 @@ async scheduled(_controller, env, ctx) { ctx.waitUntil(flushConsultationMail(env
 async fetch(request, env, ctx) {
 const url=new URL(request.url);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
+if(url.pathname.startsWith("/api/contractors/")) {
+  try { return await handleContractors(request, env, url); }
+  catch { return reply({error:"処理できませんでした。時間をおいてお試しください。"},503); }
+}
 if(url.pathname.startsWith("/api/garden/")) {
   try { return await handleConsultation(request, env, ctx, url); }
   catch { return reply({error:"処理できませんでした。時間をおいてお試しください。"}, 503); }

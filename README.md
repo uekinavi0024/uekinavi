@@ -13,3 +13,10 @@ Cloudflare Workersの既存プロジェクトに追加した受付機能です�
 - 本番用の設定と動作確認が完了した時点で、本番の `CONSULTATION_ENABLED=1` を設定します。
 
 HTTP処理、DB制約、メール異常系のローカルテストは `node tests/consultation.mjs`（Node.js 24）で実行できます。メールのテストは模擬応答を使います。
+
+## 造園業者の無料登録・マイページ
+
+- `migrations/0002_contractors.sql` を適用したD1を `CONTRACTOR_DB` としてバインドします。
+- 登録情報の取り扱いと運営者への連絡方法を確認し、公開する案内ページのHTTPS URLを `CONTRACTOR_PRIVACY_URL` に設定します。受け付けを始める環境で `CONTRACTOR_ENABLED=1` を設定します。
+- 登録直後は本人・事業者確認が「確認待ち」です。運営者は登録情報をD1コンソールで確認し、登録された連絡先での確認後、対象IDの `contractors.verification` を `verified` または `rejected` に更新します。社名、担当者名、所在地、電話番号の更新時には再確認が必要になります。
+- 登録情報と施工写真はログインした登録者本人のマイページから取得できます。確認書類はサイトから収集しません。
