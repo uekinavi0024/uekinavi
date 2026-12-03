@@ -1,12 +1,12 @@
+import {setupAdminLogin} from './admin-login.js';
 const byId = id => document.getElementById(id);
 const status = byId('status');
-let secret = '';
 let page = 0;
 
 async function api(path, payload) {
   const response = await fetch('/api/contractors/operator/' + path, {
     method: payload ? 'POST' : 'GET',
-    headers: {Authorization: 'Bearer ' + secret, ...(payload && {'Content-Type': 'application/json'})},
+    headers: payload ? {'Content-Type': 'application/json'} : undefined,
     body: payload && JSON.stringify(payload)
   });
   const data = await response.json();
@@ -69,11 +69,7 @@ async function load(number) {
   }
 }
 
-byId('login').onsubmit = event => {
-  event.preventDefault();
-  secret = event.target.elements.secret.value.trim();
-  event.target.reset();
-  void load(0);
-};
 byId('previous').onclick = () => load(page - 1);
 byId('next').onclick = () => load(page + 1);
+
+void setupAdminLogin(byId('login'), load);

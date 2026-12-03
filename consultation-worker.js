@@ -1,3 +1,4 @@
+import {adminSession} from './admin-auth-worker.js';
 import {sendMail} from './mail-worker.js';
 import {policyVersion, recordConsent} from './policy-worker.js';
 const categories = ['植木の病気', '害虫', '剪定方法', '植木の育て方', '庭づくり', 'その他'];
@@ -134,7 +135,7 @@ export async function handleConsultation(request, env, ctx, url) {
     return json(results);
   }
   if (!route.startsWith('admin/')) return fail('ページが見つかりません。', 404);
-  if (!await authorized(request, env.CONSULTATION_SECRET)) return fail('管理者の認証が必要です。', 401);
+  if (!await adminSession(request, env) && !await authorized(request, env.CONSULTATION_SECRET)) return fail('管理者の認証が必要です。', 401);
   if (route === 'admin/consultations' && request.method === 'GET') {
     const offset = Number(url.searchParams.get('offset') || 0);
     if (!Number.isSafeInteger(offset) || offset < 0) return fail('ページ番号を確認してください。', 400);

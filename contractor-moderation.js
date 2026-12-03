@@ -1,12 +1,12 @@
+import {setupAdminLogin} from './admin-login.js';
 const form = document.getElementById('auth');
 const list = document.getElementById('reports');
 const status = document.getElementById('status');
-let secret = '';
 
 async function api(route, payload) {
   const response = await fetch('/api/contractors/moderation/' + route, {
     method: payload ? 'POST' : 'GET',
-    headers: {Authorization: 'Bearer ' + secret, ...(payload && {'Content-Type': 'application/json'})},
+    headers: payload ? {'Content-Type': 'application/json'} : undefined,
     body: payload && JSON.stringify(payload)
   });
   const data = await response.json();
@@ -49,21 +49,6 @@ async function load() {
     list.append(row);
   }
 }
-
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  secret = form.elements.secret.value.trim();
-  form.reset();
-  list.replaceChildren();
-  try {
-    await load();
-    await loadJobs();
-  } catch (error) {
-    jobs.hidden = true;
-    secret = '';
-    status.textContent = error.message;
-  }
-});
 
 const jobs = document.getElementById('jobs');
 const jobForm = document.getElementById('job-form');
@@ -123,4 +108,9 @@ jobForm.addEventListener('submit', async event => {
   } finally {
     button.disabled = false;
   }
+});
+
+void setupAdminLogin(form, async () => {
+  await load();
+  await loadJobs();
 });

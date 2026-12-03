@@ -24,3 +24,5 @@ products-worker.js
 operator-worker.js
 mail-worker.js
 review-worker.js
+
+admin-auth-worker.js

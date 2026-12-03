@@ -1,3 +1,4 @@
+import {setupAdminLogin} from './admin-login.js';
 import {productCategories, productAudiences} from './products-data.js';
 
 const auth = document.getElementById('auth');
@@ -6,7 +7,6 @@ const form = document.getElementById('product');
 const selection = document.getElementById('selection');
 const archive = document.getElementById('archive');
 const status = document.getElementById('status');
-let secret = '';
 let products = [];
 
 for (const [field, values] of [['category', productCategories], ['audience', productAudiences]]) {
@@ -16,7 +16,7 @@ for (const [field, values] of [['category', productCategories], ['audience', pro
 async function api(payload) {
   const response = await fetch('/api/products/admin', {
     method: payload ? 'POST' : 'GET',
-    headers: {Authorization: 'Bearer ' + secret, ...(payload && {'Content-Type': 'application/json'})},
+    headers: payload ? {'Content-Type': 'application/json'} : undefined,
     body: payload && JSON.stringify(payload)
   });
   const data = await response.json();
@@ -55,22 +55,7 @@ async function run(button, action) {
   }
 }
 
-auth.onsubmit = event => {
-  event.preventDefault();
-  const entered = auth.elements.secret.value.trim();
-  auth.reset();
-  void run(event.submitter, async () => {
-    editor.hidden = true;
-    secret = entered;
-    try {
-      await load();
-      status.textContent = '';
-    } catch (error) {
-      secret = '';
-      throw error;
-    }
-  });
-};
+void setupAdminLogin(auth, load);
 
 selection.onchange = showSelected;
 form.onsubmit = event => {
