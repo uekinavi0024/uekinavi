@@ -75,6 +75,7 @@ function contractorCard(contractor) {
   const notice = document.createElement('p');
   notice.textContent = '見積もり・工事契約・お支払いは業者と直接ご確認ください。ご依頼前に、作業範囲と追加費用の条件をご確認ください。';
   card.append(phone, notice);
+  if (Number.isInteger(contractor.completedJobs)) card.append(reviewDetails(contractor));
   if (contractor.reportable) card.append(reportForm(contractor.id));
   return card;
 }
@@ -109,3 +110,37 @@ form.addEventListener('submit', event => {
   void search(1);
 });
 more.addEventListener('click', () => void search(page + 1));
+
+function reviewDetails(contractor) {
+  const section = document.createElement('div');
+  const stats = document.createElement('p');
+  stats.textContent = '植木ナビ確認済みの施工実績 ' + contractor.completedJobs + '件';
+  section.append(stats);
+  if (!contractor.reviewCount) return section;
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = '★ ' + contractor.averageRating.toFixed(1) + ' / 5（口コミ ' + contractor.reviewCount + '件）';
+  details.append(summary);
+  const feedback = document.createElement('div');
+  feedback.setAttribute('aria-live', 'polite');
+  details.append(feedback);
+  details.addEventListener('toggle', async () => {
+    if (!details.open || feedback.dataset.loaded) return;
+    feedback.dataset.loaded = 'loading';
+    try {
+      const response = await fetch('/api/contractors/reviews?' + new URLSearchParams({id:contractor.id}));
+      if (!response.ok) throw new Error();
+      for (const entry of await response.json()) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = '★ ' + entry.rating + ' / 5 ｜ ' + entry.review;
+        feedback.append(paragraph);
+      }
+      feedback.dataset.loaded = 'yes';
+    } catch {
+      feedback.textContent = '口コミを読み込めませんでした。';
+      delete feedback.dataset.loaded;
+    }
+  });
+  section.append(details);
+  return section;
+}

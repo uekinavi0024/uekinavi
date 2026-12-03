@@ -1,3 +1,4 @@
+import {handleReviewAdmin, reviewsEnabled} from './review-worker.js';
 import {authorized, readBody} from './consultation-worker.js';
 
 const reasons = ['掲載内容が事実と異なる', '不適切な勧誘・対応', '個人情報・権利の侵害', 'その他'];
@@ -29,6 +30,7 @@ export async function handleModeration(request, env, url, limited) {
   }
 
   if (!await authorized(request, env.MODERATOR_SECRET)) return fail('管理者の認証が必要です。', 401);
+  if (reviewsEnabled(env) && ['moderation/jobs', 'moderation/reviews'].includes(route)) return handleReviewAdmin(request, db, route);
   if (route === 'moderation/reports' && request.method === 'GET') {
     const {results} = await db.prepare(`SELECT r.id, r.reason, r.detail, r.created_at,
       json_extract(c.profile, '$.company') AS company

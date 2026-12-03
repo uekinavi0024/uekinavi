@@ -1,3 +1,4 @@
+import {handleReviews, reviewsEnabled} from './review-worker.js';
 import {handleModeration, moderationReady} from './moderation-worker.js';
 import {policyVersion, recordConsent} from './policy-worker.js';
 import {readBody} from './consultation-worker.js';
@@ -86,7 +87,7 @@ function accountView(row) {
   return {email: row.email, verification: row.verification, profile: JSON.parse(row.profile)};
 }
 
-async function searchDirectory(db, params, moderated, reportable) {
+async function searchDirectory(db, params, moderated, reportable, reviews) {
   const prefecture = params.get('prefecture') || '';
   const municipality = (params.get('municipality') || '').trim();
   const service = params.get('service') || '';
@@ -97,7 +98,11 @@ async function searchDirectory(db, params, moderated, reportable) {
   }
 
   const {results} = await db.prepare(`SELECT
-    ${reportable ? 'id, 1 AS reportable,' : ''}
+    ${reportable || reviews ? 'contractors.id,' : ''}
+    ${reportable ? '1 AS reportable,' : ''}
+    ${reviews ? `(SELECT COUNT(*) FROM contractor_jobs j WHERE j.contractor_id = contractors.id) AS completedJobs,
+    (SELECT COUNT(*) FROM contractor_jobs j WHERE j.contractor_id = contractors.id AND j.published_at > 0) AS reviewCount,
+    (SELECT AVG(rating) FROM contractor_jobs j WHERE j.contractor_id = contractors.id AND j.published_at > 0) AS averageRating,` : ''}
     json_extract(profile, '$.company') AS company,
     json_extract(profile, '$.prefecture') AS prefecture,
     json_extract(profile, '$.municipality') AS municipality,
@@ -142,7 +147,8 @@ export async function handleContractors(request, env, url) {
   const method = request.method;
   const moderated = env.MODERATION_ENABLED === '1';
   const activeAccount = moderated ? "AND id NOT IN (SELECT contractor_id FROM contractor_restrictions WHERE state = 'revoked')" : '';
-  if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams, moderated, moderationReady(env));
+  if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams, moderated, moderationReady(env), reviewsEnabled(env));
+  if (route === 'reviews') return handleReviews(request, env, route, limited);
   if (route === 'report' || route.startsWith('moderation/')) return handleModeration(request, env, url, limited);
   if (method !== 'GET' && request.headers.get('Origin') !== url.origin) return fail('サイトを開き直してください。', 403);
   const now = timestamp();

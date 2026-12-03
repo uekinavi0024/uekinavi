@@ -28,6 +28,7 @@
   ],
   "vars": {
     "CONTRACTOR_ENABLED": "1",
+    "REVIEWS_ENABLED": "1",
     "CONTRACTOR_PRIVACY_URL": "/contractor-privacy.html",
     "CONSULTATION_ENABLED": "1",
     "CONSULTATION_FROM": "植木ナビ <consultation@mail.uekinavi.com>",

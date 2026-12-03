@@ -57,8 +57,70 @@ form.addEventListener('submit', async event => {
   list.replaceChildren();
   try {
     await load();
+    await loadJobs();
   } catch (error) {
+    jobs.hidden = true;
     secret = '';
     status.textContent = error.message;
+  }
+});
+
+const jobs = document.getElementById('jobs');
+const jobForm = document.getElementById('job-form');
+const reviewQueue = document.getElementById('review-queue');
+const jobStatus = document.getElementById('job-status');
+const companyQuery = document.getElementById('company-query');
+const reviewLink = document.getElementById('review-link');
+
+async function loadJobs() {
+  try {
+    const {contractors, pending} = await api('jobs?q=' + encodeURIComponent(companyQuery.value));
+    jobs.hidden = false;
+    jobForm.elements.company.replaceChildren(new Option('業者を選択', ''));
+    for (const entry of contractors) jobForm.elements.company.add(new Option(entry.company, entry.id));
+    reviewQueue.replaceChildren();
+    for (const entry of pending) {
+      const row = document.createElement('article');
+      row.append(text('h3', entry.company), text('p', '星 ' + entry.rating + '/5'), text('p', entry.review));
+      for (const [label, action] of [['公開する', 'publish'], ['公開しない', 'reject']]) {
+        const button = text('button', label);
+        button.onclick = async () => {
+          if (!confirm(label + 'でよろしいですか？')) return;
+          try {
+            await api('reviews', {id:entry.id, action});
+            await loadJobs();
+          } catch (error) {
+            jobStatus.textContent = error.message;
+          }
+        };
+        row.append(button);
+      }
+      reviewQueue.append(row);
+    }
+  } catch (error) {
+    jobStatus.textContent = error.message;
+  }
+}
+
+document.getElementById('company-search').addEventListener('submit', event => {
+  event.preventDefault();
+  loadJobs();
+});
+
+jobForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = jobForm.querySelector('button');
+  button.disabled = true;
+  try {
+    const result = await api('jobs', {id:jobForm.elements.company.value, reference:jobForm.elements.reference.value});
+    reviewLink.value = result.link;
+    reviewLink.hidden = false;
+    reviewLink.select();
+    jobStatus.textContent = '施工完了を登録しました。口コミリンクをコピーし、お客様本人にお渡しください。';
+    jobForm.reset();
+  } catch (error) {
+    jobStatus.textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
 });

@@ -21,6 +21,22 @@ input,button,select{font:inherit;min-height:44px;margin:4px}
 </form>
 <p id="status" role="status"></p>
 <div id="reports"></div>
+<section id="jobs" hidden>
+<h2>施工実績と口コミ</h2>
+<form id="company-search">
+<label>会社名で絞り込む <input id="company-query" maxlength="120"></label><button>検索</button>
+</form>
+<form id="job-form">
+<label>施工業者 <select name="company" required></select></label>
+<label>案件番号 <input name="reference" maxlength="120" required></label>
+<p>施工完了を確認した案件のみ登録してください。案件番号にお客様の氏名や住所を入れないでください。</p>
+<button>施工完了を登録して口コミリンクを発行</button>
+</form>
+<p id="job-status" role="status"></p>
+<input id="review-link" aria-label="お客様用口コミリンク" readonly hidden>
+<h3>公開確認待ちの口コミ</h3>
+<div id="review-queue"></div>
+</section>
 </main>
 </body>
 </html>
