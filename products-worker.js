@@ -1,6 +1,6 @@
 import {adminSession} from './admin-auth-worker.js';
 import {authorized, readBody} from './consultation-worker.js';
-import {productCategories, productAudiences} from './products-data.js';
+import {productCategories, productAudiences, starterProducts} from './products-data.js';
 
 const json = (data, status = 200) => Response.json(data, {
   status, headers: {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'}
@@ -53,9 +53,15 @@ export async function handleProducts(request, env, url) {
   const db = env.CONTRACTOR_DB;
   const path = url.pathname.slice('/api/products/'.length);
   const enabled = Boolean(db && env.PRODUCTS_ENABLED === '1');
-  if (path === 'status' && request.method === 'GET') return json({enabled, affiliateReady: affiliateReady(env)});
-  if (!enabled) return fail('商品紹介は準備中です。', 503);
   const admin = path === 'admin';
+  const starter = starterProducts.find(item => item.id === path);
+  if (path === 'status' && request.method === 'GET') return json({enabled: true, affiliateReady: enabled && affiliateReady(env)});
+  if (!enabled && request.method === 'GET' && path === 'list') {
+    const category = url.searchParams.get('category');
+    if (category && !productCategories.includes(category)) return fail('カテゴリーを確認してください。', 400);
+    return json(starterProducts.filter(item => !category || item.category === category));
+  }
+  if (!enabled) return starter && request.method === 'GET' ? json(starter) : fail('商品管理は準備中です。', 503);
   if (admin && !await adminSession(request, env) && !(env.MODERATOR_SECRET?.length >= 43 && await authorized(request, env.MODERATOR_SECRET))) {
     return fail('管理者の認証が必要です。', 401);
   }
@@ -66,12 +72,17 @@ export async function handleProducts(request, env, url) {
       ${admin ? '' : "AND json_extract(data, '$.published') = 1"}
       AND (? = '' OR json_extract(data, '$.category') = ?) ORDER BY updated_at DESC, id LIMIT 200`)
       .bind(category, category).all();
-    return json(results.map(row => productFromRow(row, affiliateReady(env), admin)));
+    const entries = results.map(row => productFromRow(row, affiliateReady(env), admin));
+    const defaults = await db.prepare(`SELECT id FROM garden_products WHERE id IN (${starterProducts.map(() => '?').join(',')})`)
+      .bind(...starterProducts.map(item => item.id)).all();
+    const stored = new Set(defaults.results.map(row => row.id));
+    return json(entries.concat(starterProducts.filter(item => !stored.has(item.id) && (!category || category === item.category))));
   }
   if (request.method === 'GET' && validId(path)) {
-    const row = await db.prepare(`SELECT id, data FROM garden_products WHERE id = ? AND archived_at IS NULL
-      AND json_extract(data, '$.published') = 1`).bind(path).first();
-    return row ? json(productFromRow(row, affiliateReady(env), false)) : fail('商品が見つかりません。', 404);
+    const row = await db.prepare('SELECT id, data, archived_at FROM garden_products WHERE id = ?').bind(path).first();
+    if (!row && starter) return json(starter);
+    if (!row || row.archived_at !== null || !JSON.parse(row.data).published) return fail('商品が見つかりません。', 404);
+    return json(productFromRow(row, affiliateReady(env), false));
   }
   if (request.method !== 'POST' || !admin) return fail('ページが見つかりません。', 404);
   if (request.headers.get('Origin') !== url.origin || !request.headers.get('Content-Type')?.startsWith('application/json')) {
@@ -80,15 +91,25 @@ export async function handleProducts(request, env, url) {
   const input = await readBody(request, 32_000);
   if (!input || (input.id && !validId(input.id))) return fail('入力内容を確認してください。', 400);
   const now = Math.floor(Date.now() / 1000);
+  const original = starterProducts.find(item => item.id === input.id);
   if (input.archive === true && validId(input.id)) {
-    const result = await db.prepare('UPDATE garden_products SET archived_at = ? WHERE id = ? AND archived_at IS NULL')
-      .bind(now, input.id).run();
+    const result = original
+      ? await db.prepare(`INSERT INTO garden_products (id, data, updated_at, archived_at) VALUES (?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET archived_at = excluded.archived_at WHERE garden_products.archived_at IS NULL`)
+        .bind(input.id, JSON.stringify(original), now, now).run()
+      : await db.prepare('UPDATE garden_products SET archived_at = ? WHERE id = ? AND archived_at IS NULL')
+        .bind(now, input.id).run();
     return result.meta.changes ? json({ok: true}) : fail('商品が見つかりません。', 404);
   }
   const product = validate(input);
   if (!product) return fail('商品情報と出典を確認してください。', 400);
   const id = input.id || crypto.randomUUID();
-  if (input.id) {
+  if (original) {
+    const result = await db.prepare(`INSERT INTO garden_products (id, data, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at WHERE garden_products.archived_at IS NULL`)
+      .bind(id, JSON.stringify(product), now).run();
+    if (!result.meta.changes) return fail('商品が見つかりません。', 404);
+  } else if (input.id) {
     const result = await db.prepare('UPDATE garden_products SET data = ?, updated_at = ? WHERE id = ? AND archived_at IS NULL')
       .bind(JSON.stringify(product), now, id).run();
     if (!result.meta.changes) return fail('商品が見つかりません。', 404);

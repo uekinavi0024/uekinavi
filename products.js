@@ -41,14 +41,19 @@ function card(product, detail = false) {
     photo.referrerPolicy = 'no-referrer';
     node.append(photo);
   }
+  if (!detail) node.append(element('p', product.features));
   if (detail) {
     node.append(element('h3', '特徴'), element('p', product.features),
       element('h3', 'おすすめポイント'), element('p', product.recommendation),
       link('製品情報の出典', product.source));
     if (product.amazon || product.rakuten) {
       node.append(element('p', '広告・アフィリエイトリンク'));
-      if (product.amazon) node.append(link('Amazonで購入', product.amazon, true), '　');
+      if (product.amazon) node.append(link('Amazonで購入', product.amazon, true), '　', element('p', 'Amazonのアソシエイトとして、植木ナビ.comは適格販売により収入を得ています。'));
       if (product.rakuten) node.append(link('楽天市場で購入', product.rakuten, true));
+    }
+    if (!product.rakuten) {
+      const query = [product.name, product.model].join(' ');
+      node.append('　', link('楽天市場で探す', 'https://search.rakuten.co.jp/search/mall/' + encodeURIComponent(query) + '/'));
     }
   }
   return node;
@@ -82,8 +87,8 @@ try {
   if (config.enabled) {
     const disclosure = document.getElementById('disclosure');
     disclosure.textContent = config.affiliateReady
-      ? 'このページにはアフィリエイト広告が含まれます。Amazonのアソシエイトとして、植木ナビ.comは適格販売により収入を得ています。'
-      : '商品紹介を準備中です。アフィリエイトの運用は開始していません。';
+      ? '広告｜このページにはアフィリエイトリンクが含まれる場合があります。'
+      : '道具の特徴と選び方を紹介します。価格・在庫は販売店でご確認ください。';
     disclosure.hidden = false;
     document.getElementById('catalog').hidden = false;
     await refresh();
