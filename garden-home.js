@@ -11,12 +11,11 @@ fetch('./api/contractors/status', {cache: 'no-store'})
     if (!status?.enabled) return;
     for (const mode of ['register', 'login']) {
       const pending = document.getElementById('contractor-' + mode + '-pending');
-      const card = document.createElement('button');
+      const card = document.createElement('a');
       card.className = 'home-tile';
-      card.type = 'button';
+      card.href = './contractors.html?view=' + mode;
       pending.lastElementChild.remove();
       card.append(...pending.childNodes);
-      card.onclick = () => { location.href = './contractors.html?view=' + mode; };
       pending.replaceWith(card);
     }
     const signup = document.createElement('a');
