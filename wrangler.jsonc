@@ -16,5 +16,9 @@
       "database_name": "uekinavi-contractors",
       "database_id": "4a5c6db8-ce40-4bd0-a274-619bddfcfcbf"
     }
-  ]
+  ],
+  "vars": {
+    "CONTRACTOR_ENABLED": "1",
+    "CONTRACTOR_PRIVACY_URL": "/contractor-privacy.html"
+  }
 }
