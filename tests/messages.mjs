@@ -13,7 +13,13 @@ const db = {
     const bind = (...params) => ({
       first: async () => statement.get(...params),
       run: async () => ({meta:statement.run(...params)}),
-      all: async () => statement.columns().length ? {results:statement.all(...params)} : {meta:statement.run(...params)}
+      all: async () => {
+        if (sql.startsWith('INSERT INTO message_tokens') && sql.includes('RETURNING')) {
+          statement.all(...params);
+          return {results:[]};
+        }
+        return statement.columns().length ? {results:statement.all(...params)} : {meta:statement.run(...params)};
+      }
     });
     return {...bind(),bind};
   },

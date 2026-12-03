@@ -98,12 +98,14 @@ export async function handleMessages(request, env, ctx, url) {
     const value = token();
     const linkHash = await hash('link/' + input.token);
     const age = 7 * 86400;
-    const [saved] = await db.batch([
-      db.prepare(`INSERT INTO message_tokens SELECT ?, guest_email, ? FROM message_tokens WHERE hash = ? AND expires_at > ? RETURNING hash`)
-        .bind(await hash('session/' + value), time + age, linkHash, time),
+    const sessionHash = await hash('session/' + value);
+    await db.batch([
+      db.prepare(`INSERT INTO message_tokens SELECT ?, guest_email, ? FROM message_tokens WHERE hash = ? AND expires_at > ?`)
+        .bind(sessionHash, time + age, linkHash, time),
       db.prepare('DELETE FROM message_tokens WHERE hash = ?').bind(linkHash)
     ]);
-    if (!saved.results.length) return fail('認証リンクは使用済みか、期限切れです。', 401);
+    const saved = await db.prepare('SELECT hash FROM message_tokens WHERE hash = ?').bind(sessionHash).first();
+    if (!saved) return fail('認証リンクは使用済みか、期限切れです。', 401);
     return reply({verified:true}, 200, {'Set-Cookie':cookieName + '=' + value + '; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=' + age});
   }
   if (route === 'reports' && method === 'GET' && await adminSession(request, env)) {
@@ -120,7 +122,7 @@ export async function handleMessages(request, env, ctx, url) {
   if (route === 'threads' && method === 'GET') {
     const {results} = await db.prepare(`SELECT t.id, t.nickname, t.blocked, t.updated_at, json_extract(c.profile,'$.company') AS company,
       (SELECT count(*) FROM message_entries m WHERE m.thread_id=t.id AND m.sender<>? AND m.read_at IS NULL) AS unread
-      FROM message_threads t JOIN contractors c ON c.id=t.contractor_id WHERE t.${column} = ? ORDER BY t.updated_at DESC LIMIT 100`)
+      FROM message_threads t JOIN contractors c ON c.id=t.contractor_id WHERE t.${column} = ? ${pro ? 'AND EXISTS (SELECT 1 FROM message_entries m WHERE m.thread_id=t.id)' : ''} ORDER BY t.updated_at DESC LIMIT 100`)
       .bind(sender, identity).all();
     return reply({threads:results});
   }

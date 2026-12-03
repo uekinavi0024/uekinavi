@@ -130,7 +130,14 @@ async function photoData(file) {
 
 byId('verify').hidden = !token;
 byId('verify').onclick = event => run(event.currentTarget, async () => {
-  await api('verify',{token});
+  try { await api('verify',{token}); }
+  catch (error) {
+    if ([400,401].includes(error.status)) {
+      byId('verify').hidden = true;
+      byId('auth').hidden = false;
+    }
+    throw error;
+  }
   byId('verify').hidden = true;
   await inbox(true);
 });
