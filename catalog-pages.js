@@ -46,6 +46,36 @@ function photoMarkup(photo, name) {
 · <a href="${escape(source)}">出典</a> · <a href="${escape(license)}">ライセンス</a></figcaption></figure>`;
 }
 
+const plantNotes = new Map([
+  ['ハナミズキ', {
+    location: '花を楽しむなら、日が当たり、水はけがよく、夏に水やりができる場所を選びます。枝が横に広がるので、外壁や通路までの余裕も確認します。',
+    health: '葉に白い粉のような斑が出たら、うどんこ病が疑われます。風通しを遮っている枝や周囲の植栽を確認し、被害が広がる場合は写真を撮って相談してください。',
+    question: '毎年剪定する必要がありますか？',
+    answer: '自然に樹形が整いやすい庭木です。混み合う枝や突き出た枝を落葉期に必要な分だけ整理します。花芽を残したいときは、切る前に枝先を確認します。',
+    sources: [['城陽市の栽培案内', 'https://www.city.joyo.kyoto.jp/cmsfiles/contents/0000010/10114/0515_web.pdf#page=6'], ['つくば市の街路樹維持管理指針', 'https://www.city.tsukuba.lg.jp/material/files/group/130/gairojyunoijikannrisisin.pdf#page=23'], ['植え場所の参考資料', 'https://www.kincho-engei.co.jp/cultivation/detail/5103/']]
+  }],
+  ['シマトネリコ', {
+    location: '日なたから明るい半日陰が候補です。寒さの影響を受けやすいので、冬の風が強い場所では建物や生け垣で風が和らぐ位置を検討します。',
+    question: '玄関のすぐ横に植えてもよいですか？',
+    answer: '植え付け時は小さくても枝が伸びるので、窓・軒・出入口の位置を確認し、将来も枝の手入れができるスペースを残します。',
+    sources: [['日照・植栽条件の参考資料', 'https://www.takamiya.com/garden/plant/toneriko.html']]
+  }],
+  ['アオダモ', {
+    location: '日なたから明るい半日陰が候補です。葉を広げられるスペースを確保し、水はけを確認してから植え付けます。',
+    question: '株立ちの幹を全部同じ高さに切ってもよいですか？',
+    answer: '自然な樹形を楽しむなら、幹ごとの高さの違いを残し、内側で重なる枝を優先して整えます。全体を低くしたい場合は、残す樹形を造園業者に伝えて相談してください。',
+    sources: [['アオダモの栽培と管理の参考資料', 'https://botanica-garden.com/plants/pdkbpe8ayrrccnrjf5ly3mnasz6a6m']]
+  }]
+]);
+
+function notesMarkup(note) {
+  if (!note) return '';
+  return `<h2>植え付けに適した場所</h2><p>${escape(note.location)}</p>
+  ${note.health ? `<h2>病害虫の見分け方</h2><p>${escape(note.health)}</p>` : ''}
+  <h2>よくある質問</h2><h3>${escape(note.question)}</h3><p>${escape(note.answer)}</p>
+  <ul>${note.sources.map(([label, href]) => `<li><a href="${escape(href)}">${escape(label)}</a></li>`).join('')}</ul>`;
+}
+
 function detailPage(plant) {
   const [name, scientific, family] = plant;
   const classification = categories[name];
@@ -65,6 +95,7 @@ ${photoMarkup(photo, name)}
 <h2>剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
 <p>${escape(care.method)}</p><p>${escape(care.scope)}。地域・品種・その年の生育状況を考慮してください。
 <a href="${escape(care.url)}">剪定の参考資料</a></p>
+${notesMarkup(plantNotes.get(name))}
 <h2>育て方・消毒・施肥・病害虫</h2>
 <p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
 <h2>植木の価格相場</h2>
