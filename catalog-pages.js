@@ -137,6 +137,36 @@ export function contractorPage(item, id, messagesEnabled) {
 const regions = wasteRegions();
 const wastePath = name => '/wood-waste/' + encodeURIComponent(name);
 const wasteSection = ['木くず処分場一覧', '/wood-waste'];
+const shizuokaPath = wastePath('静岡県') + '/' + encodeURIComponent('静岡市');
+const shizuokaGuide = 'https://www.city.shizuoka.lg.jp/s7948/s012569.html';
+
+function wasteFacilityMarkup(facility) {
+  const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(facility.address);
+  const phone = facility.phone?.replace(/[^+0-9]/g, '');
+  return `<li><strong>${escape(facility.name)}</strong><br>${escape(facility.address)}<br>
+    ${phone ? `<a href="tel:${escape(phone)}">${escape(facility.phone)}</a> · ` : ''}
+    <a href="${escape(map)}">地図</a> · <a href="${escape(facility.source)}">出典</a>
+    ${facility.intake ? `<br>${escape(facility.intake)}` : ''}
+    <br><small>資料の確認日 ${escape(facility.checkedAt)}</small></li>`;
+}
+
+function shizuokaWastePage() {
+  const facilities = regions.find(region => region.name === '静岡県').facilities.filter(facility => facility.municipality === '静岡市');
+  return page('静岡市の剪定枝・木くず処分場',
+    '静岡市内の木くず処分場の住所・地図・問い合わせ先と、搬入できる枝の太さや長さの目安を掲載します。', shizuokaPath,
+    `<h1>静岡市の剪定枝・木くず処分場</h1>
+    <p>静岡市の資料に掲載された、市内で発生した事業系一般廃棄物の木くずを再生利用する施設を${facilities.length}件掲載しています。</p>
+    <p>市の資料では、草だけの搬入や、ひも・ビニールなどの異物混入は不可です。個人の持ち込み、根株、搬入時間と料金は各施設にご確認ください。</p>
+    <ul>${facilities.map(wasteFacilityMarkup).join('')}</ul>
+    <p><a href="${escape(shizuokaGuide)}">静岡市の許可業者・木くずの処理案内</a></p>
+    <p><a href="${wastePath('静岡県')}">静岡県の木くず処分場一覧</a></p>`,
+    {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+      {'@type':'ListItem',position:1,name:wasteSection[0],item:origin+wasteSection[1]},
+      {'@type':'ListItem',position:2,name:'静岡県の木くず処分場一覧',item:origin+wastePath('静岡県')},
+      {'@type':'ListItem',position:3,name:'静岡市の木くず処分場',item:origin+shizuokaPath}
+    ]}, wasteSection);
+}
+
 
 function wastePage(region) {
   if (!region) return page('木くず処分場を都道府県から探す',
@@ -148,14 +178,9 @@ function wastePage(region) {
   const {name, facilities} = region;
   const groups = Map.groupBy(facilities, facility => facility.municipality);
   const listings = [...groups].map(([municipality, localFacilities]) =>
-    `<section><h2>${escape(municipality)}</h2><ul>${localFacilities.map(facility => {
-      const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(facility.name + ' ' + facility.address);
-      const phone = facility.phone?.replace(/[^+0-9]/g, '');
-      return `<li><strong>${escape(facility.name)}</strong><br>${escape(facility.address)}<br>
-        ${phone ? `<a href="tel:${escape(phone)}">${escape(facility.phone)}</a> · ` : ''}
-        <a href="${escape(map)}">地図</a> · <a href="${escape(facility.source)}">出典</a>
-        <br><small>資料の確認日 ${escape(facility.checkedAt)}</small></li>`;
-    }).join('')}</ul></section>`).join('');
+    `<section><h2>${escape(municipality)}</h2>
+    ${name === '静岡県' && municipality === '静岡市' ? `<p><a href="${shizuokaPath}">静岡市の木くず処分場と持ち込み条件</a></p>` : ''}
+    <ul>${localFacilities.map(wasteFacilityMarkup).join('')}</ul></section>`).join('');
   const title = name + 'の木くず処分場一覧';
   const path = wastePath(name);
   return page(title, `${name}の木くず処分場${facilities.length}件。市町村ごとに施設名・住所・電話番号・地図・出典を掲載しています。`,
@@ -173,7 +198,7 @@ function wastePage(region) {
 
 function sitemap() {
   const paths = ['/', '/documents', '/find-contractors', '/contractors?view=register', '/plants', '/wood-waste', '/guides',
-    ...guides.map(({slug}) => '/guides/' + slug),
+    ...guides.map(({slug}) => '/guides/' + slug), shizuokaPath,
     ...regions.map(region => wastePath(region.name)), ...plants.map(([name]) => plantPath(name))];
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -208,6 +233,8 @@ export function serveCatalog(request, url) {
     }
   } else if (url.pathname === '/wood-waste') {
     body = wastePage();
+  } else if (url.pathname === shizuokaPath) {
+    body = shizuokaWastePage();
   } else if (url.pathname.startsWith('/wood-waste/')) {
     const region = regions.find(item => wastePath(item.name) === url.pathname);
     if (!region) return new Response('ページが見つかりません。', {status: 404});

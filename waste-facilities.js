@@ -16,12 +16,22 @@ const tokushimaRows = [
   ['阿波市', '有限会社大塚クリーンリネス 再資源化施設', '阿波市阿波町北正広183', '0883-35-4466', ministrySource],
 ];
 
+const shizuokaCitySource = 'https://www.city.shizuoka.lg.jp/documents/4018/kikuzutirasi.pdf#page=2';
+const shizuokaCityRows = [
+  ['清水港木材産業協同組合', '清水区堀込281-6', '054-345-4513', '枝の長さ・太さに上限なし。葉だけでも相談可。'],
+  ['静岡チップ工業株式会社', '清水区長崎1042-11', '054-346-9611', '長さ・太さの上限なし。細かな受入条件は施設に確認。'],
+  ['株式会社静岡西部建設 広野処理場', '駿河区広野2708-8', '054-259-1027', '長さ2m以下、太さ20cm以下。電話は会社の問い合わせ先。'],
+  ['有限会社エコトーカイ', '清水区大内313', '054-348-5939', '枝の長さ・太さに上限なし。葉だけでも相談可。']
+].map(([name, address, phone, intake]) =>
+  ['静岡県','静岡市',name,'静岡県静岡市' + address,phone,shizuokaCitySource,'2026-12-04',intake]);
+
 const facilityRecords = [
   ...tokushimaRows.map(([municipality, name, address, phone, source]) =>
     ['徳島県', municipality, name, '徳島県' + address, phone, source]),
   ...facilityRows,
   ...additionalFacilityRows,
-].map(([prefecture, municipality, name, address, phone, source, checkedAt = '2026-12-02']) => ({
+  ...shizuokaCityRows,
+].map(([prefecture, municipality, name, address, phone, source, checkedAt = '2026-12-02', intake]) => ({
   prefecture,
   municipality,
   name,
@@ -29,6 +39,7 @@ const facilityRecords = [
   phone,
   source,
   checkedAt,
+  intake,
 }));
 
 const normalize = value => value.normalize('NFKC').replace(/\s+/gu, '');
