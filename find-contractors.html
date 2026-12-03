@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>造園業者を探す｜植木ナビ.com</title>
+<meta name="description" content="事業者確認済みの造園業者を、対応地域や仕事内容から検索できます。">
+<style>
+:root{font:16px/1.6 system-ui,sans-serif;color:#203d30;background:#f5f5ed}
+body{max-width:680px;margin:auto;padding:20px 16px 48px}
+a{color:#285b3c} h1{font-size:clamp(1.6rem,6vw,2.3rem)}
+form,article{background:white;border:1px solid #dce5d9;border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;margin-bottom:12px}
+input,select,button{display:block;box-sizing:border-box;min-height:44px;border:1px solid #a1b49f;border-radius:8px;background:white;color:inherit;font:inherit;padding:8px 12px}
+input,select{width:100%;margin-top:4px}
+button{background:#315d43;color:white;cursor:pointer} button:disabled{opacity:.6}
+article h2{margin:0;font-size:1.25rem}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none}
+</style>
+<script type="module" src="./find-contractors.js"></script>
+</head>
+<body>
+<header><a href="./">植木ナビ.com ホーム</a></header>
+<main>
+<h1>造園業者を探す</h1>
+<form id="search">
+<label>対応する都道府県<select name="prefecture" required><option value="">選択してください</option></select></label>
+<label>市区町村（任意）<input name="municipality" maxlength="60" placeholder="例：徳島市"></label>
+<label>仕事内容<select name="service"><option value="">すべて</option></select></label>
+<button>検索する</button>
+</form>
+<p id="status" role="status"></p>
+<div id="results"></div>
+<button id="more" type="button" hidden>次の20件を表示</button>
+<p><a href="./consultation.html">お庭の無料相談</a></p>
+<p><a href="./contractors.html?view=register">造園業者の無料登録</a></p>
+</main>
+</body>
+</html>
