@@ -46,7 +46,11 @@
     address.append(link(facility.address,
       'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(facility.address), true));
     const phone = document.createElement('p');
-    phone.append(link(facility.phone, 'tel:' + facility.phone.replaceAll('-', '')));
+    if (facility.phone) {
+      phone.append(link(facility.phone, 'tel:' + facility.phone.replaceAll('-', '')));
+    } else {
+      phone.textContent = '電話番号の掲載なし';
+    }
     const source = document.createElement('p');
     source.className = 'note';
     source.append(link('情報源', facility.source, true), ' ・確認日 ' + facility.checkedAt);
