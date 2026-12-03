@@ -21,3 +21,6 @@ policy-worker.js
 
 moderation-worker.js
 products-worker.js
+operator-worker.js
+mail-worker.js
+review-worker.js

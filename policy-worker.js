@@ -30,7 +30,7 @@ export async function servePolicy(request, env, url) {
 <title>${title}｜植木ナビ.com</title>
 <style>body{max-width:680px;padding:20px;margin:auto;font:16px/1.7 system-ui,sans-serif;color:#203d30}article{white-space:pre-wrap;overflow-wrap:anywhere}</style>
 </head><body><main><a href="/">植木ナビ.com</a><h1>${title}</h1><p>版 ${escape(version)}</p>
-<article>${escape(row.body)}</article><p><a href="mailto:uekinavi.com@gmail.com">運営へのお問い合わせ</a></p></main></body></html>`;
+<article>${escape(row.body)}</article><p><a href="/operator-intake.html">運営へのお問い合わせ</a> · <a href="mailto:uekinavi.com@gmail.com">メールアプリで連絡</a></p></main></body></html>`;
   return new Response(request.method === 'HEAD' ? null : body,
     {headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}});
 }

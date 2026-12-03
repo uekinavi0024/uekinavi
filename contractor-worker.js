@@ -1,3 +1,4 @@
+import {handleIntake, handleOperatorAdmin} from './operator-worker.js';
 import {handleReviews, reviewsEnabled} from './review-worker.js';
 import {handleModeration, moderationReady} from './moderation-worker.js';
 import {policyVersion, recordConsent} from './policy-worker.js';
@@ -98,7 +99,7 @@ async function searchDirectory(db, params, moderated, reportable, reviews) {
   }
 
   const {results} = await db.prepare(`SELECT
-    ${reportable || reviews ? 'contractors.id,' : ''}
+    contractors.id,
     ${reportable ? '1 AS reportable,' : ''}
     ${reviews ? `(SELECT COUNT(*) FROM contractor_jobs j WHERE j.contractor_id = contractors.id) AS completedJobs,
     (SELECT COUNT(*) FROM contractor_jobs j WHERE j.contractor_id = contractors.id AND j.published_at > 0) AS reviewCount,
@@ -147,6 +148,8 @@ export async function handleContractors(request, env, url) {
   const method = request.method;
   const moderated = env.MODERATION_ENABLED === '1';
   const activeAccount = moderated ? "AND id NOT IN (SELECT contractor_id FROM contractor_restrictions WHERE state = 'revoked')" : '';
+  if (route === 'intake') return handleIntake(request, env, url, limited);
+  if (route.startsWith("operator/")) return handleOperatorAdmin(request, env, url, route);
   if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams, moderated, moderationReady(env), reviewsEnabled(env));
   if (route === 'reviews') return handleReviews(request, env, route, limited);
   if (route === 'report' || route.startsWith('moderation/')) return handleModeration(request, env, url, limited);
@@ -206,7 +209,7 @@ export async function handleContractors(request, env, url) {
   const previous = JSON.parse(row.profile);
   const identityFields = ['company', 'contact', 'prefecture', 'municipality', 'address', 'phone'];
   const changed = email !== row.email || identityFields.some(key => profile[key] !== previous[key]);
-  const updated = await db.prepare(`UPDATE contractors SET profile = ?, updated_at = ?, email = ?,
+  const updated = await db.prepare(`UPDATE contractors SET profile = ?, updated_at = max(?, updated_at + 1), email = ?,
     verification = CASE WHEN ? THEN 'pending' ELSE verification END
     WHERE id = ? AND profile = ? AND email = ? ${activeAccount} AND NOT EXISTS
       (SELECT 1 FROM contractors WHERE email = ? AND id <> ?)
