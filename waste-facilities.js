@@ -19,14 +19,14 @@ const facilities = [
   ...tokushimaRows.map(([municipality, name, address, phone, source]) =>
     ['徳島県', municipality, name, '徳島県' + address, phone, source]),
   ...facilityRows,
-].map(([prefecture, municipality, name, address, phone, source]) => ({
+].map(([prefecture, municipality, name, address, phone, source, checkedAt = '2026-12-02']) => ({
   prefecture,
   municipality,
   name,
   address,
   phone,
   source,
-  checkedAt: '2026-12-02',
+  checkedAt,
 }));
 
 const normalize = value => value.normalize('NFKC').replace(/\s+/gu, '');
