@@ -2,7 +2,7 @@ import './catalog-data.js';
 import './catalog-care.js';
 import './catalog-photos.js';
 
-const origin = 'https://uekinavi.akira002403.workers.dev';
+const origin = 'https://uekinavi.com';
 const {plants, categories, info} = globalThis.plantCatalog;
 const byName = new Map(plants.map(plant => [plant[0], plant]));
 const plantPath = name => '/plants/' + encodeURIComponent(name);
