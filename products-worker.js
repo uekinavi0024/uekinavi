@@ -1,3 +1,4 @@
+import {adminSession} from './admin-auth-worker.js';
 import {authorized, readBody} from './consultation-worker.js';
 import {productCategories, productAudiences} from './products-data.js';
 
@@ -55,7 +56,7 @@ export async function handleProducts(request, env, url) {
   if (path === 'status' && request.method === 'GET') return json({enabled, affiliateReady: affiliateReady(env)});
   if (!enabled) return fail('商品紹介は準備中です。', 503);
   const admin = path === 'admin';
-  if (admin && !(env.MODERATOR_SECRET?.length >= 43 && await authorized(request, env.MODERATOR_SECRET))) {
+  if (admin && !await adminSession(request, env) && !(env.MODERATOR_SECRET?.length >= 43 && await authorized(request, env.MODERATOR_SECRET))) {
     return fail('管理者の認証が必要です。', 401);
   }
   if (request.method === 'GET' && (path === 'list' || admin)) {

@@ -1,13 +1,12 @@
+import {setupAdminLogin} from './admin-login.js';
 import {addPolicyLinks} from './policy-links.js';
 const byId = id => document.getElementById(id);
 const statusText = value => { byId('status').textContent = value; };
-let secret = '';
 let policyVersion;
 let offset = 0;
 
 async function api(path, data) {
   const headers = {};
-  if (path.startsWith('admin/')) headers.Authorization = 'Bearer ' + secret;
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch('/api/garden/' + path, {
     cache: 'no-store',
@@ -148,16 +147,8 @@ async function loadAdmin(page = 0) {
   }
 }
 
-byId('login').addEventListener('submit', async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  secret = new FormData(form).get('secret').trim();
-  form.reset();
-  try { await loadAdmin(); } catch (error) { secret = ''; statusText(error.message); }
-});
 byId('previous').onclick = () => loadAdmin(Math.max(0, offset - 25)).catch(error => statusText(error.message));
 byId('next').onclick = () => loadAdmin(offset + 25).catch(error => statusText(error.message));
-byId('logout').onclick = () => location.reload();
 
 async function start() {
   const admin = location.hash === '#admin';
@@ -171,6 +162,7 @@ async function start() {
     byId('title').textContent = 'お庭相談の管理';
     byId('admin-view').hidden = false;
     statusText('');
+    await setupAdminLogin(byId('login'), loadAdmin);
     return;
   }
   byId('email-view').hidden = true;

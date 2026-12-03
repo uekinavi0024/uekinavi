@@ -1,3 +1,4 @@
+import {adminSession} from './admin-auth-worker.js';
 import {authorized, readBody} from './consultation-worker.js';
 import {sendMail} from './mail-worker.js';
 
@@ -72,7 +73,7 @@ export async function handleOperatorAdmin(request, env, url, route) {
   if (request.method === 'POST' && (request.headers.get('Origin') !== url.origin ||
       !request.headers.get('Content-Type')?.startsWith('application/json'))) return json({error: '送信元を確認してください。'}, 403);
   const secrets = [env.MODERATOR_SECRET, env.CONSULTATION_SECRET].filter(secret => secret?.length >= 43);
-  if (!(await Promise.all(secrets.map(secret => authorized(request, secret)))).some(Boolean)) {
+  if (!await adminSession(request, env) && !(await Promise.all(secrets.map(secret => authorized(request, secret)))).some(Boolean)) {
     return json({error: '管理者の認証が必要です。'}, 401);
   }
   const db = env.CONTRACTOR_DB;

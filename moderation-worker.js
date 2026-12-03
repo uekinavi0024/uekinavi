@@ -1,3 +1,4 @@
+import {adminSession} from './admin-auth-worker.js';
 import {handleReviewAdmin, reviewsEnabled} from './review-worker.js';
 import {authorized, readBody} from './consultation-worker.js';
 
@@ -29,7 +30,7 @@ export async function handleModeration(request, env, url, limited) {
     return report ? json({ok: true}, 201) : fail('掲載中の業者を確認できません。', 404);
   }
 
-  if (!await authorized(request, env.MODERATOR_SECRET)) return fail('管理者の認証が必要です。', 401);
+  if (!await adminSession(request, env) && !await authorized(request, env.MODERATOR_SECRET)) return fail('管理者の認証が必要です。', 401);
   if (reviewsEnabled(env) && ['moderation/jobs', 'moderation/reviews'].includes(route)) return handleReviewAdmin(request, db, route);
   if (route === 'moderation/reports' && request.method === 'GET') {
     const {results} = await db.prepare(`SELECT r.id, r.reason, r.detail, r.created_at,
