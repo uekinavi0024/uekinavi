@@ -52,10 +52,9 @@ export function searchWasteFacilities(request, url, reply) {
     return address.startsWith(municipality) || localAddress.startsWith(municipality);
   });
 
-  // Purchase verification will be required before returning any additional records.
   return reply({
     coverage: regional.length ? 'partial' : 'uncollected',
     total: matches.length,
-    facilities: matches.slice(0, 2),
+    facilities: matches,
   });
 }

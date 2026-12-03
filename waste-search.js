@@ -4,7 +4,6 @@
   const municipality = document.getElementById('waste-municipality');
   const status = document.getElementById('waste-status');
   const results = document.getElementById('waste-results');
-  const more = document.getElementById('waste-more');
   const button = form.querySelector('button');
   const retry = document.getElementById('waste-retry');
 
@@ -59,7 +58,6 @@
     event.preventDefault();
     button.disabled = true;
     results.replaceChildren();
-    more.hidden = true;
     status.textContent = '検索しています。';
 
     const params = new URLSearchParams({prefecture: prefecture.value, municipality: municipality.value});
@@ -71,10 +69,6 @@
       } else {
         status.textContent = area + 'の検索結果 ' + data.total + '件（収集済みデータ内）';
         results.replaceChildren(...data.facilities.map(card));
-        if (data.total > data.facilities.length) {
-          more.textContent = '無料で表示：先頭2件。残り' + (data.total - data.facilities.length) + '件はPRO提供開始後にご覧いただけます。';
-          more.hidden = false;
-        }
       }
     } catch {
       status.textContent = '検索できませんでした。接続を確認して再度お試しください。';
