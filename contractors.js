@@ -122,6 +122,7 @@ function renderAccount(data) {
   account.reset();
   const info = data.profile;
   profile.elements.email.value = data.email;
+  profile.elements.publicEmail.value = info.publicEmail || '';
   const labels = {pending: '確認待ち', verified: '確認済み', rejected: '要確認'};
   element('verification').textContent = '本人・事業者確認 ' + (labels[data.verification] || '確認待ち') + ' ／ ' + data.email;
   for (const field of ['company', 'contact', 'prefecture', 'municipality', 'address', 'phone', 'intro']) {
@@ -136,6 +137,14 @@ function renderAccount(data) {
   avatarSource = undefined;
   showAvatar();
   renderPhotos();
+  const inbox = element('messages-inbox');
+  fetch('/api/messages/threads?role=pro', {cache:'no-store'}).then(async response => {
+    if (!response.ok || activeAccount !== data) return;
+    const {threads} = await response.json();
+    const unread = threads.reduce((total, thread) => total + thread.unread, 0);
+    inbox.textContent = unread ? 'メッセージ（未読 ' + unread + '件）' : 'メッセージ';
+    inbox.hidden = false;
+  }).catch(() => {});
 }
 
 async function start() {

@@ -1,3 +1,4 @@
+import {handleMessages, flushMessages} from './messages-worker.js';
 import {handleAdminAuth} from './admin-auth-worker.js';
 import {flushOperatorMail} from './operator-worker.js';
 import {handleProducts} from './products-worker.js';
@@ -10,7 +11,7 @@ import {searchWasteFacilities} from './waste-facilities.js';
 const plantingEnabled = false;
 
 export default {
-async scheduled(_controller, env, ctx) { ctx.waitUntil(Promise.all([flushConsultationMail(env), flushOperatorMail(env)])); },
+async scheduled(_controller, env, ctx) { ctx.waitUntil(Promise.all([flushConsultationMail(env), flushOperatorMail(env), flushMessages(env)])); },
 async fetch(request, env, ctx) {
 const url=new URL(request.url);
 if (url.hostname === "uekinavi.akira002403.workers.dev" &&
@@ -24,12 +25,16 @@ const profile = /^\/pro\/([a-f0-9-]{36})$/.exec(url.pathname);
 if (profile && ["GET", "HEAD"].includes(request.method)) {
   const item = await publicContractor(env, profile[1]);
   if (!item) return new Response("ページが見つかりません。", {status: 404});
-  return new Response(request.method === "HEAD" ? null : contractorPage(item, profile[1]), {
+  return new Response(request.method === "HEAD" ? null : contractorPage(item, profile[1], env.MESSAGES_ENABLED === "1"), {
     headers: {"Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store"}
   });
 }
 if (url.pathname.startsWith("/policies/")) return servePolicy(request, env, url);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
+if (url.pathname.startsWith("/api/messages/")) {
+  try { return await handleMessages(request, env, ctx, url); }
+  catch { return reply({error:"メッセージを処理できませんでした。時間をおいてお試しください。"},503); }
+}
 if (url.pathname.startsWith("/api/admin-auth/")) {
   try { return await handleAdminAuth(request, env, url); }
   catch { return reply({error:"ログイン処理に失敗しました。時間をおいてお試しください。"},503); }

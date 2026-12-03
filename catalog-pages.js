@@ -117,7 +117,7 @@ ${relatives.length ? '<h2>同じ属の植木</h2><ul>' + relatives.map(([related
   });
 }
 
-export function contractorPage(item, id) {
+export function contractorPage(item, id, messagesEnabled) {
   const path = '/pro/' + id;
   const avatar = item.avatar ? '/api/contractors/directory/' + id + '/avatar' : '/icon-v16.svg';
   const phone = item.phone?.replace(/[^+0-9]/g, '');
@@ -128,6 +128,8 @@ export function contractorPage(item, id) {
     <p>仕事内容：${escape(item.services.join('、'))}</p>
     ${item.intro ? `<p style="white-space:pre-wrap">${escape(item.intro)}</p>` : ''}
     ${phone ? `<p><a href="tel:${escape(phone)}">電話で問い合わせる ${escape(item.phone)}</a></p>` : ''}
+    ${item.publicEmail ? `<p><a href="mailto:${escape(item.publicEmail)}">メールで問い合わせる</a></p>` : ''}
+    ${messagesEnabled ? `<p><a href="/messages.html?contractor=${escape(id)}">メッセージで相談する</a></p>` : ''}
     <p><a href="/operator-intake.html?contractor=${escape(id)}">この業者への依頼を送る</a></p></article>`,
     null, ['造園業者を探す', '/find-contractors']);
 }

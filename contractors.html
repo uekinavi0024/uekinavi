@@ -39,6 +39,7 @@
 <p id="status" role="status">読み込み中です。</p>
 <section id="profile-summary" hidden>
   <p id="verification"></p>
+  <a id="messages-inbox" href="/messages.html?role=pro" hidden>メッセージ</a>
   <button type="button" id="logout">ログアウト</button>
 </section>
 <form id="account" hidden>
@@ -67,6 +68,10 @@
     <label><input type="checkbox" name="services" value="その他"> その他</label>
   </fieldset>
   <label>会社紹介（任意）<textarea name="intro" rows="4" maxlength="1500"></textarea></label>
+  <label>公開用メールアドレス（任意）
+    <input type="email" name="publicEmail" maxlength="254">
+    <small>入力したアドレスは掲載承認後、業者詳細で誰でも閲覧できます。</small>
+  </label>
   <fieldset>
     <legend>業者プロフィール画像（任意）</legend>
     <label>画像を選ぶ<input type="file" id="avatar-input" accept="image/jpeg,image/png,image/webp"></label>

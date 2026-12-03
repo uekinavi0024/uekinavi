@@ -59,6 +59,15 @@ async function load(number) {
     for (const [name, items] of Object.entries({registration, intake, mail})) {
       if (!items.length) article(name, ['このページに該当する受付はありません。']);
     }
+    byId('message-reports').replaceChildren();
+    fetch('/api/messages/reports', {cache:'no-store'}).then(async response => {
+      if (!response.ok) throw new Error();
+      const {reports} = await response.json();
+      byId('message-reports').replaceChildren();
+      for (const report of reports) article('message-reports', [report.company, report.nickname,
+        new Date(report.reported_at * 1000).toLocaleString('ja-JP'), '通報番号 ' + report.id]);
+      if (!reports.length) byId('message-reports').textContent = '通報はありません。';
+    }).catch(() => { byId('message-reports').textContent = '通報を読み込めませんでした。'; });
     byId('inbox').hidden = false;
     byId('previous').disabled = page === 0;
     byId('next').disabled = Math.max(registration.length, intake.length, mail.length) < 25;

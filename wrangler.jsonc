@@ -22,6 +22,7 @@
   ],
   "vars": {
     "CONTRACTOR_ENABLED": "1",
+    "MESSAGES_ENABLED": "1",
     "REVIEWS_ENABLED": "1",
     "CONTRACTOR_PRIVACY_URL": "/contractor-privacy.html",
     "CONSULTATION_ENABLED": "1",

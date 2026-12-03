@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>メッセージ｜植木ナビ.com</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7ef;color:#203d30;font:16px/1.6 system-ui}
+main{width:min(100% - 32px,700px);margin:24px auto}a{color:#285b3c}section,form{padding:16px;margin:14px 0;background:white;border:1px solid #dae4d8;border-radius:12px}
+input,textarea,button{font:inherit;max-width:100%;padding:9px;border:1px solid #a7bead;border-radius:7px;margin:4px 0}
+textarea,input[type=email],input[type=text]{width:100%}button{min-height:44px;background:#285b3c;color:white;cursor:pointer}
+label{display:block}nav,aside{display:flex;flex-wrap:wrap;align-items:center;gap:12px}ul{padding-left:1.25em}
+article{border-bottom:1px solid #dae4d8;padding:8px 0}article p{white-space:pre-wrap;overflow-wrap:anywhere}
+article img{max-width:min(100%,320px);height:auto}small{color:#49634e}[hidden]{display:none!important}
+</style>
+<script type="module" src="/messages.js"></script>
+</head><body><main>
+<nav><a href="/">植木ナビ.com</a><a href="/messages.html?role=pro">業者の受信箱</a><a href="/messages.html">お客様の受信箱</a></nav>
+<h1>メッセージ</h1><p id="status" role="status"></p>
+<button type="button" id="verify" hidden>メール認証を完了する</button>
+<form id="auth" hidden>
+<label>メールアドレス<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
+<label><input name="consent" type="checkbox" required> <a href="#privacy">メッセージの個人情報の取り扱い</a>に同意する</label>
+<button>認証リンクを送る</button>
+</form>
+<form id="new" hidden>
+<label>ニックネーム<input name="nickname" type="text" maxlength="40" required></label>
+<button>相談画面を開く</button>
+</form>
+<section id="inbox" hidden><h2>やり取り</h2><ul id="threads"></ul></section>
+<section id="thread" hidden>
+<h2 id="thread-title"></h2>
+<button id="older" type="button" hidden>以前のメッセージを表示</button>
+<div id="messages"></div>
+<form id="compose">
+<label>メッセージ<textarea name="body" maxlength="4000" rows="5"></textarea></label>
+<label>写真（任意・1枚）<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<p><small>表札や住所、電話番号などが写っていない写真を選んでください。</small></p>
+<button>送信</button>
+</form>
+<aside><button id="block" type="button">このやり取りをブロック</button><button id="report" type="button">運営へ通報してブロック</button></aside>
+</section>
+<details id="privacy"><summary>メッセージの個人情報の取り扱い</summary>
+<p>メールアドレスは本人確認と新着通知に使用します。相手にはニックネームまたは業者名、送信した本文と写真が表示されます。メールアドレスと電話番号は自動で相手に表示されません。</p>
+<p>認証リンクは15分、閲覧セッションは7日間有効です。本文と写真は認証した当事者が閲覧できます。運営者は通報・不正調査・削除依頼への対応に必要な範囲で取り扱います。保存・削除のご相談は<a href="/operator-intake.html">お問い合わせ</a>からご連絡ください。</p>
+<p><a href="/policies/privacy">プライバシーポリシー</a></p></details>
+</main></body></html>

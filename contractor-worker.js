@@ -62,6 +62,8 @@ function validateProfile(input) {
   const services = Array.isArray(input.services) ? [...new Set(input.services)] : [];
   const photos = Array.isArray(input.photos) ? input.photos : [];
   const avatar = input.avatar;
+  const publicEmail = input.publicEmail === undefined ? undefined : field(input.publicEmail, 254);
+  if (publicEmail && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(publicEmail)) return null;
   if (avatar !== undefined && avatar !== null &&
       (input.avatarPermission !== true || typeof avatar !== 'string' || avatar.length > 40000 ||
        !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(avatar))) return null;
@@ -71,7 +73,7 @@ function validateProfile(input) {
       !services.length || services.some(service => !works.includes(service)) ||
       photos.length > 3 || photos.some(photo => typeof photo !== 'string' || photo.length > 210000 ||
         !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) return null;
-  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos, ...(avatar !== undefined && {avatar}), listed: input.listed === true};
+  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos, ...(avatar !== undefined && {avatar}), ...(publicEmail !== undefined && {publicEmail}), listed: input.listed === true};
 }
 
 async function limited(db, request, kind, now) {
@@ -141,6 +143,16 @@ async function searchDirectory(db, params, moderated, reportable, reviews) {
   });
 }
 
+export async function contractorIdentity(request, env) {
+  const session = await tokenHash(request);
+  if (!session || env.CONTRACTOR_ENABLED !== '1' || !env.CONTRACTOR_DB) return null;
+  const restrictions = env.MODERATION_ENABLED === '1'
+    ? 'AND c.id NOT IN (SELECT contractor_id FROM contractor_restrictions)' : '';
+  const row = await env.CONTRACTOR_DB.prepare(`SELECT c.id FROM contractors c JOIN contractor_sessions s ON c.id=s.contractor_id
+    WHERE s.token_hash=? AND s.expires_at>? AND c.verification='verified' ${restrictions}`).bind(session,timestamp()).first();
+  return row?.id;
+}
+
 export async function publicContractor(env, id) {
   if (env.CONTRACTOR_ENABLED !== '1' || !env.CONTRACTOR_DB || !/^[a-f0-9-]{36}$/.test(id)) return null;
   const restrictions = env.MODERATION_ENABLED === '1'
@@ -148,8 +160,8 @@ export async function publicContractor(env, id) {
   const row = await env.CONTRACTOR_DB.prepare(`SELECT profile FROM contractors WHERE id = ?
     AND verification = 'verified' AND json_extract(profile, '$.listed') = 1 ${restrictions}`).bind(id).first();
   if (!row) return null;
-  const {company, prefecture, municipality, phone, intro, areas, services, avatar} = JSON.parse(row.profile);
-  return {company, prefecture, municipality, phone, intro, areas, services, avatar};
+  const {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail} = JSON.parse(row.profile);
+  return {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail};
 }
 
 export async function handleContractors(request, env, url) {
@@ -233,6 +245,7 @@ export async function handleContractors(request, env, url) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('メールアドレスを確認してください。', 400);
   const previous = JSON.parse(row.profile);
   if (profile.avatar === undefined && previous.avatar) profile.avatar = previous.avatar;
+  if (profile.publicEmail === undefined && previous.publicEmail) profile.publicEmail = previous.publicEmail;
   const identityFields = ['company', 'contact', 'prefecture', 'municipality', 'address', 'phone'];
   const changed = email !== row.email || identityFields.some(key => profile[key] !== previous[key]);
   const updated = await db.prepare(`UPDATE contractors SET profile = ?, updated_at = max(?, updated_at + 1), email = ?,

@@ -31,3 +31,5 @@ admin-auth-worker.js
 garden-guides.js
 
 .wrangler/
+
+messages-worker.js
