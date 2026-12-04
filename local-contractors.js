@@ -12,6 +12,7 @@ export async function contractorRegions(env) {
   const {results} = await env.CONTRACTOR_DB.prepare(`SELECT id,
     json_extract(profile, '$.company') AS company,
     json_extract(profile, '$.prefecture') AS prefecture,
+    json_extract(profile, '$.municipality') AS municipality,
     json_extract(profile, '$.areas') AS areas,
     json_extract(profile, '$.services') AS services
     FROM contractors WHERE verification = 'verified'
@@ -27,9 +28,13 @@ export async function contractorRegions(env) {
       const local = (explicit ? area.slice(explicit.length) : area).trim();
       if (!regions.has(prefecture)) regions.set(prefecture, new Map());
       const groups = regions.get(prefecture);
-      for (const key of municipalityName.test(local) ? ['', local] : ['']) {
+      const shortPrefecture = prefecture === '北海道' ? prefecture : prefecture.slice(0, -1);
+      const coversHomePrefecture = prefecture === row.prefecture &&
+        (local === '全域' || (explicit === prefecture && !local) || local === shortPrefecture + '全域');
+      const municipality = municipalityName.test(local) ? local : coversHomePrefecture ? row.municipality : '';
+      for (const key of municipality && municipalityName.test(municipality) ? ['', municipality] : ['']) {
         if (!groups.has(key)) groups.set(key, new Map());
-        groups.get(key).set(row.id, {id: row.id, company: row.company, services});
+        groups.get(key).set(row.id, {id: row.id, company: row.company, services, municipality: row.municipality});
       }
     }
   }
@@ -66,8 +71,8 @@ export async function serveContractorRegion(request, env, url) {
   const linksMarkup = links.length ? '<ul>' + links.map(([name, href]) =>
     `<li><a href="${href}">${escape(name)}</a></li>`).join('') + '</ul>' : '';
   const listing = contractors?.size
-    ? `<ul>${[...contractors.values()].map(({id, company, services}) =>
-      `<li><a href="/pro/${encodeURIComponent(id)}">${escape(company)}</a>　${escape(services.join('、'))}</li>`).join('')}</ul>`
+    ? `<ul>${[...contractors.values()].map(({id, company, services, municipality}) =>
+      `<li><a href="/pro/${encodeURIComponent(id)}">${escape(company)}</a>　${escape(services.join('、'))}${municipality ? `（所在地 ${escape(municipality)}）` : ''}</li>`).join('')}</ul>`
     : '<p>この地域の一覧に掲載中の造園業者はありません。条件を変えて検索するか、無料相談をご利用ください。</p>';
   const body = page(title, description, path, `<h1>${escape(title)}</h1>
     ${prefecture ? listing : ''}

@@ -7,6 +7,8 @@ const registered = {
   prefecture: '徳島県', areas: JSON.stringify(['徳島市', '香川県高松市']),
   services: JSON.stringify(['剪定'])
 };
+const prefectureWide = {...registered, id: '22222222-2222-2222-2222-222222222222',
+  prefecture: '大阪府', municipality: '守口市', areas: JSON.stringify(['大阪全域'])};
 const env = {
   CONTRACTOR_ENABLED: '1', MODERATION_ENABLED: '1',
   CONTRACTOR_DB: {
@@ -14,7 +16,7 @@ const env = {
       assert.match(query, /verification = 'verified'/);
       assert.match(query, /profile, '\$\.listed'\) = 1/);
       assert.match(query, /contractor_restrictions/);
-      return {all: async () => ({results: [registered]})};
+      return {all: async () => ({results: [registered, prefectureWide]})};
     }
   }
 };
@@ -37,6 +39,8 @@ const sitemap = await (await load('/sitemap.xml')).text();
 for (const path of [city, waste, plant]) assert.ok(sitemap.includes(origin + path));
 assert.ok(!sitemap.includes(origin + empty));
 assert.ok(sitemap.includes('/gardeners/' + encodeURIComponent('香川県') + '/' + encodeURIComponent('高松市')));
+assert.ok(sitemap.includes('/gardeners/' + encodeURIComponent('大阪府') + '/' + encodeURIComponent('守口市')));
+assert.ok(!sitemap.includes('/gardeners/' + encodeURIComponent('大阪府') + '/' + encodeURIComponent('大阪市')));
 const html = await (await load(plant)).text();
 assert.match(html, /<summary>1月〜12月の年間管理カレンダー<\/summary>/);
 assert.equal([...html.matchAll(/<li><strong>\d+月<\/strong>/g)].length, 12);
