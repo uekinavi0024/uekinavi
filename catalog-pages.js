@@ -1,3 +1,4 @@
+import {wholesalePrices} from './catalog-market.js';
 import {nurseryPrices, nurseryPriceSource, plantPests, pestSource, retailPriceExamples} from './catalog-reference.js';
 import {chibaPruning, chibaPruningSource} from './catalog-pruning-months.js';
 import {seasonalCare} from './catalog-seasonal.js';
@@ -220,6 +221,7 @@ function seasonalMarkup(profile) {
     <p><strong>剪定回数と避けたい時期</strong>　${escape(profile.pruning)}</p>
     ${profile.growing ? `<p><strong>水やり・施肥・育て方</strong>　${escape(profile.growing)}</p>` : ''}
     ${profile.health ? `<p><strong>病害虫の症状と対処</strong>　${escape(profile.health)}</p>` : ''}
+    ${profile.faq ? `<h3>よくある質問</h3><p><strong>${escape(profile.faq[0])}</strong><br>${escape(profile.faq[1])}</p>` : ''}
     <ul>${profile.sources.map(([label, href]) => `<li><a href="${escape(href)}">${escape(label)}</a></li>`).join('')}</ul>
     </details>`;
 }
@@ -243,6 +245,16 @@ function nurseryPriceMarkup(name) {
   if (!entry) return '';
   const [specification, price] = entry;
   return `<p>2025年の注文資料の参考価格　${escape(specification)}で税込${price.toLocaleString('ja-JP')}円。価格や在庫は販売先にご確認ください。<a href="${nurseryPriceSource}">果樹苗木一覧の出典</a></p>`;
+}
+
+function wholesalePriceMarkup(name) {
+  const entry = wholesalePrices.get(name);
+  if (!entry) return '';
+  const [low, high, quantity, days, sources] = entry;
+  const price = low === high ? low.toLocaleString('ja-JP') : low.toLocaleString('ja-JP') + '〜' + high.toLocaleString('ja-JP');
+  return `<details><summary>植木の卸売市場での取引例</summary>
+    <p>2026年の奈良県花き植木農業協同組合のセリ結果。該当する${days}開催日で計${quantity.toLocaleString('ja-JP')}点の取引があり、開催日別の平均単価は${price}円でした。樹高や仕立ての内訳は資料に記載がありません。家庭向けの購入価格や植え付け費用は、規格と配送条件をそろえて販売店へ確認してください。</p>
+    <p>${sources.map(([date, url]) => `<a href="${escape(url)}">${escape(date)}の市況資料</a>`).join(' ・ ')} ・ <a href="https://narakaki.or.jp/category/uekipdf/">植木市況情報</a></p></details>`;
 }
 
 function pestMarkup(name) {
@@ -288,6 +300,7 @@ ${pestMarkup(name)}
 <p>剪定料金は樹高や枝の広がり、搬出経路で変わります。<a href="/guides/tree-pruning-prices">公開料金の例と見積もりの比較方法</a>を確認できます。</p>
 <p>樹高や鉢・根鉢の大きさ、品種、運搬・植え付けの有無で価格が変わります。</p>
 ${nurseryPriceMarkup(name)}
+${wholesalePriceMarkup(name)}
 ${retailPrice ? `<p>${escape(retailPrice[0])} <a href="${escape(retailPrice[1])}">価格の出典</a>（2026年12月4日参照）</p>` : ''}
 ${relatives.length ? '<h2>同じ属の植木</h2><ul>' + relatives.map(([related]) =>
   `<li><a href="${plantPath(related)}">${escape(related)}</a></li>`).join('') + '</ul>' : ''}

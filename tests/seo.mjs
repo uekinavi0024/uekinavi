@@ -56,7 +56,7 @@ const regional = await (await load(chibaPlant)).text();
 assert.match(regional, /月別の剪定カレンダー（千葉市の参考例）/);
 assert.match(regional, /<li><strong>1月<\/strong><span class="prune">剪定（全月）/);
 assert.match(regional, /<li><strong>4月<\/strong><span>—/);
-assert.match(await (await load('/plants')).text(), /樹種別の月別カレンダーがある植木 100種/);
+assert.match(await (await load('/plants')).text(), /樹種別の月別カレンダーがある植木 102種/);
 
 const general = await (await load('/plants/' + encodeURIComponent('ムゴマツ'))).text();
 assert.match(general, /庭木点検カレンダー/);
@@ -65,3 +65,8 @@ const priced = await (await load('/plants/' + encodeURIComponent('コブシ'))).
 assert.match(priced, /2025年の注文資料の参考価格.*1,353円/);
 const pest = await (await load('/plants/' + encodeURIComponent('クチナシ'))).text();
 assert.match(pest, /オオスカシバ/);
+
+const maple = await (await load('/plants/' + encodeURIComponent('イロハモミジ'))).text();
+assert.match(maple, /植木の卸売市場での取引例/);
+assert.match(maple, /開催日別の平均単価/);
+assert.match(maple, /毎年、冬に剪定しますか？/);
