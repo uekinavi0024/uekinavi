@@ -3,13 +3,32 @@ import {prefectures, works} from './contractor-prefectures.js';
 const form = document.getElementById('search');
 const status = document.getElementById('status');
 const results = document.getElementById('results');
+const countStatus = document.getElementById('contractor-count');
 const more = document.getElementById('more');
 const submit = form.querySelector('button');
 let criteria;
 let page = 1;
 
-for (const value of prefectures) form.elements.prefecture.add(new Option(value));
+const prefectureOptions = prefectures.map(value => new Option(value, value));
+for (const option of prefectureOptions) form.elements.prefecture.add(option);
 for (const value of works) form.elements.service.add(new Option(value));
+
+async function loadCounts() {
+  try {
+    const response = await fetch('/api/contractors/directory/counts', {cache: 'no-store'});
+    if (!response.ok) throw new Error();
+    const {total, byPrefecture} = await response.json();
+    for (const option of prefectureOptions) {
+      option.text = option.value + '（' + byPrefecture[option.value].toLocaleString('ja-JP') + '社）';
+    }
+    countStatus.textContent = '全国の登録造園業者数：' + total.toLocaleString('ja-JP') + '社';
+  } catch {
+    for (const option of prefectureOptions) option.text = option.value;
+    countStatus.textContent = '登録業者数を取得できませんでした。';
+  }
+}
+
+window.addEventListener('pageshow', () => void loadCounts());
 
 function reportForm(id) {
   const details = document.createElement('details');

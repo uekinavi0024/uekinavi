@@ -130,6 +130,21 @@ function accountView(row) {
   return {email: row.email, verification: row.verification, profile: JSON.parse(row.profile)};
 }
 
+function directoryVisibility(moderated) {
+  return `verification = 'verified' AND json_extract(profile, '$.listed') = 1
+    ${moderated ? 'AND id NOT IN (SELECT contractor_id FROM contractor_restrictions)' : ''}`;
+}
+
+async function directoryCounts(db, moderated) {
+  const {results} = await db.prepare(`SELECT json_extract(profile, '$.prefecture') AS prefecture, COUNT(*) AS count
+    FROM contractors WHERE ${directoryVisibility(moderated)} GROUP BY 1`).all();
+  const counts = new Map(results.map(row => [row.prefecture, row.count]));
+  return json({
+    total: results.reduce((sum, row) => sum + row.count, 0),
+    byPrefecture: Object.fromEntries(prefectures.map(prefecture => [prefecture, counts.get(prefecture) ?? 0]))
+  });
+}
+
 async function searchDirectory(db, params, moderated, reportable, reviews) {
   const prefecture = params.get('prefecture') || '';
   const municipality = (params.get('municipality') || '').trim();
@@ -155,8 +170,7 @@ async function searchDirectory(db, params, moderated, reportable, reviews) {
     json_extract(profile, '$.areas') AS areas,
     json_extract(profile, '$.services') AS services
     FROM contractors
-    WHERE verification = 'verified' AND json_extract(profile, '$.listed') = 1
-      ${moderated ? 'AND id NOT IN (SELECT contractor_id FROM contractor_restrictions)' : ''}
+    WHERE ${directoryVisibility(moderated)}
       AND (? = '' OR EXISTS (
         SELECT 1 FROM json_each(profile, '$.services') WHERE value = ?
       ))
@@ -191,10 +205,8 @@ export async function contractorIdentity(request, env) {
 
 export async function publicContractor(env, id) {
   if (env.CONTRACTOR_ENABLED !== '1' || !env.CONTRACTOR_DB || !/^[a-f0-9-]{36}$/.test(id)) return null;
-  const restrictions = env.MODERATION_ENABLED === '1'
-    ? 'AND id NOT IN (SELECT contractor_id FROM contractor_restrictions)' : '';
   const row = await env.CONTRACTOR_DB.prepare(`SELECT profile FROM contractors WHERE id = ?
-    AND verification = 'verified' AND json_extract(profile, '$.listed') = 1 ${restrictions}`).bind(id).first();
+    AND ${directoryVisibility(env.MODERATION_ENABLED === '1')}`).bind(id).first();
   if (!row) return null;
   const {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail, instagram, website} = JSON.parse(row.profile);
   return {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail,
@@ -224,6 +236,7 @@ export async function handleContractors(request, env, url) {
       'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'
     }});
   }
+  if (route === 'directory/counts' && method === 'GET') return directoryCounts(db, moderated);
   if (route === 'directory' && method === 'GET') return searchDirectory(db, url.searchParams, moderated, moderationReady(env), reviewsEnabled(env));
   if (route === 'reviews') return handleReviews(request, env, route, limited);
   if (route === 'report' || route.startsWith('moderation/')) return handleModeration(request, env, url, limited);

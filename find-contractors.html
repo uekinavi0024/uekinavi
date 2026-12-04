@@ -15,20 +15,23 @@ label{display:block;margin-bottom:12px}
 input,select,button,textarea{display:block;box-sizing:border-box;min-height:44px;border:1px solid #a1b49f;border-radius:8px;background:white;color:inherit;font:inherit;padding:8px 12px}
 input,select,textarea{width:100%;margin-top:4px}
 button{background:#315d43;color:white;cursor:pointer} button:disabled{opacity:.6}
+#contractor-count{font-weight:700;margin:0 0 12px}
 article h2{margin:0;font-size:1.25rem}
 article p{white-space:pre-wrap;overflow-wrap:anywhere}
 [hidden]{display:none}
 </style>
-<script type="module" src="./find-contractors.js"></script>
+<script type="module" src="./find-contractors.js?v=2"></script>
 </head>
 <body>
 <header><a href="./">植木ナビ.com ホーム</a></header>
 <main>
 <h1>造園業者を探す</h1>
+<p id="contractor-count" role="status">登録業者数を読み込んでいます。</p>
 <p aria-label="業者検索に関する規約"><a href="/policies/customers" target="_blank" rel="noopener">一般のお客様向け注意事項</a> ／ <a href="/policies/terms" target="_blank" rel="noopener">利用規約</a> ／ <a href="/policies/disclaimer" target="_blank" rel="noopener">免責事項</a></p>
 <p><a href="/gardeners">都道府県・市区町村別の造園業者一覧</a></p>
 <form id="search">
 <label>対応する都道府県<select name="prefecture" required><option value="">選択してください</option></select></label>
+<p>都道府県ごとの社数は、業者の所在地で集計しています。</p>
 <label>市区町村（任意）<input name="municipality" maxlength="60" placeholder="例：徳島市"></label>
 <label>仕事内容<select name="service"><option value="">すべて</option></select></label>
 <button>検索する</button>
