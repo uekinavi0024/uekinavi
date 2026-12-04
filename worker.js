@@ -1,4 +1,4 @@
-import {handleJournal, flushJournal} from './journal-worker.js';
+import {handleJournal, handleJournalPreview, flushJournal} from './journal-worker.js';
 import {repairPath, serveRepair} from './machine-repair-worker.js';
 import {handleMessages, flushMessages} from './messages-worker.js';
 import {handleAdminAuth} from './admin-auth-worker.js';
@@ -48,7 +48,10 @@ if (url.pathname.startsWith("/policies/")) return servePolicy(request, env, url)
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 if (url.pathname.startsWith("/api/journal/")) {
   if (env.JOURNAL_ENABLED !== "1") return reply({error:"日々の顧客管理は準備中です。"},503);
-  try { return await handleJournal(request, env, url); }
+  try {
+    if (url.pathname === "/api/journal/owner-preview") return await handleJournalPreview(request, env);
+    return await handleJournal(request, env, url);
+  }
   catch { return reply({error:"顧客管理を処理できませんでした。時間をおいてお試しください。"},503); }
 }
 if (url.pathname.startsWith("/api/messages/")) {

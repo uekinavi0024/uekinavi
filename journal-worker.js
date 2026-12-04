@@ -1,3 +1,4 @@
+import {adminSession} from './admin-auth-worker.js';
 import {contractorIdentity} from './contractor-worker.js';
 import {sendMail} from './mail-worker.js';
 
@@ -81,6 +82,22 @@ async function readBody(request) {
 
 const headers = {'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex'};
 const reply = (body, status = 200) => Response.json(body, {status, headers});
+
+export async function handleJournalPreview(request, env) {
+  if (request.method !== 'GET') return reply({error:'操作を許可できません。'},405);
+  if (!await adminSession(request,env)) return reply({error:'運営者ログインが必要です。'},401);
+  const date = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+  const customer = {id:crypto.randomUUID(),name:'見本 太郎',address:'徳島県徳島市（見本）',phone:'',notes:'駐車位置は現地で確認（見本）'};
+  const work = {
+    id:crypto.randomUUID(),customer:customer.id,date,name:customer.name,address:customer.address,
+    title:'生垣と庭木の剪定',status:'完了',people:2,team:'A班',start:'08:30',end:'12:00',
+    revenue:100000,expenses:[{name:'人件費',amount:25000},{name:'処分場代',amount:10000}],
+    categories:['剪定作業'],payment:'未入金',memo:'玄関まわりを清掃して完了（見本）'
+  };
+  return reply({customer:[customer],work:[work],category:[],notices:[
+    {id:crypto.randomUUID(),date,message:'見本 太郎様の剪定時期が近づいています。（表示見本）'}
+  ]});
+}
 
 export async function handleJournal(request, env, url) {
   const owner = await contractorIdentity(request, env);
