@@ -1,0 +1,42 @@
+:root{font-family:system-ui,sans-serif;color:#183c2b;background:#f5f8f4;color-scheme:light;line-height:1.55}
+*{box-sizing:border-box}
+body{margin:0}
+header{display:flex;justify-content:space-between;gap:12px;background:#174a34;color:white;padding:14px max(16px,calc((100vw - 900px)/2))}
+header a{color:inherit;font-weight:bold}
+main{max-width:930px;margin:auto;padding:12px 16px 48px}
+h1{font-size:clamp(1.5rem,5vw,2rem);margin:12px 0}
+h2{font-size:1.25rem;margin:12px 0}
+a{color:#17583a}
+button,input,select,textarea{font:inherit}
+button,.button{min-height:44px;padding:7px 12px;border:1px solid #87a393;border-radius:9px;background:white;color:#173f2b;cursor:pointer}
+button[aria-current=true],.primary{background:#175239;color:white;border-color:#175239}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #348859;outline-offset:2px}
+nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.between{justify-content:space-between}
+.card,details{background:white;border:1px solid #d2e0d6;border-radius:12px;padding:12px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+td,th{padding:5px 1px;text-align:center}
+.calendar button{width:100%;padding:5px 0;min-height:57px}
+.calendar small{display:block;font-size:.75rem}
+.calendar button[aria-pressed=true]{background:#e0efe4;border:2px solid #175239}
+.calendar th:first-child{color:#a42c2c}
+.amounts th{text-align:left;width:55%}
+.amounts td{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+label{display:block;min-width:0}
+label>input:not([type=checkbox]),label>select,label>textarea{display:block;width:100%;border:1px solid #93aa9a;border-radius:8px;background:white;color:inherit;padding:8px;min-height:44px;margin-top:3px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px}
+.full{grid-column:1/-1}
+textarea{min-height:90px}
+dialog{width:min(720px,calc(100% - 20px));max-height:calc(100dvh - 20px);padding:14px;border:1px solid #8dad98;border-radius:16px;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#122d21aa}
+.actions{position:sticky;bottom:-14px;background:white;border-top:1px solid #dae5db;padding:9px 0;margin-bottom:0}
+.photos{display:flex;flex-wrap:wrap;gap:8px}
+.photos figure{margin:0}
+.photos img{display:block;width:108px;height:88px;object-fit:cover;border-radius:8px}
+.item{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}
+.hint{font-size:.9rem;color:#486454}
+.warning{color:#922a28}
+p:empty{display:none}
+@media(max-width:440px){main{padding-inline:10px}nav button{padding-inline:7px;font-size:.88rem}.calendar button{font-size:.9rem}}
