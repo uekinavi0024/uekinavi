@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import worker from '../worker.js';
+
+const origin = 'https://uekinavi.com';
+const registered = {
+  id: '11111111-1111-1111-1111-111111111111', company: '庭園 <テスト>',
+  prefecture: '徳島県', areas: JSON.stringify(['徳島市', '香川県高松市']),
+  services: JSON.stringify(['剪定'])
+};
+const env = {
+  CONTRACTOR_ENABLED: '1', MODERATION_ENABLED: '1',
+  CONTRACTOR_DB: {
+    prepare(query) {
+      assert.match(query, /verification = 'verified'/);
+      assert.match(query, /profile, '\$\.listed'\) = 1/);
+      assert.match(query, /contractor_restrictions/);
+      return {all: async () => ({results: [registered]})};
+    }
+  }
+};
+const load = (pathname, options) => worker.fetch(new Request(origin + pathname, options), env);
+const city = '/gardeners/' + encodeURIComponent('徳島県') + '/' + encodeURIComponent('徳島市');
+const empty = '/gardeners/' + encodeURIComponent('奈良県');
+const waste = '/wood-waste/' + encodeURIComponent('京都府') + '/' + encodeURIComponent('京都市');
+const plant = '/plants/' + encodeURIComponent('キンモクセイ');
+
+const directory = await load(city);
+assert.equal(directory.status, 200);
+assert.equal(directory.headers.get('X-Robots-Tag'), null);
+assert.match(await directory.text(), /庭園 &lt;テスト&gt;/);
+assert.match((await load(empty)).headers.get('X-Robots-Tag'), /noindex/);
+assert.match(await (await load(empty)).text(), /お庭の無料相談/);
+assert.equal((await load('/gardeners/unknown')).status, 404);
+assert.equal((await load(city, {method: 'POST'})).status, 405);
+assert.equal(await (await load(city, {method: 'HEAD'})).text(), '');
+const sitemap = await (await load('/sitemap.xml')).text();
+for (const path of [city, waste, plant]) assert.ok(sitemap.includes(origin + path));
+assert.ok(!sitemap.includes(origin + empty));
+assert.ok(sitemap.includes('/gardeners/' + encodeURIComponent('香川県') + '/' + encodeURIComponent('高松市')));
+const html = await (await load(plant)).text();
+assert.match(html, /<summary>1月〜12月の年間管理カレンダー<\/summary>/);
+assert.equal([...html.matchAll(/<li><strong>\d+月<\/strong>/g)].length, 12);
+assert.ok(html.includes(origin + plant));
+const listing = await (await load(waste)).text();
+assert.match(listing, /20円\/kg/);
+assert.match(listing, /造園の見積書・請求書を無料作成/);
+const api = await (await load('/api/waste-facilities?prefecture=' + encodeURIComponent('京都府'))).json();
+assert.ok(api.facilities.some(facility => facility.name.includes('コンポステーション') && facility.hours));

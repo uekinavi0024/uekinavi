@@ -3,6 +3,7 @@ import {handleAdminAuth} from './admin-auth-worker.js';
 import {flushOperatorMail} from './operator-worker.js';
 import {handleProducts} from './products-worker.js';
 import {servePolicy} from './policy-worker.js';
+import {contractorRegionPaths, contractorRegions, serveContractorRegion} from './local-contractors.js';
 import {serveCatalog, contractorPage} from './catalog-pages.js';
 import {handleContractors, publicContractor} from './contractor-worker.js';
 import {handleConsultation, flushConsultationMail} from './consultation-worker.js';
@@ -20,7 +21,15 @@ if (url.hostname === "uekinavi.akira002403.workers.dev" &&
   url.host = "uekinavi.com";
   return Response.redirect(url, 301);
 }
-if (url.pathname === "/sitemap.xml" || url.pathname === "/plants" || url.pathname.startsWith("/plants/") || url.pathname === "/wood-waste" || url.pathname.startsWith("/wood-waste/") || url.pathname === "/guides" || url.pathname.startsWith("/guides/")) return serveCatalog(request, url);
+if (url.pathname === "/gardeners" || url.pathname.startsWith("/gardeners/")) {
+  try { return await serveContractorRegion(request, env, url); }
+  catch { return new Response("地域別の業者一覧を取得できませんでした。", {status: 503}); }
+}
+if (url.pathname === "/sitemap.xml") {
+  try { return serveCatalog(request, url, contractorRegionPaths(await contractorRegions(env))); }
+  catch { return new Response(null, {status: 503}); }
+}
+if (url.pathname === "/plants" || url.pathname.startsWith("/plants/") || url.pathname === "/wood-waste" || url.pathname.startsWith("/wood-waste/") || url.pathname === "/guides" || url.pathname.startsWith("/guides/")) return serveCatalog(request, url);
 const profile = /^\/pro\/([a-f0-9-]{36})$/.exec(url.pathname);
 if (profile && ["GET", "HEAD"].includes(request.method)) {
   const item = await publicContractor(env, profile[1]);

@@ -34,3 +34,6 @@ garden-guides.js
 .wrangler/
 
 messages-worker.js
+
+local-contractors.js
+catalog-seasonal.js

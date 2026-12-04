@@ -54,7 +54,18 @@
     const source = document.createElement('p');
     source.className = 'note';
     source.append(link('情報源', facility.source, true), ' ・確認日 ' + facility.checkedAt);
-    item.append(name, address, phone, source);
+    item.append(name, address, phone);
+    for (const [key, label] of [
+      ['hours', '搬入受付'], ['closed', '休業日'], ['materials', '受入品目'],
+      ['price', '公表料金'], ['intake', '持ち込み条件']
+    ]) {
+      if (!facility[key]) continue;
+      const note = document.createElement('p');
+      note.textContent = label + '　' + facility[key];
+      item.append(note);
+    }
+    if (facility.detailsSource) source.append(' ・ ', link('詳細の出典', facility.detailsSource, true));
+    item.append(source);
     return item;
   }
 

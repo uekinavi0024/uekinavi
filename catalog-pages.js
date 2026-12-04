@@ -1,5 +1,6 @@
+import {seasonalCare} from './catalog-seasonal.js';
 import {guides} from './garden-guides.js';
-import {wasteRegions} from './waste-facilities.js';
+import {wasteRegions, wasteDetailLabels} from './waste-facilities.js';
 import './catalog-data.js';
 import './catalog-care.js';
 import './catalog-photos.js';
@@ -35,6 +36,13 @@ figcaption{font-size:.875rem;margin-top:6px}
 .plant-summary{background:#e8f1e5;border:1px solid #d4e3d0;border-radius:12px;padding:12px 16px;margin:16px 0}
 .plant-summary p{margin:4px 0}
 .photo-status{display:inline-block;padding:2px 8px;background:#e6ede2;border-radius:5px;font-weight:600}
+details{margin:16px 0;padding:8px 12px;border:1px solid #d4e3d0;border-radius:10px}
+summary{padding:6px 0;cursor:pointer;font-weight:600}
+.care-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:0;list-style:none}
+.care-months li{border:1px solid #d4e3d0;border-radius:8px;padding:8px}
+.care-months span{display:block;margin-top:4px;border-radius:4px;padding:2px 5px}
+.care-months .prune{background:#d6eccb}.care-months .feed{background:#f5e8be}
+.care-months .water{background:#d5eaf2}.care-months .avoid{background:#f7ded8}
 .detail-links{display:flex;flex-wrap:wrap;gap:4px 16px}
 </style>${structured}</head>
 <body><main><nav aria-label="パンくず"><a href="/">植木ナビ.com</a> / <a href="${escape(section[1])}">${escape(section[0])}</a></nav>
@@ -173,6 +181,23 @@ function notesMarkup(note) {
   <ul>${note.sources.map(([label, href]) => `<li><a href="${escape(href)}">${escape(label)}</a></li>`).join('')}</ul>`;
 }
 
+function seasonalMarkup(profile) {
+  if (!profile) return '';
+  const months = Array.from({length: 12}, (_, index) => {
+    const month = index + 1;
+    const tasks = profile.months.filter(([first, last]) => month >= first && month <= last);
+    return `<li><strong>${month}月</strong>${tasks.length ? tasks.map(([, , type, label]) =>
+      `<span class="${escape(type)}">${escape(label)}</span>`).join('') : '<span>—</span>'}</li>`;
+  });
+  return `<details id="calendar"><summary>1月〜12月の年間管理カレンダー</summary>
+    <p>時期は目安です。開花や芽吹きを見て調整してください。横線は下記資料からこの表に記載した作業がない月です。</p>
+    <ol class="care-months">${months.join('')}</ol>
+    <p><strong>剪定回数と避けたい時期</strong>　${escape(profile.pruning)}</p>
+    ${profile.growing ? `<p><strong>水やり・施肥・育て方</strong>　${escape(profile.growing)}</p>` : ''}
+    <ul>${profile.sources.map(([label, href]) => `<li><a href="${escape(href)}">${escape(label)}</a></li>`).join('')}</ul>
+    </details>`;
+}
+
 function detailPage(plant) {
   const [name, scientific, family] = plant;
   const classification = categories[name];
@@ -180,26 +205,29 @@ function detailPage(plant) {
   const photo = globalThis.catalogPhotos[name];
   const reference = info[name]?.[2];
   const pruningGuide = pruningGuides.get(name);
+  const seasonal = seasonalCare.get(name);
   const taxonomy = [scientific, family, classification].filter(Boolean).map(escape).join(' ｜ ');
   const description = name + '（' + scientific + '）。' + care.description + ' 剪定の目安：' + care.timing;
   const path = plantPath(name);
   const genus = scientific?.split(' ')[0];
   const relatives = genus ? (byGenus.get(genus) ?? []).filter(record => record[0] !== name).slice(0, 4) : [];
-  return page(name + (pruningGuide ? 'の剪定時期と切り方｜切る枝・残す枝' : 'の特徴・剪定時期と手入れ'), description, path, `
+  return page(name + (pruningGuide || seasonal ? 'の剪定時期と剪定方法' : 'の特徴・剪定時期と手入れ'), description, path, `
 <article>
 <h1>${escape(name)}</h1><p>${taxonomy}</p>
 <div class="plant-summary"><p><strong>剪定の目安</strong>　${escape(care.timing)}</p><p><small>${escape(care.scope)}</small></p></div>
-<nav class="detail-links" aria-label="このページの内容"><a href="#features">特徴</a><a href="#pruning">剪定時期・方法</a><a href="#care-details">育て方・費用</a></nav>
+<nav class="detail-links" aria-label="このページの内容"><a href="#features">特徴</a><a href="#pruning">剪定時期・方法</a><a href="#care-details">育て方・費用</a>${seasonal ? '<a href="#calendar">年間管理カレンダー</a>' : ''}</nav>
 ${photoMarkup(photo, name)}
 <h2 id="features">特徴</h2><p>${escape(care.description)}${reference ? ` <a href="${escape(reference)}">樹種の参考資料</a>` : ''}</p>
 <h2 id="pruning">剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
 <p>${escape(care.method)}</p><p>${escape(care.scope)}。地域・品種・その年の生育状況を考慮してください。
 <a href="${escape(care.url)}">剪定の参考資料</a></p>
 ${pruningGuideMarkup(pruningGuide)}
-<div id="care-details">${notesMarkup(plantNotes.get(name))}</div>
+${seasonalMarkup(seasonal)}
+<div id="care-details">${plantNotes.has(name) ? `<details><summary>育て方・病害虫・よくある質問</summary>${notesMarkup(plantNotes.get(name))}</details>` : ''}</div>
 <h2>育て方・消毒・施肥・病害虫</h2>
 <p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
-<h2>植木の価格相場</h2>
+<h2>庭木の剪定料金と植木の購入価格</h2>
+<p>剪定料金は樹高や枝の広がり、搬出経路で変わります。<a href="/guides/tree-pruning-prices">公開料金の例と見積もりの比較方法</a>を確認できます。</p>
 <p>樹高や鉢・根鉢の大きさ、品種、運搬・植え付けの有無で価格が変わります。この樹種の確認済み相場は準備中です。</p>
 ${relatives.length ? '<h2>同じ属の植木</h2><ul>' + relatives.map(([related]) =>
   `<li><a href="${plantPath(related)}">${escape(related)}</a></li>`).join('') + '</ul>' : ''}
@@ -241,6 +269,12 @@ const regions = wasteRegions();
 const wastePath = name => '/wood-waste/' + encodeURIComponent(name);
 const wasteSection = ['木くず処分場一覧', '/wood-waste'];
 const shizuokaPath = wastePath('静岡県') + '/' + encodeURIComponent('静岡市');
+const cityWasteGuides = [
+  ['京都府', '京都市', '京都市の事業系剪定枝のリサイクル案内', 'https://www.city.kyoto.lg.jp/kankyo/page/0000147833.html', '京都市の資料では、施設に搬入する前に、剪定枝や刈草などを品目ごとに分け、石やビニールを取り除くよう案内しています。料金や予約の要否は施設にご確認ください。'],
+  ['徳島県', '徳島市', '徳島市の一般廃棄物再生利用業指定業者一覧', 'https://www.city.tokushima.tokushima.jp/smph/kurashi/recycle/gomi/kyoka/gomikyoka_recycle.html', '剪定枝、根株、刈草は施設によって受入条件が異なります。徳島県は事業系一般廃棄物の扱いを事業所のある市町村に確認するよう案内しています。']
+];
+const cityWastePath = (prefecture, city) => wastePath(prefecture) + '/' + encodeURIComponent(city);
+const wasteProLinks = '<p><a href="/documents">造園の見積書・請求書を無料作成</a> · <a href="/contractors?view=register">造園業者の無料登録</a></p>';
 const shizuokaGuide = 'https://www.city.shizuoka.lg.jp/s7948/s012569.html';
 
 function wasteFacilityMarkup(facility) {
@@ -249,7 +283,9 @@ function wasteFacilityMarkup(facility) {
   return `<li><strong>${escape(facility.name)}</strong><br>${escape(facility.address)}<br>
     ${phone ? `<a href="tel:${escape(phone)}">${escape(facility.phone)}</a> · ` : ''}
     <a href="${escape(map)}">地図</a> · <a href="${escape(facility.source)}">出典</a>
-    ${facility.intake ? `<br>${escape(facility.intake)}` : ''}
+    ${wasteDetailLabels.filter(([key]) => facility[key]).map(([key, label]) =>
+      `<br>${label}　${escape(facility[key])}`).join('')}
+    ${facility.detailsSource ? `<br><a href="${escape(facility.detailsSource)}">詳細の出典</a>` : ''}
     <br><small>資料の確認日 ${escape(facility.checkedAt)}</small></li>`;
 }
 
@@ -262,7 +298,7 @@ function shizuokaWastePage() {
     <p>市の資料では、草だけの搬入や、ひも・ビニールなどの異物混入は不可です。個人の持ち込み、根株、搬入時間と料金は各施設にご確認ください。</p>
     <ul>${facilities.map(wasteFacilityMarkup).join('')}</ul>
     <p><a href="${escape(shizuokaGuide)}">静岡市の許可業者・木くずの処理案内</a></p>
-    <p><a href="${wastePath('静岡県')}">静岡県の木くず処分場一覧</a></p>`,
+    <p><a href="${wastePath('静岡県')}">静岡県の木くず処分場一覧</a></p>${wasteProLinks}`,
     {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
       {'@type':'ListItem',position:1,name:wasteSection[0],item:origin+wasteSection[1]},
       {'@type':'ListItem',position:2,name:'静岡県の木くず処分場一覧',item:origin+wastePath('静岡県')},
@@ -271,25 +307,38 @@ function shizuokaWastePage() {
 }
 
 
+function cityWastePage([prefecture, city, label, source, notes]) {
+  const facilities = regions.find(region => region.name === prefecture).facilities
+    .filter(facility => facility.municipality === city);
+  const title = city + 'の剪定枝・木くず処分場';
+  return page(title, `${city}の剪定枝・木くず処分場${facilities.length}件。所在地・地図と、公表されている持ち込み条件を掲載しています。`,
+    cityWastePath(prefecture, city), `<h1>${title}</h1><p>${escape(notes)}</p>
+    <p><a href="${escape(source)}">${escape(label)}</a></p>
+    <ul>${facilities.map(wasteFacilityMarkup).join('')}</ul>
+    <p><a href="${wastePath(prefecture)}">${escape(prefecture)}の木くず処分場一覧</a></p>${wasteProLinks}`, null, wasteSection);
+}
+
 function wastePage(region) {
   if (!region) return page('木くず処分場を都道府県から探す',
     '木くず処分場の施設名、所在地、電話、出典を地域別に確認できます。', '/wood-waste',
     '<h1>木くず処分場を都道府県から探す</h1><ul>' +
     regions.map(({name, facilities}) => `<li><a href="${wastePath(name)}">${escape(name)}の木くず処分場（${facilities.length}件）</a></li>`).join('') +
-    '</ul><p><a href="/#waste">市町村名で検索する</a> · <a href="/guides/disposing-of-pruning-waste">剪定枝・伐採木の処分先の調べ方</a></p>', null, wasteSection);
+    '</ul><p><a href="/#waste">市町村名で検索する</a> · <a href="/guides/disposing-of-pruning-waste">剪定枝・伐採木の処分先の調べ方</a></p>' + wasteProLinks, null, wasteSection);
 
   const {name, facilities} = region;
   const groups = Map.groupBy(facilities, facility => facility.municipality);
   const listings = [...groups].map(([municipality, localFacilities]) =>
     `<section><h2>${escape(municipality)}</h2>
     ${name === '静岡県' && municipality === '静岡市' ? `<p><a href="${shizuokaPath}">静岡市の木くず処分場と持ち込み条件</a></p>` : ''}
+    ${cityWasteGuides.some(([prefecture, city]) => prefecture === name && city === municipality)
+      ? `<p><a href="${cityWastePath(name, municipality)}">${escape(municipality)}の剪定枝・木くず持ち込み案内</a></p>` : ''}
     <ul>${localFacilities.map(wasteFacilityMarkup).join('')}</ul></section>`).join('');
   const title = name + 'の木くず処分場一覧';
   const path = wastePath(name);
   return page(title, `${name}の木くず処分場${facilities.length}件。市町村ごとに施設名・住所・電話番号・地図・出典を掲載しています。`,
     path, `<h1>${escape(title)}</h1><p>${facilities.length}件を市町村別に掲載しています。</p>
     <p>剪定枝・伐採木・根株の受入可否、一般の方の持ち込み、営業時間、料金は搬入前に施設へ確認してください。</p>
-    ${listings}<p><a href="/#waste">木くず処分場検索</a></p>`, {
+    ${listings}<p><a href="/#waste">木くず処分場検索</a></p>${wasteProLinks}`, {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
         {'@type': 'ListItem', position: 1, name: '植木ナビ.com', item: origin + '/'},
@@ -299,21 +348,22 @@ function wastePage(region) {
     }, wasteSection);
 }
 
-function sitemap() {
+function sitemap(regionalContractorPaths) {
   const paths = ['/', '/documents', '/find-contractors', '/contractors?view=register', '/plants', '/wood-waste', '/guides',
-    ...guides.map(({slug}) => '/guides/' + slug), shizuokaPath,
+    ...regionalContractorPaths, ...guides.map(({slug}) => '/guides/' + slug), shizuokaPath,
+    ...cityWasteGuides.map(([prefecture, city]) => cityWastePath(prefecture, city)),
     ...regions.map(region => wastePath(region.name)), ...plants.map(([name]) => plantPath(name))];
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     paths.map(path => '  <url><loc>' + escape(origin + path) + '</loc></url>').join('\n') + '\n</urlset>';
 }
 
-export function serveCatalog(request, url) {
+export function serveCatalog(request, url, regionalContractorPaths = []) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
   let body;
   let contentType = 'text/html; charset=utf-8';
   if (url.pathname === '/sitemap.xml') {
-    body = sitemap();
+    body = sitemap(regionalContractorPaths);
     contentType = 'application/xml; charset=utf-8';
   } else if (url.pathname === '/guides' || url.pathname.startsWith('/guides/')) {
     const section = ['庭のお手入れガイド', '/guides'];
@@ -339,6 +389,9 @@ export function serveCatalog(request, url) {
   } else if (url.pathname === shizuokaPath) {
     body = shizuokaWastePage();
   } else if (url.pathname.startsWith('/wood-waste/')) {
+    const cityGuide = cityWasteGuides.find(([prefecture, city]) => cityWastePath(prefecture, city) === url.pathname);
+    if (cityGuide) return new Response(request.method === 'HEAD' ? null : cityWastePage(cityGuide),
+      {headers: {'Content-Type': contentType, 'Cache-Control': 'public, max-age=300'}});
     const region = regions.find(item => wastePath(item.name) === url.pathname);
     if (!region) return new Response('ページが見つかりません。', {status: 404});
     body = wastePage(region);

@@ -25,13 +25,42 @@ const shizuokaCityRows = [
 ].map(([name, address, phone, intake]) =>
   ['静岡県','静岡市',name,'静岡県静岡市' + address,phone,shizuokaCitySource,'2026-12-04',intake]);
 
+const kyotoSource = 'https://www.city.kyoto.lg.jp/kankyo/cmsfiles/contents/0000147/147833/web202603.pdf';
+const kyotoNewRows = [
+  ['JA京都中央 コンポステーション','左京区静市静原町1092-2','075-741-1155','月〜金 9:00〜16:30','土日・祝日・GW・年末年始','剪定枝葉、幹、落ち葉','剪定枝葉20円/kg（税込）','予約不要。枝葉は長さ60cm以下。根・竹・刈草は受入対象外。'],
+  ['株式会社ヨードクリーン','西京区樫原秤谷町39-1','075-393-5399','月〜金 8:00〜12:30／14:00〜17:30、土 8:00〜12:30／14:00〜17:00','日曜ほか','剪定枝葉、幹、根、竹、刈草など','剪定枝葉15円/kg（税別、最低50kg分）','予約不要。枝葉は長さ1.5m以下、幹径15cm以下。'],
+  ['株式会社HIRAYAMA','伏見区深草神明講谷町29','075-641-2226','月〜土 7:00〜18:30','日曜・GW・夏季・冬季休業'],
+  ['日本ウエスト株式会社 第一工場','伏見区横大路千両松町71-2','075-604-1800','月〜金 9:00〜17:00','土日・祝日・GW・夏季・年末年始'],
+].map(([name, address, phone, hours, closed, materials, price, intake]) =>
+  ['京都府', '京都市', name, '京都府京都市' + address, phone, kyotoSource, '2026-12-04', intake, {hours, closed, materials, price}]);
+
+const verifiedDetails = {
+  '京都府京都市伏見区横大路千両松町45-1-2': {
+    hours: '月〜土 7:00〜19:00、祝日 8:00〜17:00', closed: '日曜・GW・夏季・年末年始',
+    materials: '剪定枝葉、幹、根、竹、刈草など', price: '剪定枝葉15円/kg（税別）',
+    intake: '事前連絡を推奨。竹の根は受入対象外。', detailsSource: kyotoSource
+  },
+  '徳島県徳島市津田海岸町2番90号': {
+    hours: '8:00〜12:00／13:00〜17:00', closed: '第2土曜・日曜',
+    materials: '伐採木、剪定くず、竹、流木、草花、根株など', price: '伐採木・剪定くず・竹・流木100円/10kg（税別）',
+    intake: '初回は委託契約が必要です。混合廃棄物は受入対象外です。',
+    detailsSource: 'https://www.tokushimakousan.com/'
+  }
+};
+
+export const wasteDetailLabels = [
+  ['hours', '搬入受付'], ['closed', '休業日'], ['materials', '受入品目'],
+  ['price', '公表料金'], ['intake', '持ち込み条件']
+];
+
 const facilityRecords = [
   ...tokushimaRows.map(([municipality, name, address, phone, source]) =>
     ['徳島県', municipality, name, '徳島県' + address, phone, source]),
   ...facilityRows,
   ...additionalFacilityRows,
   ...shizuokaCityRows,
-].map(([prefecture, municipality, name, address, phone, source, checkedAt = '2026-12-02', intake]) => ({
+  ...kyotoNewRows,
+].map(([prefecture, municipality, name, address, phone, source, checkedAt = '2026-12-02', intake, details]) => ({
   prefecture,
   municipality,
   name,
@@ -40,6 +69,8 @@ const facilityRecords = [
   source,
   checkedAt,
   intake,
+  ...details,
+  ...verifiedDetails[address],
 }));
 
 const normalize = value => value.normalize('NFKC').replace(/\s+/gu, '');
