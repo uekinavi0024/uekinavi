@@ -36,6 +36,10 @@ export const starterProducts = [
     '対応する細めのホースにつなぐ屋外散水用ノズルです。対応ホース内径は7.5〜9mmです。',
     '鉢植えや花壇への水やりに。購入前に、手持ちのホースの内径と接続方式を確認します。',
     'https://global.takagi.co.jp/products/nozzle/qg1583/'],
+  ['岡恒 剪定鋏 180mm', '岡恒', '180mm', '剪定ばさみ', 'プロ・一般家庭向け',
+    '全長180mmの日本製剪定ばさみ。庭木の小枝や花枝を切る作業に使います。',
+    '購入前に、握りやすさと切りたい枝の太さを確認してください。',
+    'https://item.rakuten.co.jp/sugiyama/449191/'],
 ].map(([name, maker, model, category, audience, features, recommendation, source, rakutenProductPage], index) => ({
   id: '27db60a0-6720-478f-bf2f-' + String(index + 1).padStart(12, '0'),
   name, maker, model, category, audience, features, recommendation, source, published: true,
