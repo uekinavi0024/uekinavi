@@ -230,6 +230,8 @@ export function contractorPage(item, id, messagesEnabled) {
     ${item.intro ? `<p style="white-space:pre-wrap">${escape(item.intro)}</p>` : ''}
     ${phone ? `<p><a href="tel:${escape(phone)}">電話で問い合わせる ${escape(item.phone)}</a></p>` : ''}
     ${item.publicEmail ? `<p><a href="mailto:${escape(item.publicEmail)}">メールで問い合わせる</a></p>` : ''}
+    ${item.instagram ? `<p><a href="${escape(item.instagram)}" target="_blank" rel="noopener noreferrer">Instagramを見る</a></p>` : ''}
+    ${item.website ? `<p><a href="${escape(item.website)}" target="_blank" rel="noopener noreferrer">ホームページを見る</a></p>` : ''}
     ${messagesEnabled ? `<p><a href="/messages.html?contractor=${escape(id)}">メッセージで相談する</a></p>` : ''}
     <p><a href="/operator-intake.html?contractor=${escape(id)}">この業者への依頼を送る</a></p></article>`,
     null, ['造園業者を探す', '/find-contractors']);

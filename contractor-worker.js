@@ -50,6 +50,38 @@ async function tokenHash(request) {
 
 const field = (value, max) => typeof value === 'string' && value.length <= max ? value.trim() : '';
 
+function publicWebUrl(value) {
+  if (typeof value !== 'string' || value.length > 1024) return null;
+  const text = value.trim();
+  if (!text) return '';
+  if (/[\s\\]/.test(text)) return null;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : 'https://' + text);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password || !url.hostname.includes('.')) return null;
+    return url.href.length <= 1024 ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function instagramProfileUrl(value) {
+  if (typeof value !== 'string' || value.length > 300) return null;
+  const text = value.trim();
+  if (!text) return '';
+  let handle = text.replace(/^@/, '');
+  if (!/^[a-z0-9._]{1,30}$/i.test(handle)) {
+    const url = publicWebUrl(text);
+    if (!url) return null;
+    const parsed = new URL(url);
+    if (!['instagram.com', 'www.instagram.com'].includes(parsed.hostname) || parsed.port) return null;
+    const profile = /^\/([a-z0-9._]{1,30})\/?$/i.exec(parsed.pathname);
+    if (!profile) return null;
+    handle = profile[1];
+  }
+  if (/^\.|\.$|\.\./.test(handle)) return null;
+  return 'https://www.instagram.com/' + handle.toLowerCase() + '/';
+}
+
 function validateProfile(input) {
   const company = field(input.company, 120);
   const contact = field(input.contact, 80);
@@ -62,6 +94,9 @@ function validateProfile(input) {
   const services = Array.isArray(input.services) ? [...new Set(input.services)] : [];
   const photos = Array.isArray(input.photos) ? input.photos : [];
   const avatar = input.avatar;
+  const instagram = input.instagram === undefined ? undefined : instagramProfileUrl(input.instagram);
+  const website = input.website === undefined ? undefined : publicWebUrl(input.website);
+  if (instagram === null || website === null) return null;
   const publicEmail = input.publicEmail === undefined ? undefined : field(input.publicEmail, 254);
   if (publicEmail && !/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(publicEmail)) return null;
   if (avatar !== undefined && avatar !== null &&
@@ -73,7 +108,8 @@ function validateProfile(input) {
       !services.length || services.some(service => !works.includes(service)) ||
       photos.length > 3 || photos.some(photo => typeof photo !== 'string' || photo.length > 210000 ||
         !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(photo))) return null;
-  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos, ...(avatar !== undefined && {avatar}), ...(publicEmail !== undefined && {publicEmail}), listed: input.listed === true};
+  return {company, contact, prefecture, municipality, address, phone, intro, areas, services, photos, ...(avatar !== undefined && {avatar}), ...(publicEmail !== undefined && {publicEmail}),
+    ...(instagram !== undefined && {instagram}), ...(website !== undefined && {website}), listed: input.listed === true};
 }
 
 async function limited(db, request, kind, now) {
@@ -160,8 +196,9 @@ export async function publicContractor(env, id) {
   const row = await env.CONTRACTOR_DB.prepare(`SELECT profile FROM contractors WHERE id = ?
     AND verification = 'verified' AND json_extract(profile, '$.listed') = 1 ${restrictions}`).bind(id).first();
   if (!row) return null;
-  const {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail} = JSON.parse(row.profile);
-  return {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail};
+  const {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail, instagram, website} = JSON.parse(row.profile);
+  return {company, prefecture, municipality, phone, intro, areas, services, avatar, publicEmail,
+    instagram: instagramProfileUrl(instagram), website: publicWebUrl(website)};
 }
 
 export async function handleContractors(request, env, url) {
@@ -245,7 +282,9 @@ export async function handleContractors(request, env, url) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('メールアドレスを確認してください。', 400);
   const previous = JSON.parse(row.profile);
   if (profile.avatar === undefined && previous.avatar) profile.avatar = previous.avatar;
-  if (profile.publicEmail === undefined && previous.publicEmail) profile.publicEmail = previous.publicEmail;
+  for (const key of ['publicEmail', 'instagram', 'website']) {
+    if (profile[key] === undefined && previous[key]) profile[key] = previous[key];
+  }
   const identityFields = ['company', 'contact', 'prefecture', 'municipality', 'address', 'phone'];
   const changed = email !== row.email || identityFields.some(key => profile[key] !== previous[key]);
   const updated = await db.prepare(`UPDATE contractors SET profile = ?, updated_at = max(?, updated_at + 1), email = ?,

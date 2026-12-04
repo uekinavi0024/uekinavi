@@ -122,7 +122,9 @@ function renderAccount(data) {
   account.reset();
   const info = data.profile;
   profile.elements.email.value = data.email;
-  profile.elements.publicEmail.value = info.publicEmail || '';
+  for (const field of ['publicEmail', 'instagram', 'website']) {
+    profile.elements[field].value = info[field] || '';
+  }
   const labels = {pending: '確認待ち', verified: '確認済み', rejected: '要確認'};
   element('verification').textContent = '本人・事業者確認 ' + (labels[data.verification] || '確認待ち') + ' ／ ' + data.email;
   for (const field of ['company', 'contact', 'prefecture', 'municipality', 'address', 'phone', 'intro']) {

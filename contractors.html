@@ -27,7 +27,7 @@
   #status:empty { display: none; }
   #status { background: #fff; border-left: 4px solid #315d43; padding: 8px 12px; }
 </style>
-<script type="module" src="./contractors.js"></script>
+<script type="module" src="./contractors.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -72,6 +72,17 @@
     <input type="email" name="publicEmail" maxlength="254">
     <small>入力したアドレスは掲載承認後、業者詳細で誰でも閲覧できます。</small>
   </label>
+  <fieldset>
+    <legend>業者詳細に掲載するリンク（任意）</legend>
+    <label>Instagram
+      <input type="text" name="instagram" maxlength="300" placeholder="例：@ueki_garden" autocapitalize="none" spellcheck="false">
+      <small>ユーザー名、またはプロフィールのURLを入力できます。</small>
+    </label>
+    <label>ホームページ
+      <input type="text" name="website" inputmode="url" maxlength="1024" placeholder="例：https://example.com" autocapitalize="none" spellcheck="false">
+    </label>
+    <p>掲載に同意し、事業者確認が完了すると、入力したリンクが業者詳細に表示されます。</p>
+  </fieldset>
   <fieldset>
     <legend>業者プロフィール画像（任意）</legend>
     <label>画像を選ぶ<input type="file" id="avatar-input" accept="image/jpeg,image/png,image/webp"></label>
