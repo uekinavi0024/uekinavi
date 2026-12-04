@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>植栽割付シミュレーター｜植木ナビ.com</title>
+<meta name="description" content="長方形の花壇の格子植え・千鳥植えを無料で計算。株数や株間から割付図を作り、PNG・PDFとして保存できます。">
+<link rel="canonical" href="https://uekinavi.com/planting-layout.html">
+<link rel="icon" href="/icon-v16.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f1;color:#234b36;font:16px/1.5 system-ui,sans-serif}
+header{background:#234b36;color:white;padding:16px}
+header a{color:inherit}
+main{max-width:800px;margin:auto;padding:16px}
+h1{font-size:clamp(1.35rem,5vw,2rem);margin:0}
+h2{margin:0 0 8px;font-size:1.25rem}
+form,section{background:#fff;border:1px solid #cbd8cb;border-radius:12px;padding:16px;margin:16px 0}
+.fields,.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:4px;font-weight:650}
+input,select,button{width:100%;min-height:46px;border-radius:8px;font:inherit;padding:8px;color:inherit}
+input,select{background:white;border:1px solid #809687;min-width:0}
+button{background:#234b36;color:white;border:1px solid #234b36;font-weight:650;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+form>button{margin-top:16px}
+canvas{display:block;width:100%;height:auto;border:1px solid #cbd8cb;border-radius:8px;margin:12px 0}
+#message{color:#932e22;margin:8px 0 0}
+#message:empty{margin:0}
+small{display:block;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+<script type="module" src="/planting-layout.js"></script>
+</head>
+<body>
+<header><a href="/#pro-tools">← 造園業者・職人の方</a></header>
+<main>
+<h1>植栽割付シミュレーター</h1>
+<p>正方形・長方形の花壇で使える無料の割付計算です。図の点は株の中心を表します。</p>
+<form id="layout-form">
+  <div class="fields">
+    <label>計算方法<select id="mode"><option value="count">株数から割り付け</option><option value="pitch">株間から必要株数を計算</option></select></label>
+    <label>植え方<select id="pattern"><option value="grid">格子植え</option><option value="staggered">千鳥植え</option></select></label>
+    <label>寸法・離隔の単位<select id="unit"><option value="m">m</option><option value="cm">cm</option></select></label>
+    <label>縁からの離隔（任意）<input id="margin" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+    <label>横の寸法<input id="width" type="number" inputmode="decimal" min="0" step="any" value="3" required></label>
+    <label>縦の寸法<input id="height" type="number" inputmode="decimal" min="0" step="any" value="2" required></label>
+    <label id="count-field">株数<input id="count" type="number" inputmode="numeric" min="1" max="10000" step="1" value="24" required></label>
+    <label class="pitch-field" hidden>横の株間（cm）<input id="pitch-x" type="number" inputmode="decimal" min="0" step="any" value="30" required disabled></label>
+    <label class="pitch-field" hidden>縦の株間（cm）<input id="pitch-y" type="number" inputmode="decimal" min="0" step="any" value="30" required disabled></label>
+  </div>
+  <small>離隔は四辺から株の中心までの最小距離です。千鳥植えは交互の列を横株間の半分ずらします。最大10,000株まで。</small>
+  <button type="submit">割付図を作る</button>
+  <p id="message" role="alert"></p>
+</form>
+<section id="result" hidden>
+  <h2>植栽割付図</h2>
+  <div id="summary" role="status"></div>
+  <canvas id="diagram" width="960" height="1000" role="img" aria-label="上から見た株の配置図"></canvas>
+  <div class="actions">
+    <button type="button" id="save-png">画像（PNG）保存</button>
+    <button type="button" id="save-pdf">PDF保存</button>
+  </div>
+  <p id="export-status" role="status" hidden></p>
+</section>
+</main>
+</body>
+</html>
