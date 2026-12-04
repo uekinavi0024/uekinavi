@@ -1,5 +1,9 @@
 // Public facility details from municipal and prefectural permit registers.
 export default [
+  ["福井県", "敦賀市", "敦賀市清掃センター", "福井県敦賀市櫛川88号1番2", "0770-21-1153", "https://www.city.tsuruga.lg.jp/site/seisou/1165.html", "2026-12-04", "市の案内では事業系一般廃棄物を事業者が搬入できます。産業廃棄物は受入対象外です。搬入前に枝の大きさと量をご確認ください。", {"materials": "一般廃棄物に該当する剪定枝・刈り草など", "price": "事業系一般廃棄物（埋立ごみ以外）50kgにつき200円"}],
+  ["福井県", "福井市", "福井市収集資源センター", "福井県福井市南江守町2-1", "0776-35-0052", "https://www.city.fukui.lg.jp/kurasi/kankyo/gomimochikomi/senteieda.html", "2026-12-04", "福井市内の家庭から出た剪定枝が対象です。事業所から出たものは、別途市の案内で搬入先をご確認ください。", {"materials": "条件を満たす家庭の剪定枝", "price": "10kgあたり44円", "hours": "平日・第2日曜 8:30〜12:00／13:00〜17:00"}],
+  ["福井県", "高浜町", "若狭広域クリーンセンター", "福井県大飯郡高浜町水明1番地", "0770-72-6877", "https://www.wakasa-kouiki-cleancenter.jp/", "2026-12-04", "対象地域・寸法・量は搬入前に確認。持込車両は2t車まで。産業廃棄物は対象外です。", {"materials": "一般廃棄物に該当する剪定枝など", "hours": "月〜金（祝日含む）・第2と第4日曜 9:00〜16:00", "closed": "土曜・第1、第3、第5日曜・12月31日〜1月3日", "price": "事業系可燃ごみ10kgあたり100円（税別）", "detailsSource": "https://www1.city.obama.fukui.jp/kurashi/eisei-kankyo/gominokaishu-dashikata/p006702.html"}],
+
   ["福井県", "福井市", "ちきゅう未来株式会社 前波町持込先", "福井県福井市前波町17号5番地", "0776-43-9414", "https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/kikuzu.html", "2026-12-04", "家庭系・事業系とも直接持込可。処理は有料です。", {"materials": "家庭・事業所の剪定枝や木くず（市案内）"}],
   ["福井県", "福井市", "有限会社上田チップ工業", "福井県福井市河合寄安町209", "0776-56-1909", "https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/kikuzu.html", "2026-12-04", "家庭系・事業系とも直接持込可。処理は有料です。", {"materials": "家庭・事業所の剪定枝や木くず（市案内）"}],
   ["福井県", "福井市", "福井市クリーンセンター", "福井県福井市寮町50号41番地", "0776-53-8999", "https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/kikuzu.html", "2026-12-04", "事業所から出た枝の扱いは搬入前に施設へ確認。第2日曜は家庭系の燃やせる粗大ごみのみ。", {"materials": "市内発生の燃やせる一般廃棄物。家庭の剪定枝は直径10cm以内・長さ2m以内。", "hours": "平日・第2日曜 8:30〜12:00／13:00〜17:00", "detailsSource": "https://www.city.fukui.lg.jp/kurasi/kankyo/center/carry.html"}],
