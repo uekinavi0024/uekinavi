@@ -32,6 +32,10 @@ nav a,li a{display:inline-block;padding:4px 0}
 figure{margin:24px 0}
 img{display:block;max-width:100%;max-height:440px;border-radius:12px}
 figcaption{font-size:.875rem;margin-top:6px}
+.plant-summary{background:#e8f1e5;border:1px solid #d4e3d0;border-radius:12px;padding:12px 16px;margin:16px 0}
+.plant-summary p{margin:4px 0}
+.photo-status{display:inline-block;padding:2px 8px;background:#e6ede2;border-radius:5px;font-weight:600}
+.detail-links{display:flex;flex-wrap:wrap;gap:4px 16px}
 </style>${structured}</head>
 <body><main><nav aria-label="パンくず"><a href="/">植木ナビ.com</a> / <a href="${escape(section[1])}">${escape(section[0])}</a></nav>
 ${body}</main></body></html>`;
@@ -40,13 +44,31 @@ ${body}</main></body></html>`;
 function photoMarkup(photo, name) {
   if (!photo) return '<p>写真準備中です。</p>';
   const [image, author, license, source, taxon, reference, specimen] = photo;
-  const label = specimen ? '標本写真' : reference ? '参考写真' : '写真';
+  const label = specimen ? '標本写真' : reference ? '近縁種の参考写真' : '樹種の写真';
   return `<figure><img src="${escape(image)}" alt="${escape((reference || specimen) ? taxon + 'の' + label : name + 'の写真')}" decoding="async" referrerpolicy="no-referrer">
-<figcaption>${escape(label + '（' + taxon + '） · ' + author)}
+<figcaption><span class="photo-status">${escape(label)}</span> ${escape('（' + taxon + '） · ' + author)}
 · <a href="${escape(source)}">出典</a> · <a href="${escape(license)}">ライセンス</a></figcaption></figure>`;
 }
 
 const plantNotes = new Map([
+  ['ウメ', {
+    location: '花や実を楽しむ庭では日当たりと風通しを確保し、枝が建物や通路に届かない位置を選びます。',
+    question: '花を残したいとき、枝はいつ切りますか？',
+    answer: '観花が目的なら、前年に伸びた枝の花芽を確認し、混んだ枝は花後に少しずつ整理します。果実を収穫する木は、観賞用と同じ切り方を当てはめず、収穫や仕立ての目的に合わせて判断します。',
+    sources: [['仙台市公園緑地協会の庭木の剪定資料', 'https://sendai-green-association.jp/consul/data/niwaki/']]
+  }],
+  ['ボケ', {
+    location: '庭では花が見やすく、花後に手が届く場所を選びます。とげのある枝が通路に出ないように余裕を取ります。',
+    question: '冬に枝先をまとめて切ってよいですか？',
+    answer: '前年に伸びた枝に花を付けます。春の花を楽しむなら冬に一律で切り詰めず、開花後に混み合う枝から少しずつ整えます。',
+    sources: [['花芽の付き方と剪定時期', 'https://sendai-green-association.jp/consul/data/niwaki/']]
+  }],
+  ['ロウバイ', {
+    location: '冬に花の姿や香りを楽しめる位置を選び、作業しやすいよう株の周辺に余裕を取ります。',
+    question: '冬に枝が伸びているとき、その場で切ってよいですか？',
+    answer: '花芽が付いている枝は先に花を楽しみ、花が終わってから重なる枝を整理します。切る前に残す枝を決めると自然な姿を保ちやすくなります。',
+    sources: [['仙台市公園緑地協会の花木の開花習性', 'https://sendai-green-association.jp/consul/data/niwaki/']]
+  }],
   ['ハナミズキ', {
     location: '花を楽しむなら、日が当たり、水はけがよく、夏に水やりができる場所を選びます。枝が横に広がるので、外壁や通路までの余裕も確認します。',
     health: '葉に白い粉のような斑が出たら、うどんこ病が疑われます。風通しを遮っている枝や周囲の植栽を確認し、被害が広がる場合は写真を撮って相談してください。',
@@ -90,12 +112,14 @@ function detailPage(plant) {
   return page(name + 'の特徴・剪定時期と手入れ', description, path, `
 <article>
 <h1>${escape(name)}</h1><p>${taxonomy}</p>
+<div class="plant-summary"><p><strong>剪定の目安</strong>　${escape(care.timing)}</p><p><small>${escape(care.scope)}</small></p></div>
+<nav class="detail-links" aria-label="このページの内容"><a href="#features">特徴</a><a href="#pruning">剪定時期・方法</a><a href="#care-details">育て方・費用</a></nav>
 ${photoMarkup(photo, name)}
-<h2>特徴</h2><p>${escape(care.description)}${reference ? ` <a href="${escape(reference)}">樹種の参考資料</a>` : ''}</p>
-<h2>剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
+<h2 id="features">特徴</h2><p>${escape(care.description)}${reference ? ` <a href="${escape(reference)}">樹種の参考資料</a>` : ''}</p>
+<h2 id="pruning">剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
 <p>${escape(care.method)}</p><p>${escape(care.scope)}。地域・品種・その年の生育状況を考慮してください。
 <a href="${escape(care.url)}">剪定の参考資料</a></p>
-${notesMarkup(plantNotes.get(name))}
+<div id="care-details">${notesMarkup(plantNotes.get(name))}</div>
 <h2>育て方・消毒・施肥・病害虫</h2>
 <p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
 <h2>植木の価格相場</h2>
@@ -242,7 +266,7 @@ export function serveCatalog(request, url) {
   } else if (url.pathname === '/plants') {
     const count = plants.length.toLocaleString('ja-JP');
     body = page('植木図鑑' + count + '件', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',
-      '<h1>植木図鑑</h1><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
+      '<h1>植木図鑑</h1><p><a href="/#book">写真・特徴・剪定時期を見比べながら探す</a></p><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
       plants.map(([name]) => '<li><a href="' + plantPath(name) + '">' + escape(name) + '</a></li>').join('') + '</ul>');
   } else {
     let name;

@@ -102,7 +102,29 @@ body.homeview {
 .supplies-arrow{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:#e9f5db;color:#173e2b;font-size:23px}
 .supplies-card:focus-visible{outline:3px solid #39744a;outline-offset:3px}
 .supplies-card:hover,.supplies-card:active{background:#173e2b}
-</style></head><body><header><div class="brandrow"><h1><svg viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 32V22M6 22a5 5 0 0 1-2-9 7 7 0 0 1 14-1 5 5 0 0 1-2 10H6M25 34V28M21 28h14l-7-9h5l-9-12-5 7"/></svg>植木ナビ.com</h1><button class="menutoggle" aria-label="メニュー" onclick="document.getElementById('quickmenu').toggleAttribute('hidden')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg></button></div><div id="quickmenu" hidden><button onclick="goPlant('book')">図鑑</button><button onclick="goPlant('waste')">木くず処分場検索</button></div><div class="partner-hero"><img src="images/home/garden-hero.webp" alt="緑豊かな住宅の庭と石畳の小道"><div class="partner-copy"><h2>庭と暮らしを、もっと豊かに。</h2><p>植木を知る。庭をつくる。職人とつながる。</p></div></div></header><main><div id="home"><script type="module" src="/garden-home.js"></script><div class="home-search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="homeQuery" type="search" placeholder="植木の名前を検索する" aria-label="植木の名前を検索する"><button class="searchsubmit" type="button" onclick="homeSearch()" aria-label="検索">検索</button></div><a id="garden-supplies" class="supplies-card" href="/products"><span><strong>造園資材・道具</strong><small>商品紹介は準備中</small></span><span class="supplies-arrow" aria-hidden="true">→</span></a><div id="customer-tools" class="partner-group"><h2>一般のお客様</h2><div class="home-grid"><a class="home-tile pending-tile" href="./find-contractors.html"><img class="tile-photo" src="images/home/find-gardener.webp" alt="" loading="lazy"><strong>造園業者を探す</strong><small>地域から職人を検索</small></a><a class="home-tile pending-tile" href="./consultation.html"><img class="tile-photo" src="images/home/garden-consultation.webp" alt="" loading="lazy"><strong>お庭の無料相談</strong><small>剪定・伐採・庭づくり</small></a></div></div><div id="plant-tools" class="partner-group"><h2>植木・庭づくり</h2><div class="home-grid"><button class="home-tile" onclick="goPlant('book')"><img class="tile-photo" src="images/home/catalog.jpg" alt="" loading="lazy"><strong>植木図鑑</strong><small>1,016件の植物を検索</small></button><button class="home-tile" onclick="goPlant('care')"><img class="tile-photo" src="images/home/seasonal-care.webp" alt="" loading="lazy"><strong>今月のお手入れ</strong><small>季節の管理ガイド</small></button><button class="home-tile sim-wide" onclick="goPlant('sim')"><img class="tile-photo" src="images/home/garden.jpg" alt="" loading="lazy"><strong>植栽イメージ</strong><small>一時休止中</small></button></div></div><div id="pro-tools" class="partner-group"><h2>造園業者・職人の方</h2><div class="home-grid"><button type="button" class="home-tile waste-tile" onclick="goPlant('waste')"><img class="tile-photo" src="images/home/wood-recycling.webp" alt="" loading="lazy"><strong>木くず処分場検索</strong><small>掲載施設をすべて無料で検索</small></button><a class="home-tile waste-tile" href="./documents.html"><img class="tile-photo" src="images/home/documents.webp" alt="" loading="lazy"><strong>見積書・請求書作成</strong><small>無料で簡単作成</small></a><div id="contractor-register-pending" class="home-tile pending-tile"><img class="tile-photo" src="images/home/pro-registration.webp" alt="" loading="lazy"><strong>業者無料登録</strong><small>新規のお客様とつながる</small><small>準備中</small></div><div id="contractor-login-pending" class="home-tile pending-tile"><img class="tile-photo" src="images/home/pro-dashboard.webp" alt="" loading="lazy"><strong>業者マイページ</strong><small>ログイン・登録情報の編集</small><small>準備中</small></div></div></div><div class="partner-banner"><h2>全国の造園業者様へ</h2><p><span id="contractor-fee">登録料・月額料金・紹介手数料 0円（予定）</span></p><p id="contractor-signup-status">無料会員登録：準備中</p></div><div id="install-guide" style="margin:20px 0;padding:18px;border:1px solid #cbdcc9;border-radius:16px;background:#f1f7ee;color:#234b32;text-align:center"><div style="margin:0 auto 12px;text-align:center"><img src="data:image/png;base64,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" alt="植木ナビのホーム画面アイコン" width="76" height="76" style="display:block;width:76px;height:76px;object-fit:contain;border-radius:17px;margin:0 auto 5px;box-shadow:0 2px 8px #234b3626"><small style="font-size:12px">植木ナビ.com</small></div><h2 style="font-size:1.15rem;margin:0 0 8px">植木ナビをアプリ感覚で使おう！</h2><p>無料・ダウンロード不要</p><button id="install-guide-button" type="button" style="width:100%;background:#21633d;color:white;border:0;border-radius:10px;padding:12px">ホーム画面に追加する</button><p style="font-size:13px">追加すると次回からワンタップで利用できます。</p><p style="font-size:13px;color:#234b36">※ iPhoneで「ホーム画面に追加」が出ない場合はSafariで開き直してください。</p><div id="install-guide-steps" hidden style="text-align:left;font-size:14px"><p id="install-browser-note"><strong>「ホーム画面に追加」が表示されない場合</strong><br>LINE・Instagram・Googleアプリなどから開いている場合は、URLをコピーし、iPhoneではSafari、AndroidではChromeを直接開いてURLを貼り付けてください。</p><p><strong>iPhone：</strong>Safariの共有ボタン（□↑）→「ホーム画面に追加」→「追加」</p><p><strong>Android：</strong>Chromeの右上の︙→「ホーム画面に追加」または「アプリをインストール」</p></div></div><script>(()=>{const card=document.getElementById('install-guide'),button=document.getElementById('install-guide-button'),steps=document.getElementById('install-guide-steps');let promptEvent;const mode=matchMedia('(display-mode: standalone)');const hide=()=>{if(mode.matches||navigator.standalone===true)card.style.display='none'};hide();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});window.addEventListener('appinstalled',()=>{card.style.display='none';promptEvent=null});button.addEventListener('click',async()=>{if(promptEvent){const event=promptEvent;promptEvent=null;try{await event.prompt();const choice=await event.userChoice;if(choice.outcome==='accepted')return}catch(e){}}steps.hidden=!steps.hidden;button.setAttribute('aria-expanded',String(!steps.hidden))});button.setAttribute('aria-controls','install-guide-steps');button.setAttribute('aria-expanded','false');})();</script></div><nav><a href="#book" onclick="document.getElementById('book').open=true">植木一覧</a>　<a href="#sim">植栽イメージ</a></nav><details id="book"><summary style="font-size:1.25rem;padding:10px 0">植木一覧（検索・図鑑）</summary><p><a href="/plants">全1,016件の個別ページ一覧</a></p><input id="q" type="search" placeholder="植木の名前・学名で検索"><select id="use"><option value="">すべての用途</option><option>シンボルツリー</option><option>目隠し</option></select><label for="category">種類で絞り込む</label><select id="category"><option value="">すべての種類</option><option>常緑広葉樹</option><option>落葉広葉樹</option><option>針葉樹・コニファー</option><option>花木・低木</option><option>果樹</option><option>下草・グランドカバー</option><option>分類確認中</option></select><p id="count"></p><div id="results"></div></details><section id="care" aria-labelledby="care-title">
+</style><style>
+#book .catalog-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#book .catalog-filters select{width:100%}#book .catalog-filter-check{padding:8px 0}
+#book #results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#book .catalog-card{border:1px solid #d6e2d4;border-radius:14px;overflow:hidden;background:#fff}
+#book .catalog-card a{display:block;height:100%;color:#203d30;text-decoration:none}
+#book .catalog-card a:focus-visible{outline:3px solid #285b3c;outline-offset:-3px}
+#book .catalog-card-media{position:relative;aspect-ratio:3/2;background:#eaf0e6;display:grid;place-items:center;overflow:hidden}
+#book .catalog-card-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+#book .catalog-card-media span{z-index:1;align-self:end;justify-self:start;margin:8px;padding:3px 7px;border-radius:5px;background:#fff;color:#274637;font-size:.75rem}
+#book .catalog-card-body{padding:12px;overflow-wrap:anywhere}
+#book .catalog-card h3{margin:0 0 4px;font-size:1.2rem}
+#book .catalog-card p{margin:8px 0;font-size:.9rem;line-height:1.5}
+#book .catalog-card-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#book .catalog-card-timing{padding:7px 9px;border-radius:6px;background:#eaf2e7}
+#catalog-more{width:100%;min-height:44px;margin-top:14px}
+@media(max-width:540px){
+#book #results{grid-template-columns:1fr;gap:10px}
+#book .catalog-card a{display:grid;grid-template-columns:minmax(105px,35%) minmax(0,1fr);align-items:stretch}
+#book .catalog-card-media{aspect-ratio:auto;min-height:135px}
+#book .catalog-card-body{padding:10px}
+}
+</style></head><body><header><div class="brandrow"><h1><svg viewBox="0 0 40 40" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 32V22M6 22a5 5 0 0 1-2-9 7 7 0 0 1 14-1 5 5 0 0 1-2 10H6M25 34V28M21 28h14l-7-9h5l-9-12-5 7"/></svg>植木ナビ.com</h1><button class="menutoggle" aria-label="メニュー" onclick="document.getElementById('quickmenu').toggleAttribute('hidden')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg></button></div><div id="quickmenu" hidden><button onclick="goPlant('book')">図鑑</button><button onclick="goPlant('waste')">木くず処分場検索</button></div><div class="partner-hero"><img src="images/home/garden-hero.webp" alt="緑豊かな住宅の庭と石畳の小道"><div class="partner-copy"><h2>庭と暮らしを、もっと豊かに。</h2><p>植木を知る。庭をつくる。職人とつながる。</p></div></div></header><main><div id="home"><script type="module" src="/garden-home.js"></script><div class="home-search"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="homeQuery" type="search" placeholder="植木の名前を検索する" aria-label="植木の名前を検索する"><button class="searchsubmit" type="button" onclick="homeSearch()" aria-label="検索">検索</button></div><a id="garden-supplies" class="supplies-card" href="/products"><span><strong>造園資材・道具</strong><small>商品紹介は準備中</small></span><span class="supplies-arrow" aria-hidden="true">→</span></a><div id="customer-tools" class="partner-group"><h2>一般のお客様</h2><div class="home-grid"><a class="home-tile pending-tile" href="./find-contractors.html"><img class="tile-photo" src="images/home/find-gardener.webp" alt="" loading="lazy"><strong>造園業者を探す</strong><small>地域から職人を検索</small></a><a class="home-tile pending-tile" href="./consultation.html"><img class="tile-photo" src="images/home/garden-consultation.webp" alt="" loading="lazy"><strong>お庭の無料相談</strong><small>剪定・伐採・庭づくり</small></a></div></div><div id="plant-tools" class="partner-group"><h2>植木・庭づくり</h2><div class="home-grid"><button class="home-tile" onclick="goPlant('book')"><img class="tile-photo" src="images/home/catalog.jpg" alt="" loading="lazy"><strong>植木図鑑</strong><small>1,016件の植物を検索</small></button><button class="home-tile" onclick="goPlant('care')"><img class="tile-photo" src="images/home/seasonal-care.webp" alt="" loading="lazy"><strong>今月のお手入れ</strong><small>季節の管理ガイド</small></button><button class="home-tile sim-wide" onclick="goPlant('sim')"><img class="tile-photo" src="images/home/garden.jpg" alt="" loading="lazy"><strong>植栽イメージ</strong><small>一時休止中</small></button></div></div><div id="pro-tools" class="partner-group"><h2>造園業者・職人の方</h2><div class="home-grid"><button type="button" class="home-tile waste-tile" onclick="goPlant('waste')"><img class="tile-photo" src="images/home/wood-recycling.webp" alt="" loading="lazy"><strong>木くず処分場検索</strong><small>掲載施設をすべて無料で検索</small></button><a class="home-tile waste-tile" href="./documents.html"><img class="tile-photo" src="images/home/documents.webp" alt="" loading="lazy"><strong>見積書・請求書作成</strong><small>無料で簡単作成</small></a><div id="contractor-register-pending" class="home-tile pending-tile"><img class="tile-photo" src="images/home/pro-registration.webp" alt="" loading="lazy"><strong>業者無料登録</strong><small>新規のお客様とつながる</small><small>準備中</small></div><div id="contractor-login-pending" class="home-tile pending-tile"><img class="tile-photo" src="images/home/pro-dashboard.webp" alt="" loading="lazy"><strong>業者マイページ</strong><small>ログイン・登録情報の編集</small><small>準備中</small></div></div></div><div class="partner-banner"><h2>全国の造園業者様へ</h2><p><span id="contractor-fee">登録料・月額料金・紹介手数料 0円（予定）</span></p><p id="contractor-signup-status">無料会員登録：準備中</p></div><div id="install-guide" style="margin:20px 0;padding:18px;border:1px solid #cbdcc9;border-radius:16px;background:#f1f7ee;color:#234b32;text-align:center"><div style="margin:0 auto 12px;text-align:center"><img src="data:image/png;base64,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" alt="植木ナビのホーム画面アイコン" width="76" height="76" style="display:block;width:76px;height:76px;object-fit:contain;border-radius:17px;margin:0 auto 5px;box-shadow:0 2px 8px #234b3626"><small style="font-size:12px">植木ナビ.com</small></div><h2 style="font-size:1.15rem;margin:0 0 8px">植木ナビをアプリ感覚で使おう！</h2><p>無料・ダウンロード不要</p><button id="install-guide-button" type="button" style="width:100%;background:#21633d;color:white;border:0;border-radius:10px;padding:12px">ホーム画面に追加する</button><p style="font-size:13px">追加すると次回からワンタップで利用できます。</p><p style="font-size:13px;color:#234b36">※ iPhoneで「ホーム画面に追加」が出ない場合はSafariで開き直してください。</p><div id="install-guide-steps" hidden style="text-align:left;font-size:14px"><p id="install-browser-note"><strong>「ホーム画面に追加」が表示されない場合</strong><br>LINE・Instagram・Googleアプリなどから開いている場合は、URLをコピーし、iPhoneではSafari、AndroidではChromeを直接開いてURLを貼り付けてください。</p><p><strong>iPhone：</strong>Safariの共有ボタン（□↑）→「ホーム画面に追加」→「追加」</p><p><strong>Android：</strong>Chromeの右上の︙→「ホーム画面に追加」または「アプリをインストール」</p></div></div><script>(()=>{const card=document.getElementById('install-guide'),button=document.getElementById('install-guide-button'),steps=document.getElementById('install-guide-steps');let promptEvent;const mode=matchMedia('(display-mode: standalone)');const hide=()=>{if(mode.matches||navigator.standalone===true)card.style.display='none'};hide();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});window.addEventListener('appinstalled',()=>{card.style.display='none';promptEvent=null});button.addEventListener('click',async()=>{if(promptEvent){const event=promptEvent;promptEvent=null;try{await event.prompt();const choice=await event.userChoice;if(choice.outcome==='accepted')return}catch(e){}}steps.hidden=!steps.hidden;button.setAttribute('aria-expanded',String(!steps.hidden))});button.setAttribute('aria-controls','install-guide-steps');button.setAttribute('aria-expanded','false');})();</script></div><nav><a href="#book" onclick="document.getElementById('book').open=true">植木一覧</a>　<a href="#sim">植栽イメージ</a></nav><details id="book"><summary style="font-size:1.25rem;padding:10px 0">植木図鑑</summary><label for="q">名前・学名で探す</label><input id="q" type="search" placeholder="例：アオダモ、ソヨゴ"><div class="catalog-filters"><label>用途<select id="use"><option value="">すべての用途</option><option>シンボルツリー</option><option>目隠し</option></select></label><label>種類<select id="category"><option value="">すべての種類</option><option>常緑広葉樹</option><option>落葉広葉樹</option><option>針葉樹・コニファー</option><option>花木・低木</option><option>果樹</option><option>下草・グランドカバー</option><option>分類確認中</option></select></label></div><label class="catalog-filter-check"><input type="checkbox" id="catalog-exact-photo"> 同じ樹種の実物写真があるもの</label><p id="count" role="status"></p><div id="results"></div><button id="catalog-more" type="button" hidden>続きを表示</button><p><a href="/plants">全1,016件の名前一覧</a></p></details><section id="care" aria-labelledby="care-title">
   <h2 id="care-title">今月のお手入れ</h2>
   <div class="care-month-controls">
     <label for="care-month">見る月</label>
@@ -222,63 +244,103 @@ body.homeview {
   <p id="waste-status" role="status"></p>
   <button id="waste-retry" type="button" hidden>再読み込み</button>
   <ul id="waste-results" aria-label="検索結果"></ul>
-</section><details><summary>サイトについて・今後の拡充</summary><p>登録1,016件（庭木・木本植物の候補を含む）。基礎データの出典：YList 植物和名・学名データ（2017年6月21日）。写真・別名・管理適期・病害虫・価格・出典を順次確認して追加。写真は商用利用可能なものを選定し、出典とライセンスを明記。</p></details></main><nav class="bottom-nav" aria-label="メインメニュー"><button type="button" onclick="goPlant('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg>ホーム</button><button type="button" onclick="goPlant('book')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16M3 4h5q4 0 4 3 0-3 4-3h5v15h-5q-4 0-4 2-1-2-4-2H3z"/></svg>図鑑</button></nav><footer>植木ナビ.com｜V18・1,016件（候補含む）<nav id="footer-policy-links" aria-label="規約"></nav><a href="/operator-intake.html">お問い合わせ</a></footer><script src="./catalog-data.js"></script><script src="./catalog-photos.js"></script><script src="./catalog-care.js"></script><script>const {plants, categories, info} = globalThis.plantCatalog;function goPlant(id){if(id==='care')showCurrentCareMonth();document.body.classList.toggle('homeview',id==='home');document.body.classList.toggle('detailview',id!=='home');document.querySelectorAll('.activepanel').forEach(x=>x.classList.remove('activepanel'));const el=document.getElementById(id);if(!el)return;el.classList.add('activepanel');if(id==='waste')el.dispatchEvent(new Event('waste:open'));if(el.tagName==='DETAILS')el.open=true;document.getElementById('quickmenu').hidden=true;window.scrollTo(0,0);}document.body.classList.add("homeview");function homeSearch(){document.getElementById('q').value=document.getElementById('homeQuery').value;document.getElementById('use').value='';document.getElementById('category').value='';render();goPlant('book');}document.getElementById('homeQuery').addEventListener('keydown',e=>{if(e.key==='Enter')homeSearch()});
-function makeCatalogImage(photo, name) {
-  const image = new Image();
-  image.alt = name;
-  image.loading = 'lazy';
-  image.decoding = 'async';
-  image.referrerPolicy = 'no-referrer';
-  if (!name) {
-    image.className = 'catalog-thumb';
-    image.width = 64;
-    image.height = 64;
+</section><details><summary>サイトについて・今後の拡充</summary><p>登録1,016件（庭木・木本植物の候補を含む）。基礎データの出典：YList 植物和名・学名データ（2017年6月21日）。写真・別名・管理適期・病害虫・価格・出典を順次確認して追加。写真は商用利用可能なものを選定し、出典とライセンスを明記。</p></details></main><nav class="bottom-nav" aria-label="メインメニュー"><button type="button" onclick="goPlant('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg>ホーム</button><button type="button" onclick="goPlant('book')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16M3 4h5q4 0 4 3 0-3 4-3h5v15h-5q-4 0-4 2-1-2-4-2H3z"/></svg>図鑑</button></nav><footer>植木ナビ.com｜V18・1,016件（候補含む）<nav id="footer-policy-links" aria-label="規約"></nav><a href="/operator-intake.html">お問い合わせ</a></footer><script src="./catalog-data.js"></script><script src="./catalog-photos.js"></script><script src="./catalog-care.js"></script><script>const {plants, categories, info} = globalThis.plantCatalog;function goPlant(id){if(id==='care')showCurrentCareMonth();document.body.classList.toggle('homeview',id==='home');document.body.classList.toggle('detailview',id!=='home');document.querySelectorAll('.activepanel').forEach(x=>x.classList.remove('activepanel'));const el=document.getElementById(id);if(!el)return;el.classList.add('activepanel');if(id==='waste')el.dispatchEvent(new Event('waste:open'));if(el.tagName==='DETAILS')el.open=true;document.getElementById('quickmenu').hidden=true;window.scrollTo(0,0);}document.body.classList.add("homeview");function homeSearch(){document.getElementById('catalog-exact-photo').checked=false;document.getElementById('q').value=document.getElementById('homeQuery').value;document.getElementById('use').value='';document.getElementById('category').value='';render();goPlant('book');}document.getElementById('homeQuery').addEventListener('keydown',e=>{if(e.key==='Enter')homeSearch()});
+const catalogSearch = document.getElementById('q');
+const catalogResults = document.getElementById('results');
+const catalogMore = document.getElementById('catalog-more');
+const normalizeCatalog = value => value.normalize('NFKC').toLowerCase()
+  .replace(/[ァ-ヶ]/g, letter => String.fromCharCode(letter.charCodeAt(0) - 96)).trim();
+const searchRecords = plants.map(plant => ({
+  plant,
+  text: normalizeCatalog(plant.join(' ')),
+  name: normalizeCatalog(plant[0]),
+  photo: globalThis.catalogPhotos[plant[0]]
+}));
+let catalogMatches = [];
+let catalogShown = 0;
+
+function plantCard({plant, photo}) {
+  const [name, scientific, family] = plant;
+  const category = categories[name];
+  const care = globalThis.catalogCare(plant, category, info[name]?.[0]);
+  const article = document.createElement('article');
+  article.className = 'catalog-card';
+  const link = document.createElement('a');
+  link.href = '/plants/' + encodeURIComponent(name);
+  const media = document.createElement('div');
+  media.className = 'catalog-card-media';
+  const label = document.createElement('span');
+  label.textContent = photo ? photo[6] ? '標本写真' : photo[5] ? '近縁種の参考写真' : '樹種の写真' : '写真準備中';
+  if (photo) {
+    const image = new Image(320, 210);
+    image.alt = photo[5] || photo[6] ? photo[4] + 'の' + label.textContent : name;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => {
+      image.remove();
+      label.textContent = '写真を読み込めませんでした';
+    }, {once:true});
+    image.src = photo[0];
+    media.append(image);
   }
-  image.addEventListener('error', () => { image.hidden = true; }, { once: true });
-  image.src = photo[0];
-  return image;
+  media.append(label);
+  const body = document.createElement('div');
+  body.className = 'catalog-card-body';
+  const title = document.createElement('h3');
+  title.textContent = name;
+  const botanical = document.createElement('small');
+  botanical.textContent = [scientific, category || family].filter(Boolean).join(' · ');
+  const description = document.createElement('p');
+  description.className = 'catalog-card-description';
+  description.textContent = care.description;
+  const timing = document.createElement('p');
+  timing.className = 'catalog-card-timing';
+  const bold = document.createElement('strong');
+  bold.textContent = care.timing;
+  timing.append('剪定の目安 ', bold);
+  const basis = document.createElement('small');
+  basis.textContent = care.scope;
+  body.append(title, botanical, description, timing, basis);
+  link.append(media, body);
+  article.append(link);
+  return article;
 }
 
-function makeCatalogPhoto(photo, name) {
-  const [, author, license, source, taxon, reference, specimen] = photo;
-  const figure = document.createElement('figure');
-  figure.className = 'catalog-photo';
-  const caption = document.createElement('figcaption');
-  const label = specimen ? '標本写真' : reference ? '参考写真' : '写真';
-  caption.append(label + '（' + taxon + '） · ' + author + ' · ');
-  for (const [label, href] of [['出典', source], ['ライセンス', license]]) {
-    const link = document.createElement('a');
-    link.href = href;
-    link.textContent = label;
-    if (caption.lastChild instanceof HTMLAnchorElement) caption.append(' · ');
-    caption.append(link);
-  }
-  figure.append(makeCatalogImage(photo, (reference ? taxon : name) + 'の' + label), caption);
-  return figure;
+function showCatalogBatch() {
+  const batch = catalogMatches.slice(catalogShown, catalogShown + 24);
+  catalogResults.append(...batch.map(plantCard));
+  catalogShown += batch.length;
+  catalogMore.hidden = catalogShown >= catalogMatches.length;
+  document.getElementById('count').textContent = catalogMatches.length
+    ? catalogShown + ' / ' + catalogMatches.length.toLocaleString('ja-JP') + '件を表示'
+    : '該当する植木がありません。条件を変えて検索してください。';
 }
-function appendCatalogCare(panel, plant) {
-  const care = window.catalogCare?.(plant, categories[plant[0]], info[plant[0]]?.[0]);
-  if (!care) return;
-  const description = document.createElement('p');
-  description.textContent = care.description;
-  const heading = document.createElement('h3');
-  heading.textContent = '剪定時期';
-  const timing = document.createElement('p');
-  timing.textContent = care.timing;
-  const method = document.createElement('p');
-  method.textContent = care.method;
-  const note = document.createElement('small');
-  note.append(care.scope + '。開花や芽吹きは、地域・品種・年によって前後します。');
-  const source = document.createElement('a');
-  source.href = care.url;
-  source.textContent = '剪定の参考資料';
-  note.append(' ', source);
-  const details = document.createElement('div');
-  details.className = 'catalog-care';
-  details.append(description, heading, timing, method, note);
-  panel.append(details);
+
+function render() {
+  const query = normalizeCatalog(catalogSearch.value);
+  const tokens = query.split(/\s+/).filter(Boolean);
+  const use = document.getElementById('use').value;
+  const category = document.getElementById('category').value;
+  const exactPhoto = document.getElementById('catalog-exact-photo').checked;
+  catalogMatches = searchRecords.filter(({plant:[name],text,photo}) =>
+    tokens.every(token => text.includes(token)) && (!use || info[name]?.[1] === use) &&
+    (!category || (categories[name] || '分類確認中') === category) &&
+    (!exactPhoto || (photo && !photo[5] && !photo[6])));
+  if (query) catalogMatches.sort((a,b) => Number(b.name === query) - Number(a.name === query));
+  catalogShown = 0;
+  catalogResults.replaceChildren();
+  showCatalogBatch();
 }
-function render(){let q=document.getElementById("q"),use=document.getElementById("use"),count=document.getElementById("count"),results=document.getElementById("results");let s=q.value.toLowerCase().trim(),u=use.value,c=document.getElementById('category').value;let a=plants.filter(p=>p.join(' ').toLowerCase().includes(s)&&(!u||info[p[0]]?.[1]===u)&&(!c||(categories[p[0]]||'分類確認中')===c));count.textContent=a.length+'件（候補データを含む）';results.replaceChildren();for(let p of a){let d=document.createElement('details');d.className='plant';d.dataset.name=p[0];let t=document.createElement('summary');t.className='plant-toggle';t.textContent=p[0];const photo=window.catalogPhotos?.[p[0]];if(photo){t.prepend(makeCatalogImage(photo,''));if(photo[5]||photo[6]){const reference=document.createElement('small');reference.className='catalog-reference';reference.textContent=photo[6]?'標本写真':'参考写真';t.append(reference)}}d.append(t);let panel=document.createElement('div');d.append(panel);let b=document.createElement('p');b.textContent=[p[1],p[2],categories[p[0]]].filter(Boolean).join('｜');panel.append(b);if(photo)panel.append(makeCatalogPhoto(photo,p[0]));else{const pending=document.createElement('p');pending.textContent='写真準備中';panel.append(pending)}appendCatalogCare(panel,p);const detail=document.createElement("a");detail.href="/plants/"+encodeURIComponent(p[0]);detail.textContent=p[0]+"の個別ページを見る";panel.append(detail);results.append(d)}}function mark(e){let r=e.target.getBoundingClientRect();document.getElementById('position').textContent='植栽位置：横 '+Math.round((e.clientX-r.left)/r.width*100)+'%、縦 '+Math.round((e.clientY-r.top)/r.height*100)+'%'}document.getElementById("q").oninput=render;document.getElementById("use").onchange=render;document.getElementById("category").onchange=render;try{render()}catch(e){console.error(e)};
+
+catalogSearch.addEventListener('input', render);
+for (const name of ['use','category','catalog-exact-photo']) document.getElementById(name).addEventListener('change', render);
+catalogMore.addEventListener('click', () => {
+  const oldCount = catalogShown;
+  showCatalogBatch();
+  catalogResults.children[oldCount]?.querySelector('a').focus();
+});
+render();
 
 // Each row lists pruning checks, feeding, pest checks, and example plants from the catalog.
 const monthCare = [
@@ -306,16 +368,13 @@ for (let month = 1; month <= monthCare.length; month += 1) {
 }
 
 function openCarePlant(name) {
+  document.getElementById('catalog-exact-photo').checked = false;
   document.getElementById('q').value = name;
   document.getElementById('use').value = '';
   document.getElementById('category').value = '';
   render();
   goPlant('book');
-  const entry = [...document.querySelectorAll('#results .plant')].find(plant => plant.dataset.name === name);
-  if (entry) {
-    entry.open = true;
-    entry.querySelector('summary').focus();
-  }
+  catalogResults.querySelector('a')?.focus();
 }
 
 function renderMonthCare() {

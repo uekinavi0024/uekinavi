@@ -1,5 +1,6 @@
 // Photograph sources and licenses are displayed in each encyclopedia entry.
 globalThis.catalogPhotos = {
+  "クロツリバナ": ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Euonymus_tricarpus_%28leaf%29.JPG/960px-Euonymus_tricarpus_%28leaf%29.JPG", "Alpsdake（表示用に縮小）", "https://creativecommons.org/licenses/by-sa/4.0/", "https://commons.wikimedia.org/wiki/File:Euonymus_tricarpus_(leaf).JPG", "Euonymus tricarpus", false, false],
   "シマトネリコ": ["https://inaturalist-open-data.s3.amazonaws.com/photos/467356833/medium.jpeg", "no rights reserved, uploaded by 葉子", "https://creativecommons.org/publicdomain/zero/1.0/", "https://www.inaturalist.org/photos/467356833", "Fraxinus griffithii", false, false],
   "オリーブ": ["https://inaturalist-open-data.s3.amazonaws.com/photos/602303597/medium.jpg", "(c) zebedeugalinha, some rights reserved (CC BY)", "https://creativecommons.org/licenses/by/4.0/", "https://www.inaturalist.org/photos/602303597", "Olea europaea", false, false],
   "ソヨゴ": ["https://inaturalist-open-data.s3.amazonaws.com/photos/277390986/medium.jpg", "(c) 岸本年郎, some rights reserved (CC BY)", "https://creativecommons.org/licenses/by/4.0/", "https://www.inaturalist.org/photos/277390986", "Ilex pedunculosa", false, false],
