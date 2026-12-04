@@ -40,3 +40,5 @@ catalog-seasonal.js
 catalog-pruning-months.js
 catalog-reference.js
 catalog-market.js
+
+machine-repair-worker.js

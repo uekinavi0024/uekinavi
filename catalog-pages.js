@@ -1,3 +1,4 @@
+import {repairPaths} from './machine-repair-worker.js';
 import {wholesalePrices} from './catalog-market.js';
 import {nurseryPrices, nurseryPriceSource, plantPests, pestSource, retailPriceExamples} from './catalog-reference.js';
 import {chibaPruning, chibaPruningSource} from './catalog-pruning-months.js';
@@ -424,7 +425,7 @@ function wastePage(region) {
 
 function sitemap(regionalContractorPaths) {
   const paths = ['/', '/documents', '/find-contractors', '/contractors?view=register', '/plants', '/wood-waste', '/guides',
-    ...regionalContractorPaths, ...guides.map(({slug}) => '/guides/' + slug), shizuokaPath,
+    ...repairPaths, ...regionalContractorPaths, ...guides.map(({slug}) => '/guides/' + slug), shizuokaPath,
     ...cityWasteGuides.map(([prefecture, city]) => cityWastePath(prefecture, city)),
     ...regions.map(region => wastePath(region.name)), ...plants.map(([name]) => plantPath(name))];
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +

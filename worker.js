@@ -1,3 +1,4 @@
+import {repairPath, serveRepair} from './machine-repair-worker.js';
 import {handleMessages, flushMessages} from './messages-worker.js';
 import {handleAdminAuth} from './admin-auth-worker.js';
 import {flushOperatorMail} from './operator-worker.js';
@@ -21,6 +22,7 @@ if (url.hostname === "uekinavi.akira002403.workers.dev" &&
   url.host = "uekinavi.com";
   return Response.redirect(url, 301);
 }
+if (url.pathname === repairPath || url.pathname.startsWith(repairPath + "/")) return serveRepair(request, url);
 if (url.pathname === "/gardeners" || url.pathname.startsWith("/gardeners/")) {
   try { return await serveContractorRegion(request, env, url); }
   catch { return new Response("地域別の業者一覧を取得できませんでした。", {status: 503}); }
