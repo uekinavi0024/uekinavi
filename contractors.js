@@ -5,7 +5,9 @@ const element = id => document.getElementById(id);
 const profile = element('profile');
 const account = element('account');
 const status = element('status');
-const view = new URL(location.href).searchParams.get('view');
+const pageParams = new URL(location.href).searchParams;
+const view = pageParams.get('view');
+const upgrading = view === 'register' && pageParams.get('upgrade') === 'journal';
 let activeAccount = null;
 let photos = [];
 let avatar;
@@ -103,7 +105,6 @@ function renderAccount(data) {
   activeAccount = data;
   const editing = Boolean(data);
   const login = !editing && view !== 'register';
-  const upgrading = new URLSearchParams(location.search).get('upgrade') === 'journal';
   element('heading').textContent = login || editing ? '業者マイページ' : upgrading ? '顧客管理から業者登録へ移行' : '業者無料登録';
   const link = element('switch-view');
   link.hidden = editing;
@@ -162,6 +163,11 @@ async function start() {
     element('privacy').href = privacy.href;
     policyVersion = config.policyVersion;
     if (policyVersion) addPolicyLinks(element('registration-policy-links'), ['terms', 'disclaimer', 'privacy', 'contractors']);
+    if (upgrading) {
+      renderAccount(null);
+      status.textContent = '顧客管理で使っているメールアドレスとパスワードで申請してください。保存済みの記録を引き継げます。';
+      return;
+    }
     const data = await api('profile').catch(error => {
       if (error.status === 401) return null;
       throw error;
@@ -208,7 +214,6 @@ profile.onsubmit = event => {
     }
     const editing = Boolean(activeAccount);
     if (!input.services.length) throw new Error('仕事内容を1つ以上選んでください。');
-    const upgrading = !editing && new URLSearchParams(location.search).get('upgrade') === 'journal';
     renderAccount(await api(editing ? 'profile' : upgrading ? 'upgrade' : 'register', editing ? 'PUT' : 'POST', input));
     history.replaceState(null, '', '?view=login');
     status.textContent = editing ? '登録情報を保存しました。' : '登録できました。本人・事業者確認は確認待ちです。';

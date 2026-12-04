@@ -195,7 +195,6 @@ export async function flushJournal(env) {
         AND n.id=w.id || '/' || json_extract(w.body,'$.nextDate') || '/' || json_extract(w.body,'$.notifyDate'))
     ORDER BY json_extract(w.body,'$.notifyDate') LIMIT 20`).bind(today).run();
   if (!env.CONSULTATION_MAIL_KEY || !env.CONSULTATION_FROM) return;
-  if (!env.CONSULTATION_MAIL_KEY || !env.CONSULTATION_FROM) return;
   const {results} = await db.prepare(`SELECT n.owner,n.id,c.email,json_extract(c.profile,'$.journalOnly') AS journal_only FROM journal_notices n
     JOIN contractors c ON c.id=n.owner WHERE n.sent<=? AND (c.verification='verified' OR json_extract(c.profile,'$.journalOnly')=1 OR json_extract(c.profile,'$.journalMigrated')=1) ${restriction}
     ORDER BY n.sent,n.date LIMIT 5`).bind(Date.now() - 3600_000).all();
