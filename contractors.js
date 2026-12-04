@@ -103,7 +103,8 @@ function renderAccount(data) {
   activeAccount = data;
   const editing = Boolean(data);
   const login = !editing && view !== 'register';
-  element('heading').textContent = login || editing ? '業者マイページ' : '業者無料登録';
+  const upgrading = new URLSearchParams(location.search).get('upgrade') === 'journal';
+  element('heading').textContent = login || editing ? '業者マイページ' : upgrading ? '顧客管理から業者登録へ移行' : '業者無料登録';
   const link = element('switch-view');
   link.hidden = editing;
   link.href = login ? '?view=register' : '?view=login';
@@ -207,7 +208,8 @@ profile.onsubmit = event => {
     }
     const editing = Boolean(activeAccount);
     if (!input.services.length) throw new Error('仕事内容を1つ以上選んでください。');
-    renderAccount(await api(editing ? 'profile' : 'register', editing ? 'PUT' : 'POST', input));
+    const upgrading = !editing && new URLSearchParams(location.search).get('upgrade') === 'journal';
+    renderAccount(await api(editing ? 'profile' : upgrading ? 'upgrade' : 'register', editing ? 'PUT' : 'POST', input));
     history.replaceState(null, '', '?view=login');
     status.textContent = editing ? '登録情報を保存しました。' : '登録できました。本人・事業者確認は確認待ちです。';
   });

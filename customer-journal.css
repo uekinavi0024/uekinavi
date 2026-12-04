@@ -40,3 +40,8 @@ dialog::backdrop{background:#122d21aa}
 .warning{color:#922a28}
 p:empty{display:none}
 @media(max-width:440px){main{padding-inline:10px}nav button{padding-inline:7px;font-size:.88rem}.calendar button{font-size:.9rem}}
+
+.access-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+#journal-auth-form{max-width:420px}
+#journal-auth-form>label{margin:.7rem 0}
+[hidden]{display:none!important}

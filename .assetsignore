@@ -47,3 +47,5 @@ machine-repair-manuals.js
 machine-repair-checks.js
 
 journal-worker.js
+
+journal-auth.js

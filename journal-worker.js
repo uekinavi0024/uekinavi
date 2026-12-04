@@ -1,3 +1,4 @@
+import {journalIdentity} from './journal-auth.js';
 import {adminSession} from './admin-auth-worker.js';
 import {contractorIdentity} from './contractor-worker.js';
 import {sendMail} from './mail-worker.js';
@@ -100,8 +101,10 @@ export async function handleJournalPreview(request, env) {
 }
 
 export async function handleJournal(request, env, url) {
-  const owner = await contractorIdentity(request, env);
-  if (!owner) return reply({error:'本人確認済みの業者アカウントでログインしてください。'}, 401);
+  const owner = url.searchParams.get('account') === 'mail'
+    ? (await journalIdentity(request, env))?.id
+    : await contractorIdentity(request, env, true);
+  if (!owner) return reply({error:'メールアカウントまたは業者アカウントでログインしてください。'}, 401);
   if (request.method !== 'GET' && request.headers.get('Origin') !== url.origin) return reply({error:'操作を許可できません。'}, 403);
   const db = env.CONTRACTOR_DB;
   const [kind, id, slot] = url.pathname.slice('/api/journal/'.length).split('/');
@@ -187,21 +190,21 @@ export async function flushJournal(env) {
       json_extract(w.body,'$.notifyDate')
     FROM journal_records w JOIN contractors c ON c.id=w.owner
     WHERE w.kind='work' AND json_extract(w.body,'$.notifyDate') BETWEEN '0001-01-01' AND ?
-      AND c.verification='verified' ${restriction}
+      AND (c.verification='verified' OR json_extract(c.profile,'$.journalOnly')=1 OR json_extract(c.profile,'$.journalMigrated')=1) ${restriction}
       AND NOT EXISTS (SELECT 1 FROM journal_notices n WHERE n.owner=w.owner
         AND n.id=w.id || '/' || json_extract(w.body,'$.nextDate') || '/' || json_extract(w.body,'$.notifyDate'))
     ORDER BY json_extract(w.body,'$.notifyDate') LIMIT 20`).bind(today).run();
   if (!env.CONSULTATION_MAIL_KEY || !env.CONSULTATION_FROM) return;
   if (!env.CONSULTATION_MAIL_KEY || !env.CONSULTATION_FROM) return;
-  const {results} = await db.prepare(`SELECT n.owner,n.id,c.email FROM journal_notices n
-    JOIN contractors c ON c.id=n.owner WHERE n.sent<=? AND c.verification='verified' ${restriction}
+  const {results} = await db.prepare(`SELECT n.owner,n.id,c.email,json_extract(c.profile,'$.journalOnly') AS journal_only FROM journal_notices n
+    JOIN contractors c ON c.id=n.owner WHERE n.sent<=? AND (c.verification='verified' OR json_extract(c.profile,'$.journalOnly')=1 OR json_extract(c.profile,'$.journalMigrated')=1) ${restriction}
     ORDER BY n.sent,n.date LIMIT 5`).bind(Date.now() - 3600_000).all();
   for (const notice of results) {
     const job = await db.prepare('UPDATE journal_notices SET sent=? WHERE owner=? AND id=? AND sent<=? RETURNING id')
       .bind(Date.now(),notice.owner,notice.id,Date.now()-3600_000).first();
     if (!job) continue;
     const result = await sendMail(env, 'journal/' + notice.owner + '/' + notice.id, notice.email,
-      '【植木ナビ】次回作業のお知らせ', '次回作業の時期が近づいています。ログインしてお知らせをご確認ください。\nhttps://uekinavi.com/customer-journal.html#notices');
+      '【植木ナビ】次回作業のお知らせ', '次回作業の時期が近づいています。ログインしてお知らせをご確認ください。\nhttps://uekinavi.com/customer-journal.html?account='+(notice.journal_only ? 'mail' : 'pro')+'#notices');
     if (result >= 200 && result < 300) {
       await db.prepare('UPDATE journal_notices SET sent=? WHERE owner=? AND id=?').bind(Number.MAX_SAFE_INTEGER,notice.owner,notice.id).run();
     }
