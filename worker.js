@@ -1,3 +1,4 @@
+import {handleJournal, flushJournal} from './journal-worker.js';
 import {repairPath, serveRepair} from './machine-repair-worker.js';
 import {handleMessages, flushMessages} from './messages-worker.js';
 import {handleAdminAuth} from './admin-auth-worker.js';
@@ -13,7 +14,10 @@ import {searchWasteFacilities} from './waste-facilities.js';
 const plantingEnabled = false;
 
 export default {
-async scheduled(_controller, env, ctx) { ctx.waitUntil(Promise.all([flushConsultationMail(env), flushOperatorMail(env), flushMessages(env)])); },
+async scheduled(controller, env, ctx) {
+  ctx.waitUntil(Promise.all([flushConsultationMail(env), flushOperatorMail(env), flushMessages(env)]));
+  if (new Date(controller.scheduledTime).getUTCMinutes() === 0) ctx.waitUntil(flushJournal(env));
+},
 async fetch(request, env, ctx) {
 const url=new URL(request.url);
 if (url.hostname === "uekinavi.akira002403.workers.dev" &&
@@ -42,6 +46,11 @@ if (profile && ["GET", "HEAD"].includes(request.method)) {
 }
 if (url.pathname.startsWith("/policies/")) return servePolicy(request, env, url);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
+if (url.pathname.startsWith("/api/journal/")) {
+  if (env.JOURNAL_ENABLED !== "1") return reply({error:"日々の顧客管理は準備中です。"},503);
+  try { return await handleJournal(request, env, url); }
+  catch { return reply({error:"顧客管理を処理できませんでした。時間をおいてお試しください。"},503); }
+}
 if (url.pathname.startsWith("/api/messages/")) {
   try { return await handleMessages(request, env, ctx, url); }
   catch { return reply({error:"メッセージを処理できませんでした。時間をおいてお試しください。"},503); }
