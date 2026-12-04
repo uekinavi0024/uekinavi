@@ -1,6 +1,9 @@
 export const machines = {
-  chainsaw: 'チェーンソー', blower: 'ブロワー', trimmer: 'ヘッジトリマー', brushcutter: '草刈機・刈払機'
+  chainsaw: 'チェーンソー', blower: 'ブロワー', trimmer: 'ヘッジトリマー', brushcutter: '草刈機・刈払機',
+  mower: '芝刈機', sprayer: '動力噴霧器', 'battery-tools': 'バッテリー式造園機械'
 };
+
+export const machinePowers = {'battery-tools': ['battery'], sprayer: ['engine', 'battery', 'cord']};
 
 export const powers = {
   engine: 'エンジン式', battery: '充電式・バッテリー式', cord: '電源コード式'
@@ -18,7 +21,7 @@ const husqvarnaBar = 'https://www.husqvarna.com/jp/learn-and-discover/how-to-mai
 const husqvarnaOil = 'https://www.husqvarna.com/jp/learn-and-discover/how-to-check-that-the-chain-lubrication-works-on-your-chainsaw/';
 const stihlCare = 'https://www.stihl.co.jp/ja/advice-hint/workcare/chainsaw-tips/chainsaw-maintenance';
 const maruyamaManual = 'https://www.maruyama.co.jp/instruction/pdf/242533_KC26RDVX1.pdf';
-const hikokiManual = 'https://www.hikoki-powertools.jp/manual_view_domestic/pdf/C99749402_H3641DA_312.pdf';
+const hikokiManual = 'https://www.hikoki-powertools.jp/manual_view_domestic/pdf/C99724104_CH3656DA_312.pdf';
 
 export const makers = {
   zenoah: {name: 'ゼノア', manual: 'https://www.zenoah.com/jp/document-search/', service: 'https://www.zenoah.com/jp/support-pages/contact-us/'},
@@ -29,21 +32,32 @@ export const makers = {
   kioritz: {name: '共立', manual: 'https://www.yamabiko-corp.co.jp/kioritz/support/manual/', service: 'https://www.yamabiko-corp.co.jp/kioritz/contact/form/'},
   shindaiwa: {name: '新ダイワ', manual: 'https://www.yamabiko-corp.co.jp/shindaiwa/support/manual/', service: 'https://www.yamabiko-corp.co.jp/shindaiwa/contact/form/'},
   maruyama: {name: '丸山製作所', manual: 'https://www.maruyama.co.jp/instruction/verify.html', service: 'https://www.maruyama.co.jp/contact/contact_products.html'},
+  honda: {name: 'ホンダ', manual: 'https://www.honda.co.jp/customer/power/general-maintenance/faq/qa001/', service: 'https://www.honda.co.jp/customer/power/'},
   other: {name: 'その他'},
   unknown: {name: 'メーカー不明'}
 };
 
 export const models = [
+  {name: 'GZ2800T', machine: 'chainsaw', maker: 'zenoah', power: 'engine', manual: zenoahModel},
+  {name: 'HRG466XB', machine: 'mower', maker: 'honda', power: 'battery', manual: 'https://cf.hondappsv.com/files/OM/OM001614JPN/html/04-02.html'},
+  {name: 'WJR2525', machine: 'sprayer', maker: 'honda', power: 'engine', manual: 'https://cf.hondappsv.com/files/OM/OM001135THA/4MYH3M100_web.pdf'},
   {name: 'GZ2700T', machine: 'chainsaw', maker: 'zenoah', power: 'engine', manual: zenoahModel},
   {name: 'MUB184D', machine: 'blower', maker: 'makita', power: 'battery', manual: makitaModel},
-  {name: 'H3641DA', machine: 'trimmer', maker: 'hikoki', power: 'battery', manual: hikokiManual},
+  {name: 'CH3656DA', machine: 'trimmer', maker: 'hikoki', power: 'battery', manual: hikokiManual},
   {name: 'KC26RDVX1', machine: 'brushcutter', maker: 'maruyama', power: 'engine', manual: maruyamaManual}
 ];
 
-const cutters = ['chainsaw', 'trimmer', 'brushcutter'];
+const cutters = ['chainsaw', 'trimmer', 'brushcutter', 'mower'];
 const electric = ['battery', 'cord'];
 
 export const symptoms = [
+  {id:'starter-stuck', name:'スターターが引けない・戻らない', powers:['engine'],
+    parts:'外観点検のみ。', prevention:'ロープのほつれや戻りを始動前に点検します。',
+    links:[['ゼノアの機種別取扱説明書', zenoahModel]]},
+  {id:'no-spray', name:'噴霧できない・圧力が弱い', machines:['sprayer'],
+    parts:'指定の保護具。交換時は適合ホース・ノズル。', prevention:'使った薬剤と機種の指定に従い、使用後に洗浄します。',
+    links:[['Honda WJR2525の取扱説明書（英語）','https://cf.hondappsv.com/files/OM/OM001135THA/4MYH3M100_web.pdf']]},
+
   {
     id: 'no-start', name: 'エンジンがかからない', powers: ['engine'],
     parts: '指定燃料、燃料用の適合容器。',
@@ -96,7 +110,7 @@ export const symptoms = [
     id: 'cutter-stuck', name: 'チェーンや刃が動かない', machines: cutters,
     parts: '機種指定の清掃具、耐切創手袋。',
     prevention: '適した枝径や作業負荷の範囲を守り、作業後に刃周辺を清掃します。',
-    links: [['HiKOKI ヘッジトリマー H3641DAの取扱説明書', hikokiManual], ['STIHL チェンソーのメンテナンス', stihlCare]]
+    links: [['HiKOKI ヘッジトリマー CH3656DAの取扱説明書', hikokiManual], ['STIHL チェンソーのメンテナンス', stihlCare]]
   },
   {
     id: 'dull', name: '切れ味が悪い', machines: cutters,
@@ -149,19 +163,36 @@ export const symptoms = [
 ];
 
 export const articles = [
-  {slug: 'chainsaw/engine-wont-start', machine: 'chainsaw', power: 'engine', symptom: 'no-start',
+  {slug:'blower/engine-stalls', machine:'blower', power:'engine', symptom:'stalls',
+    title:'エンジンブロワーがすぐ止まるとき',note:'始動直後・送風開始時・暖まった後で止まるときの確認箇所を切り分けます。'},
+  {slug:'chainsaw/starter-stuck', machine:'chainsaw', power:'engine', symptom:'starter-stuck',
+    title:'チェーンソーのスターターが引けないとき',note:'ロープ出口・ケースの拡大図と、修理を依頼する目安。'},
+  {slug:'brushcutter/stalls-on-throttle', machine:'brushcutter', power:'engine', symptom:'stalls-on-throttle', modelNames:['KC26RDVX1'],
+    title:'草刈機がアクセルを握ると止まるとき',note:'草の巻き付き、丸山KC26RDVX1のエアクリーナーと燃料フィルターを図で点検します。'},
+  {slug:'blower/makita/weak-air', machine:'blower', maker:'makita', power:'battery', symptom:'weak-air', modelNames:['MUB184D'],
+    title:'マキタ MUB184Dの風量が弱いとき',note:'ブロワー底部の吸入口の位置と外側の汚れの取り方。'},
+  {slug:'trimmer/hikoki/blade-stuck', machine:'trimmer', maker:'hikoki', power:'battery', symptom:'cutter-stuck', modelNames:['CH3656DA'],
+    title:'HiKOKI CH3656DAの刃が動かないとき',note:'電池を外した後、刃列の枝や付着物を確認し、清掃・修理の判断をします。'},
+  {slug:'mower/honda/blade-stuck', machine:'mower', maker:'honda', power:'battery', symptom:'cutter-stuck', modelNames:['HRG466XB'],
+    title:'Honda HRG466XBの刈刃が動かないとき',note:'キーとバッテリーの取り外しから、刈刃の割れ・欠けの見分け方まで。'},
+  {slug:'sprayer/honda/no-spray', machine:'sprayer', maker:'honda', power:'engine', symptom:'no-spray', modelNames:['WJR2525'],
+    title:'Honda WJR2525で噴霧が弱い・出ないとき',note:'停止と残圧の処理後、タンクからホース・ノズルまで図で確認します。'},
+  {slug:'battery-tools/no-charge', machine:'battery-tools', power:'battery', symptom:'no-charge',
+    title:'バッテリー式造園機械が充電できないとき',note:'電池ケースと端子の外観、充電器の警告表示を確認します。'},
+
+  {slug: 'chainsaw/engine-wont-start', machine: 'chainsaw', power: 'engine', symptom: 'no-start', modelNames:['GZ2700T','GZ2800T'],
     title: 'チェーンソーのエンジンがかからないとき',
     note: '燃料タンクとチェーンオイルのタンクを区別し、型番の説明書で使う燃料と冷間・暖機後それぞれの始動手順、チェーンブレーキの指定を確認します。始動に失敗した回数と、燃料を入れ替えた時期を販売店へ伝えると状況を説明しやすくなります。'},
-  {slug: 'chainsaw/zenoah/poor-acceleration', machine: 'chainsaw', maker: 'zenoah', power: 'engine', symptom: 'poor-acceleration',
+  {slug: 'chainsaw/zenoah/poor-acceleration', machine: 'chainsaw', maker: 'zenoah', power: 'engine', symptom: 'poor-acceleration', modelNames:['GZ2700T','GZ2800T'],
     title: 'ゼノアのチェーンソーが吹け上がらないとき',
     note: 'GZ2700Tは公式機種ページで説明書と部品表を照合できます。燃料の種類を変えた直後に症状が出たか、無負荷でも回転が上がりにくいかを控え、フィルターは手元の機種の説明書に沿って点検してください。燃料系や回転数の調整は販売店に相談してください。'},
   {slug: 'chainsaw/husqvarna/no-chain-oil', machine: 'chainsaw', maker: 'husqvarna', symptom: 'no-oil',
     title: 'ハスクバーナのチェーンオイルが出ないとき',
     note: '公式ガイドバー解説では、バーの溝と給油孔が点検箇所です。清掃前に機種別説明書でガイドバーの着脱範囲を確認してください。清掃・補充後の潤滑の確認は、公式動画と機種の説明書が定める安全条件で行います。'},
-  {slug: 'blower/makita/wont-start', machine: 'blower', maker: 'makita', power: 'battery', symptom: 'battery-dead',
+  {slug: 'blower/makita/wont-start', machine: 'blower', maker: 'makita', power: 'battery', symptom: 'battery-dead', modelNames:['MUB184D'],
     title: 'マキタの充電式ブロワーが動かないとき',
     note: 'MUB184Dでは装着部の赤い表示が見えていると差し込み不足です。23ページで表示灯の意味を照合し、黄色が頻繁に点滅するときはマキタまたは販売店に点検を依頼してください。別機種は表示の意味や適合電池をその機種の説明書で確認します。'},
-  {slug: 'brushcutter/engine-stalls', machine: 'brushcutter', power: 'engine', symptom: 'stalls',
+  {slug: 'brushcutter/engine-stalls', machine: 'brushcutter', power: 'engine', symptom: 'stalls', modelNames:['KC26RDVX1'],
     title: '草刈機のエンジンがすぐ止まるとき',
     note: '始動直後に止まるのか、草に刃を入れたときだけ止まるのかを記録します。作業中だけ止まるときは、遮断後に刈刃やヘッド周辺の草の巻き付きを目で確認してください。アイドリングで刈刃が動く場合は使用を中止します。'},
   {slug: 'trimmer/engine-blade-stuck', machine: 'trimmer', power: 'engine', symptom: 'blade-no-drive',
@@ -170,8 +201,10 @@ export const articles = [
 ];
 
 export function applicableSymptoms(machine, maker, power) {
+  const supported = machinePowers[machine] || Object.keys(powers);
+  if (!Object.hasOwn(machines, machine) || (power && !supported.includes(power))) return [];
   return symptoms.filter(item => (!item.machines || item.machines.includes(machine)) &&
-    (!item.powers || item.powers.includes(power))).sort((first, second) => {
+    (!item.powers || (power ? item.powers.includes(power) : item.powers.some(value => supported.includes(value))))).sort((first, second) => {
       const priority = item => Number(articles.some(article => article.symptom === item.id &&
         article.machine === machine && article.maker === maker && (!article.power || article.power === power)));
       return priority(second) - priority(first);

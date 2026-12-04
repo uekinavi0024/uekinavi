@@ -18,3 +18,29 @@ li + li { margin-top: 6px; }
 .checks { display: grid; gap: 10px; list-style: none; padding: 0; margin: 8px 0 20px; }
 .checks li { margin: 0; padding: 12px; border: 1px solid #cbd8cb; border-left: 4px solid #37694d; border-radius: 8px; background: #f7faf6; }
 .checks p { margin: 4px 0 0; }
+details { padding: 8px 12px; background: #f3f6f1; border-radius: 8px; }
+summary { cursor: pointer; padding: 8px 0; font-weight: 650; }
+.filters { display: grid; gap: 8px; padding-bottom: 8px; }
+.repair-facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 1px; background: #cbd8cb; border: 1px solid #cbd8cb; border-radius: 8px; overflow: hidden; }
+.repair-facts div { min-width: 0; background: #f6f9f5; padding: 9px 12px; }
+.repair-facts dt { font-weight: 700; }
+.repair-facts dd { margin: 3px 0 0; }
+.repair-steps-nav { margin: 16px 0; padding: 2px 8px; background: #edf5ed; border-radius: 8px; }
+.repair-steps-nav a { display: inline-block; min-height: 36px; }
+.repair-step { margin: 20px 0; border-top: 1px solid #cbd8cb; scroll-margin-top: 12px; }
+.repair-step h4 { font-size: 1.08rem; margin: 12px 0; }
+.repair-step h4 span { display: inline-block; margin-right: 5px; padding: 2px 7px; border-radius: 5px; color: white; background: #234b36; font-size: .8em; }
+.repair-step ol { padding-left: 24px; }
+.repair-figure { margin: 12px 0; }
+.repair-figure a { display: block; line-height: 0; border-radius: 8px; }
+.repair-figure img { display: block; width: 100%; height: auto; max-width: 580px; border-radius: 8px; border: 1px solid #cbd8cb; }
+.repair-figure figcaption { font-size: .88rem; margin-top: 5px; }
+.repair-figure figcaption span { display: inline-block; padding-left: 4px; text-decoration: underline; }
+.source-links { padding-left: 24px; }
+#repair-zoom { width: min(95vw, 850px); max-height: 92vh; padding: 12px; border: 1px solid #809687; border-radius: 12px; color: #234b36; }
+#repair-zoom::backdrop { background: rgb(22 32 25 / .7); }
+#repair-zoom form { padding: 0; margin: 0 0 10px auto; width: 100px; border: 0; }
+#repair-zoom p { margin: 8px 0 0; }
+.zoom-scroll { overflow: auto; }
+.zoom-scroll img { display: block; width: 100%; min-width: 480px; height: auto; }
+.model-example { margin-top: 16px; }

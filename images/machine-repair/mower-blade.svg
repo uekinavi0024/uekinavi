@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0v7l7-3.5z" fill="#bd3029"/></marker></defs>
+<rect width="480" height="216" rx="14" fill="#f2f6f1"/>
+<style>text{font:600 17px system-ui,sans-serif;fill:#203728;stroke:none}</style>
+<g stroke="#365a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M240 32v151" stroke="#b4c8b6" stroke-dasharray="5 6"/><text x="120" y="33" text-anchor="middle">欠けや割れが見えない</text><text x="360" y="33" text-anchor="middle">刃先・立ち上がりの損傷</text><path d="M45 121l146-19 3 22-145 19z" fill="#b9d2bc"/><path d="M280 122l101-14 15-18 35-3-6 30-143 27z" fill="#b9d2bc"/><path d="M403 93l-5 10 10 3-8 13" fill="none"/><circle cx="402" cy="106" r="23" fill="none" stroke="#bd3029" stroke-width="3"/><path d="M451 66 L402 106" fill="none" stroke="#bd3029" stroke-width="3" marker-end="url(#arrow)"/><text x="120" y="192" text-anchor="middle">外観を点検</text><text x="360" y="192" text-anchor="middle">割れがあれば交換を相談</text></g></svg>

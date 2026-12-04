@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0v7l7-3.5z" fill="#bd3029"/></marker></defs>
+<rect width="480" height="216" rx="14" fill="#f2f6f1"/>
+<style>text{font:600 17px system-ui,sans-serif;fill:#203728;stroke:none}</style>
+<g stroke="#365a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><text x="240" y="32" text-anchor="middle">給油口から見たタンク内の位置関係</text><path d="M91 63h78v27h134q47 0 47 35v42H90q-27 0-27-25V97q0-28 28-28z" fill="#dbe7dc"/><path d="M297 91q-42 10-57 48h-40" fill="none"/><rect x="160" y="124" width="49" height="30" rx="11" fill="#faf4de"/><path d="M172 128v22m10-22v22m10-22v22" fill="none"/><circle cx="185" cy="139" r="32" fill="none" stroke="#bd3029" stroke-width="3"/><path d="M130 95 L185 139" fill="none" stroke="#bd3029" stroke-width="3" marker-end="url(#arrow)"/><text x="240" y="193" text-anchor="middle">燃料ホースの先に付く吸込フィルター</text></g></svg>

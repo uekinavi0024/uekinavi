@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="216" viewBox="0 0 480 216">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0v7l7-3.5z" fill="#bd3029"/></marker></defs>
+<rect width="480" height="216" rx="14" fill="#f2f6f1"/>
+<style>text{font:600 17px system-ui,sans-serif;fill:#203728;stroke:none}</style>
+<g stroke="#365a43" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><text x="240" y="31" text-anchor="middle">刈刃とギヤケースの間を目視</text><path d="M82 79l162 41 34-18-168-49z" fill="#dbe7dc"/><rect x="235" y="111" width="56" height="29" rx="8" fill="#dbe7dc"/><path d="M146 153q100-30 204 0l-17 10H163z" fill="#fff"/><path d="M218 137q26-34 48 7t24-6m-58 6q10-33 38-6" fill="#8aae75"/><circle cx="262" cy="137" r="30" fill="none" stroke="#bd3029" stroke-width="3"/><path d="M324 78 L262 137" fill="none" stroke="#bd3029" stroke-width="3" marker-end="url(#arrow)"/><text x="240" y="191" text-anchor="middle">刃のすぐ上に絡んだ草</text></g></svg>
