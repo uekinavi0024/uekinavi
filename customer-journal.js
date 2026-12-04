@@ -1,3 +1,5 @@
+import {setupAdminLogin} from './admin-login.js';
+
 const el = id => document.getElementById(id);
 const view = el('view');
 const dialog = el('editor');
@@ -13,8 +15,14 @@ const today = dateKey(new Date());
 const currency = new Intl.NumberFormat('ja-JP');
 const yen = value => value == null ? '未入力' : currency.format(value)+'円';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
-const photoUrl = (id,slot) => '/api/journal/photo/'+id+'/'+slot;
+const photoUrl = (id,slot) => {
+  if (!previewMode) return '/api/journal/photo/'+id+'/'+slot;
+  const photo = previewRecords.work.find(item => item.id === id)?.photos?.[slot];
+  return photo ? 'data:image/jpeg;base64,'+photo.jpeg : '';
+};
 const apiRoot = '/api/journal/';
+const previewMode = new URLSearchParams(location.search).get('preview') === 'owner';
+let previewRecords;
 const states = ['予定','完了','延期'];
 const payments = ['未入金','一部入金','入金済み'];
 let section = location.hash === '#notices' ? 'notices' : 'calendar';
@@ -31,7 +39,30 @@ let currentPhotos = [];
 let photoReady = Promise.resolve();
 let busy = false;
 
+function previewApi(path,method,data) {
+  const [route,query] = path.split('?');
+  const [kind,id] = route.split('/');
+  const records = previewRecords[kind];
+  if (method === 'GET') {
+    if (id) return (records.find(item => item.id === id)?.photos ?? []).map((_,slot) => slot);
+    const after = new URLSearchParams(query).get('after') ?? '';
+    return records.filter(item => item.id > after).sort((a,b) => a.id.localeCompare(b.id)).slice(0,100)
+      .map(({photos,...item}) => item);
+  }
+  const index = records.findIndex(item => item.id === id);
+  if (method === 'DELETE') {
+    if (index >= 0) records.splice(index,1);
+    return {ok:true};
+  }
+  const revision = crypto.randomUUID();
+  const record = {...data,id,revision};
+  if (data.photos) record.photos = data.photos.map(photo => photo.jpeg ? photo : records[index]?.photos?.[photo.slot]);
+  if (index < 0) records.push(record);
+  else records[index] = record;
+  return {ok:true,revision};
+}
 async function api(path, method = 'GET', data) {
+  if (previewMode && path !== 'owner-preview') return previewApi(path,method,data);
   const response = await fetch(apiRoot+path,{method,cache:'no-store',headers:data ? {'Content-Type':'application/json'} : {},body:data ? JSON.stringify(data) : undefined});
   const payload = await response.json();
   if (!response.ok) {
@@ -417,6 +448,7 @@ document.addEventListener('submit',event => {
   event.preventDefault();
   const form = event.target;
   act(async () => {
+    if (!form.matches('#work-form,#customer-form,[data-category-add],[data-category]')) return;
     if (form.id === 'work-form') return saveWork(form);
     if (form.id === 'customer-form') {
       await api('customer/'+form.dataset.id,'PUT',{...dataFrom(form),
@@ -566,11 +598,26 @@ addEventListener('pagehide',() => {
   el('app').hidden = true;
   if (dialog.open) dialog.close();
   view.replaceChildren();
+  if (previewMode) {
+    previewRecords = undefined;
+    works = []; customers = []; customCategories = []; currentPhotos = [];
+    content.replaceChildren();
+  }
 });
 async function start() {
   await load();
   await render();
   el('app').hidden = false;
 }
-addEventListener('pageshow',event => { if (event.persisted) act(start); });
-act(start);
+async function boot() {
+  if (!previewMode) return act(start);
+  el('owner-preview').hidden = false;
+  el('owner-preview-link').hidden = true;
+  await setupAdminLogin(el('owner-login'),() => act(async () => {
+    previewRecords = await api('owner-preview');
+    showMoney = true;
+    await start();
+  }));
+}
+addEventListener('pageshow',event => { if (event.persisted) boot(); });
+boot();

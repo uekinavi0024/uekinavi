@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import worker from '../worker.js';
 
 const sqlite = new DatabaseSync(':memory:');
-for (const file of ['0002_contractors.sql','0010_customer_journal.sql']) {
+for (const file of ['0002_contractors.sql','0008_admin_login.sql','0010_customer_journal.sql']) {
   sqlite.exec(readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8'));
 }
 const db = {
@@ -86,3 +86,15 @@ assert.equal((await call(route,{method:'DELETE'})).status,200);
 assert.equal((await call('photo/'+id+'/0')).status,404);
 assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM journal_photos').get().count,0);
 console.log('customer journal access, storage, concurrent updates and notifications passed');
+const adminToken = 'c'.repeat(64);
+const adminHash = Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(adminToken))).toString('hex');
+const admin = '__Host-uekinavi_admin='+adminToken;
+sqlite.prepare('INSERT INTO admin_login_sessions VALUES (?,?)').run(adminHash,Math.floor(Date.now()/1000)+3600);
+assert.equal((await call('owner-preview',{cookie:''})).status,401);
+assert.equal((await call('owner-preview',{cookie:owner})).status,401);
+assert.equal((await call('owner-preview',{cookie:admin,method:'PUT'})).status,405);
+assert.equal((await call('work',{cookie:admin})).status,401);
+const preview = await call('owner-preview',{cookie:admin});
+assert.match(preview.headers.get('cache-control'),/no-store/);
+assert.equal((await preview.json()).work[0].revenue,100000);
+console.log('owner preview authentication and demo isolation passed');
