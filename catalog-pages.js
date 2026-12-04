@@ -1,3 +1,4 @@
+import {chibaPruning, chibaPruningSource} from './catalog-pruning-months.js';
 import {seasonalCare} from './catalog-seasonal.js';
 import {guides} from './garden-guides.js';
 import {wasteRegions, wasteDetailLabels} from './waste-facilities.js';
@@ -9,6 +10,8 @@ const origin = 'https://uekinavi.com';
 const {plants, categories, info} = globalThis.plantCatalog;
 const byGenus = Map.groupBy(plants, plant => (plant[1] ?? "").split(" ")[0]);
 const byName = new Map(plants.map(plant => [plant[0], plant]));
+const calendarNames = [...new Set([...seasonalCare.keys(), ...chibaPruning.keys()])]
+  .filter(name => byName.has(name)).sort((left, right) => left.localeCompare(right, 'ja'));
 const plantPath = name => '/plants/' + encodeURIComponent(name);
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, character =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[character]);
@@ -182,17 +185,37 @@ function notesMarkup(note) {
   <ul>${note.sources.map(([label, href]) => `<li><a href="${escape(href)}">${escape(label)}</a></li>`).join('')}</ul>`;
 }
 
+function calendarMarkup(renderMonth) {
+  return '<ol class="care-months">' + Array.from({length: 12}, (_, index) => {
+    const entries = renderMonth(index);
+    return `<li><strong>${index + 1}月</strong>${entries || '<span>—</span>'}</li>`;
+  }).join('') + '</ol>';
+}
+
+function regionalPruningMarkup(regionalPruning) {
+  const [pageNumber, months] = regionalPruning;
+  const calendar = calendarMarkup(index => {
+    const month = months.slice(index * 3, index * 3 + 3);
+    return [['P', '剪定', 'prune'], ['L', '軽剪定', 'watch']].map(([symbol, label, style]) => {
+      const periods = ['上旬', '中旬', '下旬'].filter((_, period) => month[period] === symbol);
+      if (!periods.length) return '';
+      return `<span class="${style}">${label}${periods.length === 3 ? '（全月）' : '（' + periods.join('・') + '）'}</span>`;
+    }).join('');
+  });
+  return `<details id="calendar"><summary>月別の剪定カレンダー（千葉市の参考例）</summary>
+    <p>千葉市緑化推進協議会の資料に示された時期です。庭木の剪定は、本文にある樹種の性質や、お住まいの地域の芽吹き・開花・落葉を見て判断してください。横線は資料に剪定時期の記載がない月です。</p>
+    ${calendar}
+    <p><a href="${chibaPruningSource}#page=${pageNumber}">出典・樹木の月別剪定時季</a></p></details>`;
+}
+
 function seasonalMarkup(profile) {
   if (!profile) return '';
-  const months = Array.from({length: 12}, (_, index) => {
-    const month = index + 1;
-    const tasks = profile.months.filter(([first, last]) => month >= first && month <= last);
-    return `<li><strong>${month}月</strong>${tasks.length ? tasks.map(([, , type, label]) =>
-      `<span class="${escape(type)}">${escape(label)}</span>`).join('') : '<span>—</span>'}</li>`;
-  });
+  const calendar = calendarMarkup(index => profile.months
+    .filter(([first, last]) => index + 1 >= first && index + 1 <= last)
+    .map(([, , type, label]) => `<span class="${escape(type)}">${escape(label)}</span>`).join(''));
   return `<details id="calendar"><summary>1月〜12月の年間管理カレンダー</summary>
     <p>時期は目安です。開花や芽吹きを見て調整してください。横線は下記資料からこの表に記載した作業がない月です。</p>
-    <ol class="care-months">${months.join('')}</ol>
+    ${calendar}
     <p><strong>剪定回数と避けたい時期</strong>　${escape(profile.pruning)}</p>
     ${profile.growing ? `<p><strong>水やり・施肥・育て方</strong>　${escape(profile.growing)}</p>` : ''}
     ${profile.health ? `<p><strong>病害虫の症状と対処</strong>　${escape(profile.health)}</p>` : ''}
@@ -208,6 +231,7 @@ function detailPage(plant) {
   const reference = info[name]?.[2];
   const pruningGuide = pruningGuides.get(name);
   const seasonal = seasonalCare.get(name);
+  const regionalPruning = chibaPruning.get(name);
   const taxonomy = [scientific, family, classification].filter(Boolean).map(escape).join(' ｜ ');
   const description = name + '（' + scientific + '）。' + care.description + ' 剪定の目安：' + care.timing;
   const path = plantPath(name);
@@ -217,14 +241,14 @@ function detailPage(plant) {
 <article>
 <h1>${escape(name)}</h1><p>${taxonomy}</p>
 <div class="plant-summary"><p><strong>剪定の目安</strong>　${escape(care.timing)}</p><p><small>${escape(care.scope)}</small></p></div>
-<nav class="detail-links" aria-label="このページの内容"><a href="#features">特徴</a><a href="#pruning">剪定時期・方法</a><a href="#care-details">育て方・費用</a>${seasonal ? '<a href="#calendar">年間管理カレンダー</a>' : ''}</nav>
+<nav class="detail-links" aria-label="このページの内容"><a href="#features">特徴</a><a href="#pruning">剪定時期・方法</a><a href="#care-details">育て方・費用</a>${seasonal || regionalPruning ? '<a href="#calendar">月別カレンダー</a>' : ''}</nav>
 ${photoMarkup(photo, name)}
 <h2 id="features">特徴</h2><p>${escape(care.description)}${reference ? ` <a href="${escape(reference)}">樹種の参考資料</a>` : ''}</p>
 <h2 id="pruning">剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
 <p>${escape(care.method)}</p><p>${escape(care.scope)}。地域・品種・その年の生育状況を考慮してください。
 <a href="${escape(care.url)}">剪定の参考資料</a></p>
 ${pruningGuideMarkup(pruningGuide)}
-${seasonalMarkup(seasonal)}
+${seasonal ? seasonalMarkup(seasonal) : regionalPruning ? regionalPruningMarkup(regionalPruning) : ''}
 <div id="care-details">${plantNotes.has(name) ? `<details><summary>育て方・病害虫・よくある質問</summary>${notesMarkup(plantNotes.get(name))}</details>` : ''}</div>
 <h2>育て方・消毒・施肥・病害虫</h2>
 <p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
@@ -404,7 +428,9 @@ export function serveCatalog(request, url, regionalContractorPaths = []) {
     body = page('植木図鑑' + count + '件', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',
       '<h1>植木図鑑</h1><h2>よく植えられる庭木の剪定ガイド</h2><ul>' +
       [...new Set([...seasonalCare.keys(), ...pruningGuides.keys()])].filter(name => byName.has(name)).map(name => '<li><a href="' + plantPath(name) + '">' + escape(name) + 'の剪定時期と切り方</a></li>').join('') +
-      '</ul><h2>全種類の名前一覧</h2><p><a href="/#book">写真・特徴・剪定時期を見比べながら探す</a></p><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
+      '</ul><details><summary>月別カレンダーのある植木 ' + calendarNames.length + '種</summary><ul>' +
+      calendarNames.map(name => '<li><a href="' + plantPath(name) + '#calendar">' + escape(name) + '</a></li>').join('') +
+      '</ul></details><h2>全種類の名前一覧</h2><p><a href="/#book">写真・特徴・剪定時期を見比べながら探す</a></p><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
       plants.map(([name]) => '<li><a href="' + plantPath(name) + '">' + escape(name) + '</a></li>').join('') + '</ul>');
   } else {
     let name;

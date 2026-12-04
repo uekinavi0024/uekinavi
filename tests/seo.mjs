@@ -50,3 +50,10 @@ assert.match(listing, /20円\/kg/);
 assert.match(listing, /造園の見積書・請求書を無料作成/);
 const api = await (await load('/api/waste-facilities?prefecture=' + encodeURIComponent('京都府'))).json();
 assert.ok(api.facilities.some(facility => facility.name.includes('コンポステーション') && facility.hours));
+
+const chibaPlant = '/plants/' + encodeURIComponent('アカシデ');
+const regional = await (await load(chibaPlant)).text();
+assert.match(regional, /月別の剪定カレンダー（千葉市の参考例）/);
+assert.match(regional, /<li><strong>1月<\/strong><span class="prune">剪定（全月）/);
+assert.match(regional, /<li><strong>4月<\/strong><span>—/);
+assert.match(await (await load('/plants')).text(), /月別カレンダーのある植木 100種/);

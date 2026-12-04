@@ -87,5 +87,35 @@ export const seasonalCare = new Map([
     growing: '日当たりを確保し、枝が広がれる場所に植えます。関東南部では3月下旬から4月上旬が開花の目安です。',
     months: [[3,4,'watch','開花を確認'],[4,5,'prune','花後に伸び過ぎた枝を間引く']],
     sources: [['船橋市公園協会の樹木資料','https://www.park-funabashi.or.jp/tree/T-178.html'],['仙台市公園緑地協会の花木資料','https://sendai-green-association.jp/consul/data/niwaki/']]
+  }],
+  ['コデマリ', {
+    pruning: '自然に弓なりになる枝を残します。広がりを抑えたいときは、花後に年1回を目安に、長い枝を付け根から間引きます。花を残したい場合は開花前の刈り込みを控えます。',
+    growing: '日なたから明るい半日陰に植え、枝が横に広がる余地を確保します。関東南部では4〜5月が開花の目安です。',
+    months: [[4,5,'watch','開花を確認'],[5,6,'prune','花後に長い枝を間引く']],
+    sources: [['船橋市公園協会の樹木資料','https://www.park-funabashi.or.jp/tree/T-056.html']]
+  }],
+  ['ユキヤナギ', {
+    pruning: '植える場所に余裕があるなら、毎年切らなくても弓なりの枝ぶりを楽しめます。大きさを抑えたい株は、花後に年1回を目安に長い枝を付け根から抜きます。春の花を残したいときは、開花前の刈り込みを控えます。',
+    growing: '日当たりと排水がよく、適度に湿り気のある場所を選びます。関東南部では3月が開花の目安です。',
+    months: [[3,3,'watch','開花を確認'],[3,4,'prune','花が終わったら枝を間引く']],
+    sources: [['船橋市公園協会の樹木資料','https://www.park-funabashi.or.jp/tree/T-172.html']]
+  }],
+  ['ソヨゴ', {
+    pruning: '生長がゆるやかで、樹形が整っていれば毎年の剪定は不要です。必要なときは枝を軽く整え、実を楽しむ木は枝を大幅に減らす剪定を控えます。千葉市の資料では5〜6月が軽剪定の参考時期です。',
+    growing: '水はけのよい場所を選び、植え付け後はとくに夏の乾燥に注意します。赤い実を楽しみたい場合は、雌株かどうかと受粉相手の有無を確認します。',
+    months: [[5,6,'prune','必要に応じて軽剪定'],[7,8,'water','植え付け後の乾燥を確認']],
+    sources: [['千葉市掲載の剪定資料','https://www.city.chiba.jp/toshi/koenryokuchi/ryokusei/midoritohana/documents/senteijiki.pdf#page=2'],['LOVEGREENの栽培資料','https://lovegreen.net/library/garden-tree/evergreen/p88957/']]
+  }],
+  ['ツバキ', {
+    pruning: '樹形を整えるときは花後の年1回を目安に、混んだ枝を選んで減らします。花芽が付いた後は、枝先をまとめて切りそろえるのを控えます。',
+    health: '葉がまとまって食べられ、幼虫が並んでいたらチャドクガが疑われます。毒毛があるため、幼虫や落ちた葉に触れず、剪定を中断して対応を相談してください。',
+    months: [[4,5,'prune','開花後に枝を整理']],
+    sources: [['ツバキの剪定資料','https://slf-gardensupport.com/wp-content/uploads/2025/10/60751be764673a05ba92cb8761d237bd.pdf#page=19'],['KINCHO園芸のチャドクガ資料','https://www.kincho-engei.co.jp/resolution/detail/5359/']]
+  }],
+  ['アナベル', {
+    pruning: '樹形を整えるなら、年1回、芽が動き出す前に古い枝や弱い枝を整理します。その年に伸びる新梢に花が付く種類です。今季の花を楽しみたい場合は、枝が伸びてから一律に切り戻すのを控えます。',
+    growing: '日なたから明るい半日陰で、水がたまらず適度な湿り気のある土を選びます。鉢や植え付け後の株は、土の乾き具合を見て水を補います。',
+    months: [[2,3,'prune','芽吹く前に株を整える'],[6,8,'watch','開花を確認'],[7,8,'water','土の乾き具合を確認']],
+    sources: [['英国王立園芸協会のアナベル栽培資料','https://www.rhs.org.uk/plants/63034/hydrangea-arborescens-annabelle/details'],['英国王立園芸協会の剪定資料','https://www.rhs.org.uk/plants/hydrangea/pruning-guide']]
   }]
 ]);
