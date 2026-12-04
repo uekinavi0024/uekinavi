@@ -42,6 +42,7 @@ summary{padding:6px 0;cursor:pointer;font-weight:600}
 .care-months li{border:1px solid #d4e3d0;border-radius:8px;padding:8px}
 .care-months span{display:block;margin-top:4px;border-radius:4px;padding:2px 5px}
 .care-months .prune{background:#d6eccb}.care-months .feed{background:#f5e8be}
+.care-months .plant{background:#e4e1f6}.care-months .watch{background:#f4e3c5}
 .care-months .water{background:#d5eaf2}.care-months .avoid{background:#f7ded8}
 .detail-links{display:flex;flex-wrap:wrap;gap:4px 16px}
 </style>${structured}</head>
@@ -194,6 +195,7 @@ function seasonalMarkup(profile) {
     <ol class="care-months">${months.join('')}</ol>
     <p><strong>剪定回数と避けたい時期</strong>　${escape(profile.pruning)}</p>
     ${profile.growing ? `<p><strong>水やり・施肥・育て方</strong>　${escape(profile.growing)}</p>` : ''}
+    ${profile.health ? `<p><strong>病害虫の症状と対処</strong>　${escape(profile.health)}</p>` : ''}
     <ul>${profile.sources.map(([label, href]) => `<li><a href="${escape(href)}">${escape(label)}</a></li>`).join('')}</ul>
     </details>`;
 }
@@ -228,7 +230,8 @@ ${seasonalMarkup(seasonal)}
 <p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
 <h2>庭木の剪定料金と植木の購入価格</h2>
 <p>剪定料金は樹高や枝の広がり、搬出経路で変わります。<a href="/guides/tree-pruning-prices">公開料金の例と見積もりの比較方法</a>を確認できます。</p>
-<p>樹高や鉢・根鉢の大きさ、品種、運搬・植え付けの有無で価格が変わります。この樹種の確認済み相場は準備中です。</p>
+<p>樹高や鉢・根鉢の大きさ、品種、運搬・植え付けの有無で価格が変わります。</p>
+${seasonal?.price ? `<p>${escape(seasonal.price[0])} <a href="${escape(seasonal.price[1])}">価格の出典</a>（2026年12月4日参照）</p>` : ''}
 ${relatives.length ? '<h2>同じ属の植木</h2><ul>' + relatives.map(([related]) =>
   `<li><a href="${plantPath(related)}">${escape(related)}</a></li>`).join('') + '</ul>' : ''}
 </article>
@@ -270,6 +273,7 @@ const wastePath = name => '/wood-waste/' + encodeURIComponent(name);
 const wasteSection = ['木くず処分場一覧', '/wood-waste'];
 const shizuokaPath = wastePath('静岡県') + '/' + encodeURIComponent('静岡市');
 const cityWasteGuides = [
+  ['福井県', '福井市', '福井市の剪定枝・木くずの出し方', 'https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/kikuzu.html', '家庭の剪定枝は大きさで市の持込先が変わります。直径10cm超の枝、長さ2m超の枝、根や切り株は市の処理施設では扱わないため、民間の処理業者に相談します。事業で出たものは、搬入先に発生経緯を伝えて受入条件をご確認ください。'],
   ['京都府', '京都市', '京都市の事業系剪定枝のリサイクル案内', 'https://www.city.kyoto.lg.jp/kankyo/page/0000147833.html', '京都市の資料では、施設に搬入する前に、剪定枝や刈草などを品目ごとに分け、石やビニールを取り除くよう案内しています。料金や予約の要否は施設にご確認ください。'],
   ['徳島県', '徳島市', '徳島市の一般廃棄物再生利用業指定業者一覧', 'https://www.city.tokushima.tokushima.jp/smph/kurashi/recycle/gomi/kyoka/gomikyoka_recycle.html', '剪定枝、根株、刈草は施設によって受入条件が異なります。徳島県は事業系一般廃棄物の扱いを事業所のある市町村に確認するよう案内しています。']
 ];
@@ -399,7 +403,7 @@ export function serveCatalog(request, url, regionalContractorPaths = []) {
     const count = plants.length.toLocaleString('ja-JP');
     body = page('植木図鑑' + count + '件', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',
       '<h1>植木図鑑</h1><h2>よく植えられる庭木の剪定ガイド</h2><ul>' +
-      [...pruningGuides.keys()].map(name => '<li><a href="' + plantPath(name) + '">' + escape(name) + 'の剪定時期と切り方</a></li>').join('') +
+      [...new Set([...seasonalCare.keys(), ...pruningGuides.keys()])].filter(name => byName.has(name)).map(name => '<li><a href="' + plantPath(name) + '">' + escape(name) + 'の剪定時期と切り方</a></li>').join('') +
       '</ul><h2>全種類の名前一覧</h2><p><a href="/#book">写真・特徴・剪定時期を見比べながら探す</a></p><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
       plants.map(([name]) => '<li><a href="' + plantPath(name) + '">' + escape(name) + '</a></li>').join('') + '</ul>');
   } else {

@@ -1,5 +1,17 @@
 // Public facility details from municipal and prefectural permit registers.
 export default [
+  ["福井県", "福井市", "ちきゅう未来株式会社 前波町持込先", "福井県福井市前波町17号5番地", "0776-43-9414", "https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/kikuzu.html", "2026-12-04", "家庭系・事業系とも直接持込可。処理は有料です。", {"materials": "家庭・事業所の剪定枝や木くず（市案内）"}],
+  ["福井県", "福井市", "有限会社上田チップ工業", "福井県福井市河合寄安町209", "0776-56-1909", "https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/kikuzu.html", "2026-12-04", "家庭系・事業系とも直接持込可。処理は有料です。", {"materials": "家庭・事業所の剪定枝や木くず（市案内）"}],
+  ["福井県", "福井市", "福井市クリーンセンター", "福井県福井市寮町50号41番地", "0776-53-8999", "https://www.city.fukui.lg.jp/kurasi/kankyo/kgomi/kikuzu.html", "2026-12-04", "事業所から出た枝の扱いは搬入前に施設へ確認。第2日曜は家庭系の燃やせる粗大ごみのみ。", {"materials": "市内発生の燃やせる一般廃棄物。家庭の剪定枝は直径10cm以内・長さ2m以内。", "hours": "平日・第2日曜 8:30〜12:00／13:00〜17:00", "detailsSource": "https://www.city.fukui.lg.jp/kurasi/kankyo/center/carry.html"}],
+
+  ["沖縄県", "名護市", "辺野古木炭創業企業組合 搬入施設", "沖縄県名護市久志福地原1040-49", "0980-55-2411", "https://hms.okinawa/carrying/", "2026-12-04", "前営業日までに電話で予約。原則として県内発生分。土や異物を除去。松くい虫被害木とキョウチクトウは事前に相談。", {"hours": "月〜土 8:15〜12:00／13:00〜16:45", "closed": "日曜・旧盆・12月29日〜1月3日", "materials": "伐採木、剪定枝、草木、根株、流木"}],
+  ["沖縄県", "宮古島市", "宮古島市資源リサイクルセンター", "沖縄県宮古島市上野野原1190-212", "0980-76-4777", "https://www.city.miyakojima.lg.jp/kurashi/seikatsu/gomi/dashikata.html", "2026-12-04", "自己搬入は事前に連絡。事業に伴う枝葉は発生経緯と量を伝えて受入可否の確認が必要。", {"materials": "家庭の剪定枝葉（宮古島市の案内）", "detailsSource": "https://kyowa-kako.co.jp/institution/composting/miyakojimarecyclecenter/"}],
+  ["島根県", "出雲市", "株式会社三原組 佐田町反辺処分施設", "島根県出雲市佐田町反辺230番地3", "0853-84-0604", "https://www.city.izumo.shimane.jp/www/contents/1679527447592/files/ippannhaikibutsukeikaku.pdf#page=11", "2026-12-04", "搬入可否と料金は施設へ確認。", {"materials": "枝葉、幹、竹、根株、刈草（出雲市の一般廃棄物処分業一覧）", "detailsSource": "https://www.pref.shimane.lg.jp/infra/kankyo/haiki/kensaku/index.data/03IzumoSanpai.pdf#page=27"}],
+  ["徳島県", "鳴門市", "四国リサイクル株式会社 鳴門市の処理施設", "徳島県鳴門市瀬戸町東町明神字馬越26-3", "088-675-1222", "https://www.pref.tokushima.lg.jp/file/attachment/1049070.pdf#page=7", "2026-12-04", "剪定枝などの持ち込み可否、必要な契約、受付時間と料金は施設に確認。", {"materials": "木くず（徳島県の処分業者名簿・破砕）"}],
+  ["徳島県", "徳島市", "有限会社徳雄産業", "徳島県徳島市国府町矢野708", "088-642-1861", "https://www.pref.tokushima.lg.jp/file/attachment/1049070.pdf#page=8", "2026-12-04", "剪定枝などの持ち込み可否、必要な契約、受付時間と料金は施設に確認。", {"materials": "木くず（徳島県の処分業者名簿・破砕）"}],
+  ["徳島県", "徳島市", "有限会社みどり清掃 不動西町処理施設", "徳島県徳島市不動西町2丁目1534-3", "088-632-9288", "https://www.pref.tokushima.lg.jp/file/attachment/1049070.pdf#page=10", "2026-12-04", "剪定枝などの持ち込み可否、必要な契約、受付時間と料金は施設に確認。", {"materials": "木くず（徳島県の処分業者名簿・破砕）"}],
+  ["徳島県", "徳島市", "有限会社徳島興産 津田海岸町処理施設", "徳島県徳島市津田海岸町1125-5", "088-663-4467", "https://www.pref.tokushima.lg.jp/file/attachment/1049070.pdf#page=12", "2026-12-04", "剪定枝などの持ち込み可否、必要な契約、受付時間と料金は施設に確認。", {"materials": "木くず（徳島県の処分業者名簿・破砕）"}],
+
   ["富山県", "富山市", "株式会社アイカワ", "富山県富山市水橋市田袋291番地の1", "076-411-7657", "https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/005/191/r7shobun.pdf#page=1", "2026-12-04"],
   ["富山県", "富山市", "株式会社アイザック", "富山県富山市米田町三丁目3-39", "076-438-1638", "https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/005/191/r7shobun.pdf#page=1", "2026-12-04"],
   ["富山県", "富山市", "株式会社アイザック", "富山県富山市米田町一丁目74-1", "076-438-1638", "https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/005/191/r7shobun.pdf#page=2", "2026-12-04"],
