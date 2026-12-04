@@ -90,6 +90,81 @@ const plantNotes = new Map([
   }]
 ]);
 
+const pruningGuides = new Map([
+  ['シマトネリコ', [
+    '春の遅霜や強い冷え込みが落ち着いてから。窓や軒に枝が触れ始めたら、先に残したい高さと幅を決めます。',
+    '枯れ枝、内向きの枝、こすれ合う枝を先に整理します。株立ちは高さの違いを残し、樹冠の外に飛び出す枝は、残したい方向へ伸びる脇枝のところで調整します。',
+    '一度で小さくできますか？', '太い幹の途中で一斉に切ると葉の量と樹形が大きく変わります。軽い間引きで納まらないときは、どの幹を残すか決めてから段階的に整えます。',
+    '造園業者の剪定事例', 'https://nakajimazouen.jp/blog/works/ash-pruning-202512-kuki/'
+  ]],
+  ['アオダモ', [
+    '晩冬から芽吹き前の軽い整枝が目安です。落葉後は株立ちの骨格が見えるので、切る前に幹の重なりを確認できます。',
+    '株の内側で交差してこすれる枝や傷んだ枝を優先します。正面から見て幹の間に空間があるかを確かめ、外へ伸びる枝と高さに変化のある幹を残します。',
+    '枝が少ない木も毎年切りますか？', '混み合いや傷みがなければ、自然な枝ぶりを残す選択ができます。道路側など一部だけに問題がある場合は、その方向の枝を中心に考えます。',
+    'アオダモの栽培と管理', 'https://botanica-garden.com/plants/pdkbpe8ayrrccnrjf5ly3mnasz6a6m'
+  ]],
+  ['ソヨゴ', [
+    '春の芽吹き前後に、混み合う箇所だけ整えます。赤い実を楽しむなら、実が付く枝を秋に見ておくと切る枝を決めやすくなります。',
+    '枯れ枝や交差枝を枝元から少しずつ整理します。実を付ける雌株は、見せたい位置の枝を残し、全面を同じ輪郭に刈り込むのを避けます。',
+    '花が咲くのに実が付きません。', 'ソヨゴには雄株と雌株があり、どちらにも花が咲きます。実を付けるのは雌株なので、株の性別と周囲の受粉条件を確認します。',
+    'ソヨゴの育て方と雄株・雌株の違い', 'https://lovegreen.net/library/garden-tree/evergreen/p88957/'
+  ]],
+  ['オリーブ', [
+    '強い霜が落ち着いた晩冬〜早春を目安に整えます。収穫を優先するか、玄関や窓まわりをすっきりさせるかで残す枝が変わります。',
+    '株元から伸びるひこばえや、樹冠の中へ伸びる枝から整理します。収穫を楽しむ場合は、昨年伸びた枝を一律に切り戻さず、外側の枝も残します。',
+    '枝をすかしても実は採れますか？', '樹冠の中へ光が入るように一部を間引き、実を付ける枝を残します。毎年ほとんど結実しない場合は、剪定だけでなく品種の組み合わせも確認してください。',
+    '庭木のお手入れ年間カレンダー', 'https://www.senjuzouen.com/tree-care'
+  ]],
+  ['イロハモミジ', [
+    '葉がある夏の終わり〜初秋に、必要な部分を軽く整えるのが一つの目安です。太枝を落とす計画は、樹液が動く時期も含めて別に判断します。',
+    '重なってこすれる枝を見て、自然に横へ伸びる枝や葉の層を残します。一律に枝先を切ると、モミジらしい細い枝の流れが失われます。',
+    '春に芽吹いた枝を大きく切ってもいいですか？', '芽吹き前後は切り口から樹液が出やすくなります。急ぎでなければ太枝の切除を先送りし、支障のある枝の付け根と太さを先に確認します。',
+    '仙台市公園緑地協会の季節別園芸作業', 'https://sendai-green-association.jp/consul/gardening/'
+  ]],
+  ['キンモクセイ', [
+    '花を楽しんでから、秋の花後に軽く整えます。冬の冷え込みが強い場所では、寒さが和らぐ春の整枝も候補です。',
+    '外に飛び出す枝は、樹冠の内側の分岐までたどって切る場所を決めます。新しい枝が伸びて花芽ができる夏以降の刈り込みは、花を残したい年には控えます。',
+    '生け垣を整えたら秋に花が少なかったのはなぜ？', '花芽ができた後の刈り込みで、枝と一緒に花芽を落とした可能性があります。翌年は、開花直前の刈り込みを避けて変化を見ます。',
+    '取手市の花木の剪定資料', 'https://www.city.toride.ibaraki.jp/mizutomidori/shise/machidukuri/kakubusyo/kensetsubu/documents/ryokukagaidorain.pdf#page=17'
+  ]],
+  ['ハナミズキ', [
+    '落葉後は枝の重なりを見つけやすい時期です。春の花を残すため、枝先の丸みのある花芽を切る前に確認します。',
+    '横へ自然に伸びる枝を残し、枯れ枝や交差枝を優先して整理します。枝先を揃えるより、外壁や通路に当たる枝を選んで整えます。',
+    '枝先の芽を残すべきですか？', '前年に伸びた枝に花が付くので、花を見たい側の芽は残します。届かない場所の枝や太枝を落とす必要があるときは、樹形を残せる位置を業者と相談します。',
+    '仙台市公園緑地協会の花芽の資料', 'https://sendai-green-association.jp/consul/data/niwaki/'
+  ]],
+  ['アジサイ', [
+    '一般的なアジサイは前年に伸びた枝にも花芽が付きます。花後に切り戻す場合は早めに行い、翌年の花を見たい枝は冬に深く切りません。',
+    '株を維持したい場合は枯れ枝を先に外し、緑の芽がある枝を残します。花がらだけを落とす場合は、花のすぐ下の元気な芽を探して、切りすぎないようにします。',
+    'アナベルも同じ切り方ですか？', 'アナベルはその年に伸びる枝に花が付くタイプです。一般的なアジサイと同じ前提で扱わず、品種名を確認して剪定方法を選びます。',
+    '英国王立園芸協会のアジサイ類の剪定資料', 'https://www.rhs.org.uk/plants/hydrangea/pruning-guide'
+  ]],
+  ['サルスベリ', [
+    '晩冬〜早春、芽が動き出す前に枝ぶりを確認します。夏の花は、その春から伸びる枝に付きます。',
+    '株元のひこばえや交差枝を整理し、滑らかな幹と広がる主枝を残します。枝を短くしたい場合は、春から伸びる枝を見越して、どの方向に伸ばすかを決めます。',
+    '毎年、同じ位置まで切り詰めますか？', '庭の広さに余裕があり自然樹形を楽しむなら、問題のある枝を選ぶ程度で構いません。花を咲かせるためだけに毎年同じ位置まで強く切る必要はありません。',
+    '仙台市公園緑地協会の開花習性資料', 'https://sendai-green-association.jp/consul/data/niwaki/'
+  ]],
+  ['サザンカ', [
+    '花が終わってから春にかけて整えます。品種によって咲き終わる時期が異なるので、月だけで判断せず、枝に花やつぼみが残っているか見ます。',
+    '枝が重なっている内側を見て、不要な枝を付け根から少しずつ間引きます。生け垣でも外側だけを毎回切り揃えず、内側に混み合いがないか確認します。',
+    '葉裏に毛虫が集まっています。剪定して大丈夫？', 'チャドクガの可能性があります。接触を避けて作業を中断し、離れた位置から状態を確認します。手が届きにくい範囲にも広がっている場合は業者に相談します。',
+    '福岡市植物園の緑の相談', 'https://botanical-garden.city.fukuoka.lg.jp/soudan/'
+  ]]
+]);
+
+function pruningGuideMarkup(guide) {
+  if (!guide) return '';
+  const [timing, branches, question, answer, source, href] = guide;
+  return `<section aria-labelledby="pruning-guide">
+<h3 id="pruning-guide">庭で剪定するときのポイント</h3>
+<h4>作業のタイミング</h4><p>${escape(timing)}</p>
+<h4>切る枝・残す枝</h4><p>${escape(branches)}</p>
+<h4>${escape(question)}</h4><p>${escape(answer)}</p>
+<p><a href="${escape(href)}">${escape(source)}</a></p>
+</section>`;
+}
+
 function notesMarkup(note) {
   if (!note) return '';
   return `<h2>植え付けに適した場所</h2><p>${escape(note.location)}</p>
@@ -104,12 +179,13 @@ function detailPage(plant) {
   const care = globalThis.catalogCare(plant, classification, info[name]?.[0]);
   const photo = globalThis.catalogPhotos[name];
   const reference = info[name]?.[2];
+  const pruningGuide = pruningGuides.get(name);
   const taxonomy = [scientific, family, classification].filter(Boolean).map(escape).join(' ｜ ');
   const description = name + '（' + scientific + '）。' + care.description + ' 剪定の目安：' + care.timing;
   const path = plantPath(name);
   const genus = scientific?.split(' ')[0];
   const relatives = genus ? (byGenus.get(genus) ?? []).filter(record => record[0] !== name).slice(0, 4) : [];
-  return page(name + 'の特徴・剪定時期と手入れ', description, path, `
+  return page(name + (pruningGuide ? 'の剪定時期と切り方｜切る枝・残す枝' : 'の特徴・剪定時期と手入れ'), description, path, `
 <article>
 <h1>${escape(name)}</h1><p>${taxonomy}</p>
 <div class="plant-summary"><p><strong>剪定の目安</strong>　${escape(care.timing)}</p><p><small>${escape(care.scope)}</small></p></div>
@@ -119,6 +195,7 @@ ${photoMarkup(photo, name)}
 <h2 id="pruning">剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
 <p>${escape(care.method)}</p><p>${escape(care.scope)}。地域・品種・その年の生育状況を考慮してください。
 <a href="${escape(care.url)}">剪定の参考資料</a></p>
+${pruningGuideMarkup(pruningGuide)}
 <div id="care-details">${notesMarkup(plantNotes.get(name))}</div>
 <h2>育て方・消毒・施肥・病害虫</h2>
 <p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
@@ -266,7 +343,9 @@ export function serveCatalog(request, url) {
   } else if (url.pathname === '/plants') {
     const count = plants.length.toLocaleString('ja-JP');
     body = page('植木図鑑' + count + '件', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',
-      '<h1>植木図鑑</h1><p><a href="/#book">写真・特徴・剪定時期を見比べながら探す</a></p><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
+      '<h1>植木図鑑</h1><h2>よく植えられる庭木の剪定ガイド</h2><ul>' +
+      [...pruningGuides.keys()].map(name => '<li><a href="' + plantPath(name) + '">' + escape(name) + 'の剪定時期と切り方</a></li>').join('') +
+      '</ul><h2>全種類の名前一覧</h2><p><a href="/#book">写真・特徴・剪定時期を見比べながら探す</a></p><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
       plants.map(([name]) => '<li><a href="' + plantPath(name) + '">' + escape(name) + '</a></li>').join('') + '</ul>');
   } else {
     let name;
