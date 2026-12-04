@@ -54,6 +54,7 @@ function instructions(article) {
   ];
   return `<div class="repair-manual">
     <h3>図で見る点検・修理手順</h3>
+    <p><a href="#repair-step-1">STEP 1の図と手順へ</a></p>
     <dl class="repair-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
     <p>所要時間は掲載工程の編集上の目安です。機種指定の工程は、銘板が対象型番と一致することを確認してから行ってください。</p>
     <nav class="repair-steps-nav" aria-label="点検工程"><ol>${manual.steps.map((step, index) =>

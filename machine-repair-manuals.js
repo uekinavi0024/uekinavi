@@ -1,4 +1,4 @@
-const zenoah = 'https://www.zenoah.com/rmz/tdrdownload/v2/pub000093774/doc000238323/OM/TBMutX6GE_WbCEoMU0DhcbH4aco?httproute=True';
+const zenoah = 'https://www.husqvarna.com/hbd/tdrdownload/v2/pub000093774/doc000238323/OM/TBMutX6GE_WbCEoMU0DhcbH4aco';
 const maruyama = 'https://www.maruyama.co.jp/instruction/pdf/242533_01_KC26RDVX1.pdf';
 const makita = 'https://www.makita.co.jp/product/files/881E19D6_DM566.pdf';
 const hikoki = 'https://www.hikoki-powertools.jp/manual_view_domestic/pdf/C99724104_CH3656DA_312.pdf';
@@ -11,7 +11,7 @@ const fuel = {
   pictures: [['fuel-caps', '燃料口とチェーンオイル口の表示の見分け方。位置とマークは機種により異なります。']],
   actions: [
     '冷えた機械を平らな場所に置き、火気のない屋外で作業します。キャップ周辺の木くずを拭き、銘板の型番から説明書を開きます。',
-    '説明書の各部名称図で燃料口を特定します。残量と、使った燃料の種類・混合日を確認します。古さは色だけでは判断しにくいため、調製日が不明な燃料は混ぜ足さず、説明書に沿って交換・処分してください。',
+    '説明書の各部名称図で燃料口を特定します。残量と、使った燃料の種類・混合日を確認します。GZ2700T・GZ2800Tの説明書では、指定の2サイクルオイルとガソリンの混合比は50:1です。古さは色だけでは判断しにくいため、調製日が不明な燃料は混ぜ足さず、説明書に沿って交換・処分してください。',
     '給油後にキャップの締まりと漏れを確認します。漏れや強い燃料臭がある場合は始動しません。'
   ], reference: ['ゼノア 公式説明書「燃料」', zenoah + '#page=39']
 };
