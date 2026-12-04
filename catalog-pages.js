@@ -297,7 +297,7 @@ ${seasonal ? seasonalMarkup(seasonal) : regionalPruning ? regionalPruningMarkup(
 ${pestMarkup(name)}
 <p>水切れの確認、肥料を与える前の判断、葉や幹の症状の調べ方は<a href="/guides/garden-tree-care">庭木のお手入れガイド</a>をご覧ください。</p>
 <h2 id="cost">庭木の剪定料金と植木の購入価格</h2>
-<p>剪定料金は樹高や枝の広がり、搬出経路で変わります。<a href="/guides/tree-pruning-prices">公開料金の例と見積もりの比較方法</a>を確認できます。</p>
+<p>剪定料金は樹高や枝の広がり、搬出経路で変わります。<a href="/guides/tree-pruning-prices">剪定料金の見方と見積もりの比較方法</a>を確認できます。</p>
 <p>樹高や鉢・根鉢の大きさ、品種、運搬・植え付けの有無で価格が変わります。</p>
 ${nurseryPriceMarkup(name)}
 ${wholesalePriceMarkup(name)}
