@@ -3,6 +3,8 @@ fetch('./api/contractors/status', {cache: 'no-store'})
   .then(status => {
     if (!status?.enabled) return;
     for (const mode of ['register', 'login']) {
+      const menuLink = document.getElementById('menu-contractor-' + mode);
+      if (menuLink) menuLink.hidden = false;
       const pending = document.getElementById('contractor-' + mode + '-pending');
       const card = document.createElement('a');
       card.className = 'home-tile';
