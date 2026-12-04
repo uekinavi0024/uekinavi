@@ -1,3 +1,4 @@
+import {checks} from './machine-repair-checks.js';
 import {applicableSymptoms, articles, isolation, machines, makers, models, powers, symptoms} from './machine-repair-data.js';
 
 export const repairPath = '/machine-repair';
@@ -26,13 +27,6 @@ function form(state) {
   </form>`;
 }
 
-const inspectionPoints = {
-  'no-oil': ['オイルタンクの残量', 'バーの溝・給油孔', '改善しなければ修理窓口'],
-  'weak-air': ['吸入口の外側', 'ノズルの接続', '異音があれば使用中止'],
-  'battery-dead': ['電池の残量表示', '装着部とロック', '本体の警告表示'],
-  'blade-no-drive': ['刃の周囲に枝があるか', '刃の曲がりが見えるか', '解消しなければ修理窓口']
-};
-
 function diagnostic(result, state, article) {
   const maker = makers[state.maker];
   const model = models.find(item => item.machine === state.machine && item.maker === state.maker &&
@@ -50,14 +44,12 @@ function diagnostic(result, state, article) {
   ${result.stop ? '<p class="safety"><strong>使用中止</strong>　復旧を急がず、以下の修理判断を確認してください。</p>' : ''}
   <h3>点検前の電源遮断</h3>
   ${state.power ? `<p>${isolation[state.power]}</p>` : `<ul>${Object.entries(isolation).map(([id, step]) => `<li><strong>${powers[id]}</strong>　${step}</li>`).join('')}</ul>`}
-  <figure><figcaption>遮断後の確認順</figcaption>
-  <ol class="flow">${(inspectionPoints[result.id] ||
-    ['外観と表示を確認', result.stop ? '使用中止・修理相談' : '説明書で対処を確認'])
-    .map(point => `<li>${point}</li>`).join('')}</ol></figure>
-  ${article ? `<h3>この機械で確認すること</h3><p>${escape(article.note)}</p>` : ''}
-  ${[['考えられる原因', 'cause'], ['原因の確認方法', 'check'], ['現場での応急処置', 'action'],
-    ['自分でできる点検・整備', 'care'], ['工具・交換部品', 'parts'], ['修理を依頼する目安', 'service'],
-    ['故障予防・メンテナンス', 'prevention']].map(([name, key]) => `<h3>${name}</h3><p>${escape(result[key])}</p>`).join('')}
+  <h3>どの状態に当てはまる？</h3>
+  <ol class="checks">${checks[result.id].map(([finding, action]) =>
+    `<li><strong>${escape(finding)}</strong><p>${escape(action)}</p></li>`).join('')}</ol>
+  ${article ? `<h3>機種・症状別の補足</h3><p>${escape(article.note)}</p>` : ''}
+  <h3>点検に使うもの</h3><p>${escape(result.parts)}</p>
+  <h3>作業後・次回の予防</h3><p>${escape(result.prevention)}</p>
   <h3>公式説明書・動画・修理窓口</h3>
   <ul>${[...new Map(references.map(item => [item[1], item])).values()].map(([label, url]) => link(label, url)).join('')}</ul>
   ${maker?.service ? '' : '<p>修理は購入店、または銘板に記載されたメーカーの販売店へ相談してください。</p>'}

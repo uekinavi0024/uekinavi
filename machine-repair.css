@@ -14,9 +14,7 @@ label { gap: 4px; font-weight: 650; }
 input, select, button { min-width: 0; width: 100%; min-height: 46px; padding: 8px; border: 1px solid #809687; border-radius: 8px; background: white; font: inherit; color: inherit; }
 button { cursor: pointer; background: #234b36; color: white; font-weight: 650; }
 li + li { margin-top: 6px; }
-figure { margin: 16px 0; padding: 12px; background: #edf4eb; border-radius: 8px; }
-figcaption { font-weight: 650; }
-.flow { margin: 6px 0 0; padding-left: 24px; }
 #result { scroll-margin-top: 12px; overflow-wrap: anywhere; }
-.flow { display: grid; gap: 6px; margin: 8px 0 0; padding-left: 28px; }
-.flow li { margin: 0; padding: 5px 8px; border: 1px solid #cbd8cb; border-radius: 6px; background: white; }
+.checks { display: grid; gap: 10px; list-style: none; padding: 0; margin: 8px 0 20px; }
+.checks li { margin: 0; padding: 12px; border: 1px solid #cbd8cb; border-left: 4px solid #37694d; border-radius: 8px; background: #f7faf6; }
+.checks p { margin: 4px 0 0; }
