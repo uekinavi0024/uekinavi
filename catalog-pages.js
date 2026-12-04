@@ -1,3 +1,4 @@
+import {nurseryPrices, nurseryPriceSource, plantPests, pestSource, retailPriceExamples} from './catalog-reference.js';
 import {chibaPruning, chibaPruningSource} from './catalog-pruning-months.js';
 import {seasonalCare} from './catalog-seasonal.js';
 import {guides} from './garden-guides.js';
@@ -223,6 +224,35 @@ function seasonalMarkup(profile) {
     </details>`;
 }
 
+const gardenCheck = [
+  '雪・霜による傷みを観察', '冬の傷みを観察', '芽の動きを観察',
+  '新芽と植え付け後の乾きを確認', '新芽・葉の食べ跡を見る', '雨後に水がたまるか確認',
+  '土の乾きと葉のしおれを確認', '鉢・植え付け直後の水切れを確認', '夏に傷んだ葉や枝を確認',
+  '葉色・枝の変化を観察', '風で緩んだ支柱を確認', '寒風や霜による傷みを観察'
+];
+
+function inspectionCalendarMarkup() {
+  return `<details id="calendar"><summary>1月〜12月の庭木点検カレンダー</summary>
+    <p>庭で栽培している株に使える一般的な点検表です。樹種別の剪定・施肥・防除の時期は、生育環境と個別資料を確認してください。</p>
+    ${calendarMarkup(index => `<span class="watch">${gardenCheck[index]}</span>`)}
+    <p><a href="/guides/garden-tree-care">水やり・肥料・病害虫の確認方法</a></p></details>`;
+}
+
+function nurseryPriceMarkup(name) {
+  const entry = nurseryPrices.get(name);
+  if (!entry) return '';
+  const [specification, price] = entry;
+  return `<p>2025年の注文資料の参考価格　${escape(specification)}で税込${price.toLocaleString('ja-JP')}円。価格や在庫は販売先にご確認ください。<a href="${nurseryPriceSource}">果樹苗木一覧の出典</a></p>`;
+}
+
+function pestMarkup(name) {
+  const pest = plantPests.get(name);
+  if (!pest) return '';
+  const [label, timing, symptoms] = pest;
+  return `<h3>${escape(label)}</h3><p>発生時期の目安（関東以西の資料）　${escape(timing)}</p>
+    <p>${escape(symptoms)}</p><p><a href="${pestSource}">環境省掲載の樹木等の病害虫防除資料</a></p>`;
+}
+
 function detailPage(plant) {
   const [name, scientific, family] = plant;
   const classification = categories[name];
@@ -232,6 +262,7 @@ function detailPage(plant) {
   const pruningGuide = pruningGuides.get(name);
   const seasonal = seasonalCare.get(name);
   const regionalPruning = chibaPruning.get(name);
+  const retailPrice = seasonal?.price ?? retailPriceExamples.get(name);
   const taxonomy = [scientific, family, classification].filter(Boolean).map(escape).join(' ｜ ');
   const description = name + '（' + scientific + '）。' + care.description + ' 剪定の目安：' + care.timing;
   const path = plantPath(name);
@@ -241,21 +272,23 @@ function detailPage(plant) {
 <article>
 <h1>${escape(name)}</h1><p>${taxonomy}</p>
 <div class="plant-summary"><p><strong>剪定の目安</strong>　${escape(care.timing)}</p><p><small>${escape(care.scope)}</small></p></div>
-<nav class="detail-links" aria-label="このページの内容"><a href="#features">特徴</a><a href="#pruning">剪定時期・方法</a><a href="#care-details">育て方・費用</a>${seasonal || regionalPruning ? '<a href="#calendar">月別カレンダー</a>' : ''}</nav>
+<nav class="detail-links" aria-label="このページの内容"><a href="#features">特徴</a><a href="#pruning">剪定時期・方法</a><a href="#care-details">育て方・病害虫</a><a href="#cost">費用</a><a href="#calendar">月別カレンダー</a></nav>
 ${photoMarkup(photo, name)}
 <h2 id="features">特徴</h2><p>${escape(care.description)}${reference ? ` <a href="${escape(reference)}">樹種の参考資料</a>` : ''}</p>
 <h2 id="pruning">剪定方法と適期</h2><p><strong>${escape(care.timing)}</strong></p>
 <p>${escape(care.method)}</p><p>${escape(care.scope)}。地域・品種・その年の生育状況を考慮してください。
 <a href="${escape(care.url)}">剪定の参考資料</a></p>
 ${pruningGuideMarkup(pruningGuide)}
-${seasonal ? seasonalMarkup(seasonal) : regionalPruning ? regionalPruningMarkup(regionalPruning) : ''}
+${seasonal ? seasonalMarkup(seasonal) : regionalPruning ? regionalPruningMarkup(regionalPruning) : inspectionCalendarMarkup()}
 <div id="care-details">${plantNotes.has(name) ? `<details><summary>育て方・病害虫・よくある質問</summary>${notesMarkup(plantNotes.get(name))}</details>` : ''}</div>
-<h2>育て方・消毒・施肥・病害虫</h2>
-<p>このページで個別の根拠を確認できた項目を掲載しています。日常の管理は<a href="/#care">今月のお手入れ</a>をご覧ください。</p>
-<h2>庭木の剪定料金と植木の購入価格</h2>
+<h2>水やり・施肥と病害虫の確認</h2>
+${pestMarkup(name)}
+<p>水切れの確認、肥料を与える前の判断、葉や幹の症状の調べ方は<a href="/guides/garden-tree-care">庭木のお手入れガイド</a>をご覧ください。</p>
+<h2 id="cost">庭木の剪定料金と植木の購入価格</h2>
 <p>剪定料金は樹高や枝の広がり、搬出経路で変わります。<a href="/guides/tree-pruning-prices">公開料金の例と見積もりの比較方法</a>を確認できます。</p>
 <p>樹高や鉢・根鉢の大きさ、品種、運搬・植え付けの有無で価格が変わります。</p>
-${seasonal?.price ? `<p>${escape(seasonal.price[0])} <a href="${escape(seasonal.price[1])}">価格の出典</a>（2026年12月4日参照）</p>` : ''}
+${nurseryPriceMarkup(name)}
+${retailPrice ? `<p>${escape(retailPrice[0])} <a href="${escape(retailPrice[1])}">価格の出典</a>（2026年12月4日参照）</p>` : ''}
 ${relatives.length ? '<h2>同じ属の植木</h2><ul>' + relatives.map(([related]) =>
   `<li><a href="${plantPath(related)}">${escape(related)}</a></li>`).join('') + '</ul>' : ''}
 </article>
@@ -428,7 +461,7 @@ export function serveCatalog(request, url, regionalContractorPaths = []) {
     body = page('植木図鑑' + count + '件', '植木の和名・学名と特徴、剪定の目安が分かる植木図鑑。', '/plants',
       '<h1>植木図鑑</h1><h2>よく植えられる庭木の剪定ガイド</h2><ul>' +
       [...new Set([...seasonalCare.keys(), ...pruningGuides.keys()])].filter(name => byName.has(name)).map(name => '<li><a href="' + plantPath(name) + '">' + escape(name) + 'の剪定時期と切り方</a></li>').join('') +
-      '</ul><details><summary>月別カレンダーのある植木 ' + calendarNames.length + '種</summary><ul>' +
+      '</ul><details><summary>樹種別の月別カレンダーがある植木 ' + calendarNames.length + '種</summary><ul>' +
       calendarNames.map(name => '<li><a href="' + plantPath(name) + '#calendar">' + escape(name) + '</a></li>').join('') +
       '</ul></details><h2>全種類の名前一覧</h2><p><a href="/#book">写真・特徴・剪定時期を見比べながら探す</a></p><p>和名で探せる' + count + '件の一覧です。庭木・木本植物の候補を含みます。</p><ul>' +
       plants.map(([name]) => '<li><a href="' + plantPath(name) + '">' + escape(name) + '</a></li>').join('') + '</ul>');
