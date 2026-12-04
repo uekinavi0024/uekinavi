@@ -1,3 +1,4 @@
+import {journalIdentity} from './journal-auth.js';
 import {handleIntake, handleOperatorAdmin} from './operator-worker.js';
 import {handleReviews, reviewsEnabled} from './review-worker.js';
 import {handleModeration, moderationReady} from './moderation-worker.js';
@@ -193,13 +194,13 @@ async function searchDirectory(db, params, moderated, reportable, reviews) {
   });
 }
 
-export async function contractorIdentity(request, env) {
+export async function contractorIdentity(request, env, includeMigrated = false) {
   const session = await tokenHash(request);
   if (!session || env.CONTRACTOR_ENABLED !== '1' || !env.CONTRACTOR_DB) return null;
   const restrictions = env.MODERATION_ENABLED === '1'
     ? 'AND c.id NOT IN (SELECT contractor_id FROM contractor_restrictions)' : '';
   const row = await env.CONTRACTOR_DB.prepare(`SELECT c.id FROM contractors c JOIN contractor_sessions s ON c.id=s.contractor_id
-    WHERE s.token_hash=? AND s.expires_at>? AND c.verification='verified' ${restrictions}`).bind(session,timestamp()).first();
+    WHERE s.token_hash=? AND s.expires_at>? AND (c.verification='verified' OR (?=1 AND json_extract(c.profile,'$.journalMigrated')=1)) ${restrictions}`).bind(session,timestamp(),Number(includeMigrated)).first();
   return row?.id;
 }
 
@@ -224,7 +225,7 @@ export async function handleContractors(request, env, url) {
 
   const method = request.method;
   const moderated = env.MODERATION_ENABLED === '1';
-  const activeAccount = moderated ? "AND id NOT IN (SELECT contractor_id FROM contractor_restrictions WHERE state = 'revoked')" : '';
+  const activeAccount = "AND COALESCE(json_extract(profile,'$.journalOnly'),0)=0 " + (moderated ? "AND id NOT IN (SELECT contractor_id FROM contractor_restrictions WHERE state = 'revoked')" : '');
   if (route === 'intake') return handleIntake(request, env, url, limited);
   if (route.startsWith("operator/")) return handleOperatorAdmin(request, env, url, route);
   const avatarMatch = /^directory\/([a-f0-9-]{36})\/avatar$/.exec(route);
@@ -246,6 +247,31 @@ export async function handleContractors(request, env, url) {
   if (route === 'logout' && method === 'POST') {
     if (session) await db.prepare('DELETE FROM contractor_sessions WHERE token_hash = ?').bind(session).run();
     return json({ok: true}, 200, {'Set-Cookie': cookie('', 0)});
+  }
+  if (route === 'upgrade' && method === 'POST') {
+    const original = await journalIdentity(request,env);
+    if (!original || !JSON.parse(original.profile).journalOnly) return fail('顧客管理専用アカウントでログインしてください。',401);
+    if (await limited(db,request,'register',now)) return fail('時間をおいてお試しください。',429);
+    const input = await readBody(request,710000);
+    const profile = input && validateProfile(input);
+    const version = policyVersion(env);
+    if (version && input?.policyVersion !== version) return fail('最新の規約に同意してください。',409);
+    if (!profile || !input.acceptPrivacy || field(input.email,254).toLowerCase() !== original.email) {
+      return fail('登録内容・規約への同意と顧客管理のメールアドレスをご確認ください。',400);
+    }
+    const credential = await db.prepare('SELECT password_hash,password_salt FROM contractors WHERE id=?').bind(original.id).first();
+    if (!credential || typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128 ||
+        !equalHash(await passwordHash(input.password,credential.password_salt),credential.password_hash)) {
+      return fail('顧客管理アカウントのパスワードを確認してください。',403);
+    }
+    const operations = [db.prepare(`UPDATE contractors SET profile=?,verification='pending',updated_at=? WHERE id=?
+      AND profile=? AND password_hash=? RETURNING email,verification,profile`)
+      .bind(JSON.stringify({...profile,journalMigrated:true}),now,original.id,original.profile,credential.password_hash)];
+    if (version) operations.push(recordConsent(db,'contractor',original.id,version,now));
+    const [changed] = await db.batch(operations);
+    const row = changed.results[0];
+    if (!row) return fail('登録情報が更新されました。再ログインしてください。',409);
+    return json(accountView(row),200,await createSession(db,original.id,now,session));
   }
   if ((route === 'register' || route === 'login') && method === 'POST') {
     if (await limited(db, request, route, now)) return fail('時間をおいてお試しください。', 429);
@@ -294,6 +320,7 @@ export async function handleContractors(request, env, url) {
   const email = field(input.email, 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('メールアドレスを確認してください。', 400);
   const previous = JSON.parse(row.profile);
+  if (previous.journalMigrated) profile.journalMigrated = true;
   if (profile.avatar === undefined && previous.avatar) profile.avatar = previous.avatar;
   for (const key of ['publicEmail', 'instagram', 'website']) {
     if (profile[key] === undefined && previous[key]) profile[key] = previous[key];

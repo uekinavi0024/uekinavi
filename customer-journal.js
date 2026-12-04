@@ -16,12 +16,17 @@ const currency = new Intl.NumberFormat('ja-JP');
 const yen = value => value == null ? '未入力' : currency.format(value)+'円';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const photoUrl = (id,slot) => {
-  if (!previewMode) return '/api/journal/photo/'+id+'/'+slot;
+  if (!sampleMode()) return '/api/journal/photo/'+id+'/'+slot+emailSuffix();
   const photo = previewRecords.work.find(item => item.id === id)?.photos?.[slot];
   return photo ? 'data:image/jpeg;base64,'+photo.jpeg : '';
 };
 const apiRoot = '/api/journal/';
-const previewMode = new URLSearchParams(location.search).get('preview') === 'owner';
+const params = new URLSearchParams(location.search);
+const previewMode = params.get('preview') === 'owner';
+let accountMode = '';
+let authMode = 'login';
+const sampleMode = () => previewMode || accountMode === 'demo';
+const emailSuffix = () => accountMode === 'mail' ? '?account=mail' : '';
 let previewRecords;
 const states = ['予定','完了','延期'];
 const payments = ['未入金','一部入金','入金済み'];
@@ -62,8 +67,8 @@ function previewApi(path,method,data) {
   return {ok:true,revision};
 }
 async function api(path, method = 'GET', data) {
-  if (previewMode && path !== 'owner-preview') return previewApi(path,method,data);
-  const response = await fetch(apiRoot+path,{method,cache:'no-store',headers:data ? {'Content-Type':'application/json'} : {},body:data ? JSON.stringify(data) : undefined});
+  if (sampleMode() && path !== 'owner-preview') return previewApi(path,method,data);
+  const response = await fetch(apiRoot+path+(accountMode === 'mail' ? (path.includes('?') ? '&' : '?')+'account=mail' : ''),{method,cache:'no-store',headers:data ? {'Content-Type':'application/json'} : {},body:data ? JSON.stringify(data) : undefined});
   const payload = await response.json();
   if (!response.ok) {
     if (response.status === 401) {
@@ -71,6 +76,7 @@ async function api(path, method = 'GET', data) {
       if (dialog.open) dialog.close();
       works = []; customers = []; customCategories = []; currentPhotos = [];
       view.replaceChildren(); content.replaceChildren();
+      if (!previewMode) showEntry(payload.error);
     }
     throw new Error(payload.error);
   }
@@ -184,7 +190,8 @@ function textarea(label,name,value) {
 function renderCustomers() {
   const person = customers.find(item => item.id === activeCustomer);
   view.innerHTML = `<div class="card"><div class="row between"><h2>顧客検索</h2><button class="primary" data-action="add-customer">顧客を登録</button></div>
-  <label>名前・住所・電話番号<input id="customer-query" type="search" value="${escape(customerQuery)}"></label><div id="customer-results"></div></div>`;
+  <label>名前・住所・電話番号${accountMode === 'demo' ? '<select id="sample-search"><option value="">すべて</option><option value="見本">見本</option><option value="徳島">徳島</option></select>' : `<input id="customer-query" type="search" value="${escape(customerQuery)}">`}</label><div id="customer-results"></div></div>`;
+  if (el('sample-search')) el('sample-search').value = customerQuery;
   renderCustomerResults();
   if (person) view.insertAdjacentHTML('beforeend',`<div class="card" id="customer-history"><div class="row between"><h2>${escape(person.name || '名前未入力')}</h2>
   <button data-action="edit-customer" data-id="${person.id}">顧客情報を編集</button><button data-action="add-work" data-id="${person.id}">作業を登録</button></div>
@@ -205,7 +212,10 @@ async function render() {
   for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-current',String(button.dataset.view === section));
   if (section === 'calendar') renderCalendar();
   if (section === 'customers') renderCustomers();
-  if (section === 'settings') renderSettings();
+  if (section === 'settings') {
+    if (accountMode === 'demo') view.innerHTML = '<div class="card"><h2>設定・出力</h2><p>カテゴリー設定、バックアップ、CSV出力は無料登録後に利用できます。</p></div>';
+    else renderSettings();
+  }
   if (section === 'payments') view.innerHTML = '<div class="card"><h2>未入金・一部入金の現場</h2>'+list(works.filter(item => ['未入金','一部入金'].includes(item.payment)))+'</div>';
   if (section === 'notices') {
     const notices = await api('notices');
@@ -214,6 +224,10 @@ async function render() {
 }
 function openEditor(title, body) {
   content.innerHTML = `<div class="row between"><h2>${title}</h2><button type="button" data-action="close">閉じる</button></div><p class="warning" id="editor-error" role="alert"></p>`+body;
+  if (accountMode === 'demo') {
+    for (const field of content.querySelectorAll('input[type=text], input[type=tel], textarea')) field.readOnly = true;
+    for (const field of content.querySelectorAll('input[type=file], [data-action=inline-category]')) field.disabled = true;
+  }
   if (!dialog.open) dialog.showModal();
 }
 function timeField(label,name,value) {
@@ -237,7 +251,8 @@ function paintPhotos(id) {
 async function openWork(id, customerId) {
   const existing = works.find(work => work.id === id);
   const customer = customers.find(item => item.id === customerId);
-  const work = existing ?? {id:crypto.randomUUID(),date:selected,customer:customer?.id,name:customer?.name,address:customer?.address,phone:customer?.phone,status:'予定'};
+  const defaultSample = accountMode === 'demo' ? {title:'見本の作業',memo:'見本の作業記録'} : {};
+  const work = existing ?? {...defaultSample,id:crypto.randomUUID(),date:selected,customer:customer?.id,name:customer?.name,address:customer?.address,phone:customer?.phone,status:'予定'};
   currentPhotos = existing ? (await api('work/'+work.id)).map(slot => ({slot})) : [];
   photoReady = Promise.resolve();
   const workNames = [...new Set([...categories('work').map(item => item.name),...(work.categories ?? [])])];
@@ -277,7 +292,7 @@ async function openWork(id, customerId) {
   paintPhotos(work.id);
 }
 function openCustomer(id) {
-  const item = customers.find(customer => customer.id === id) ?? {id:crypto.randomUUID()};
+  const item = customers.find(customer => customer.id === id) ?? {id:crypto.randomUUID(),...(accountMode === 'demo' && {name:'見本のお客様',address:'見本の住所',phone:'',notes:'見本の注意事項'})};
   openEditor(id ? '顧客情報を編集' : '顧客を登録',`<form id="customer-form" data-id="${item.id}"><div class="fields">
   ${htmlInput('お客様名','name','text',item.name,'maxlength="250"')}${htmlInput('住所','address','text',item.address,'maxlength="250"')}
   ${htmlInput('電話番号','phone','tel',item.phone,'maxlength="250"')}${textarea('駐車場所・剪定の好みなど','notes',item.notes)}</div>
@@ -445,10 +460,10 @@ async function addCategory(type,name) {
   await saveCategory({id:crypto.randomUUID(),type,name:clean,position:(current.at(-1)?.position ?? 0)+1,hidden:false,deleted:false});
 }
 document.addEventListener('submit',event => {
-  event.preventDefault();
   const form = event.target;
+  if (!form.matches('#work-form,#customer-form,[data-category-add],[data-category]')) return;
+  event.preventDefault();
   act(async () => {
-    if (!form.matches('#work-form,#customer-form,[data-category-add],[data-category]')) return;
     if (form.id === 'work-form') return saveWork(form);
     if (form.id === 'customer-form') {
       await api('customer/'+form.dataset.id,'PUT',{...dataFrom(form),
@@ -473,6 +488,7 @@ document.addEventListener('input',event => {
 document.addEventListener('change',event => {
   const input = event.target;
   const form = input.form;
+  if (input.id === 'sample-search') { customerQuery = input.value; renderCustomerResults(); }
   if (input.id === 'month-picker') selectMonth(input.value);
   if (input.id === 'restore') act(() => restore(input.files[0]));
   if (input.id === 'photos') {
@@ -598,7 +614,7 @@ addEventListener('pagehide',() => {
   el('app').hidden = true;
   if (dialog.open) dialog.close();
   view.replaceChildren();
-  if (previewMode) {
+  if (sampleMode()) {
     previewRecords = undefined;
     works = []; customers = []; customCategories = []; currentPhotos = [];
     content.replaceChildren();
@@ -609,8 +625,142 @@ async function start() {
   await render();
   el('app').hidden = false;
 }
+function showEntry(message = '') {
+  el('access').hidden = false;
+  el('credentials').hidden = true;
+  el('app').hidden = true;
+  view.replaceChildren();
+  works = []; customers = []; customCategories = []; currentPhotos = [];
+  customerQuery = ''; activeCustomer = ''; section = location.hash === '#notices' ? 'notices' : 'calendar'; showMoney = false;
+  el('journal-auth-form').reset();
+  accountMode = '';
+  feedback(message);
+}
+
+async function authentication(path, input) {
+  const root = accountMode === 'pro' ? '/api/contractors/' : '/api/journal/auth/';
+  const response = await fetch(root+path,input ? {
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),cache:'no-store'
+  } : {cache:'no-store'});
+  const result = await response.json();
+  if (!response.ok) {
+    const failure = new Error(result.error);
+    failure.status = response.status;
+    throw failure;
+  }
+  return result;
+}
+function authScreen(mode) {
+  authMode = mode;
+  const isMail = accountMode === 'mail';
+  const needsCode = isMail && mode !== 'login';
+  el('access').hidden = true;
+  el('credentials').hidden = false;
+  el('mail-tabs').hidden = !isMail;
+  el('auth-heading').textContent = isMail ? 'メールアカウント' : '登録済み業者のログイン';
+  el('send-code').hidden = !needsCode;
+  el('code-field').hidden = !needsCode;
+  el('consent').hidden = !isMail || mode !== 'register';
+  const form = el('journal-auth-form');
+  form.elements.code.disabled = !needsCode;
+  form.elements.consent.disabled = el('consent').hidden;
+  form.elements.password.autocomplete = needsCode ? 'new-password' : 'current-password';
+  el('auth-submit').textContent = mode === 'register' ? '認証して無料登録' : mode === 'reset' ? 'パスワードを再設定' : 'ログイン';
+  for (const tab of el('mail-tabs').querySelectorAll('button')) tab.setAttribute('aria-current',String(tab.dataset.auth === mode));
+}
+
+function demoRecords() {
+  const id = crypto.randomUUID();
+  const customer = {id,name:'見本のお客様',address:'徳島市（見本）',phone:'',notes:'駐車場所は作業前に確認（見本）'};
+  return {customer:[customer],category:[],notices:[],work:[{
+    id:crypto.randomUUID(),date:today,customer:id,name:customer.name,address:customer.address,title:'見本の剪定作業',
+    status:'完了',payment:'未入金',people:2,revenue:100000,expenses:[{name:'人件費',amount:35000}],categories:['剪定作業']
+  }]};
+}
+async function enter(mode) {
+  accountMode = mode;
+  if (mode === 'demo') {
+    previewRecords = demoRecords();
+    showMoney = true;
+  }
+  let auth;
+  if (mode === 'mail') auth = await authentication('status');
+  await start();
+  el('access').hidden = el('credentials').hidden = true;
+  el('session-controls').hidden = false;
+  el('account-mode').textContent = mode === 'demo'
+    ? 'お試し中。入力は見本に限定され、変更は画面を閉じると消えます。'
+    : mode === 'mail' ? 'メールアカウントで利用中' : '業者アカウントで利用中';
+  el('account-logout').hidden = mode === 'demo';
+  el('account-delete').hidden = el('account-upgrade').hidden = !auth?.journalOnly;
+}
+async function chooseAccess(mode) {
+  if (mode === 'back') { showEntry(); return; }
+  accountMode = mode;
+  if (mode === 'demo') return enter(mode);
+  if (mode === 'mail') {
+    const status = await authentication('status');
+    if (status.signedIn) return enter(mode);
+    return authScreen('register');
+  }
+  const response = await fetch(apiRoot+'work?after=~',{cache:'no-store'});
+  if (response.ok) return enter(mode);
+  if (response.status === 401) return authScreen('login');
+  throw new Error('業者ログインの状態を確認できませんでした。');
+}
+document.addEventListener('click',event => {
+  const button = event.target.closest('[data-access],[data-auth]');
+  if (!button) return;
+  if (button.dataset.auth) { authScreen(button.dataset.auth); return; }
+  act(() => chooseAccess(button.dataset.access));
+});
+el('send-code').onclick = () => act(async () => {
+  const form = el('journal-auth-form');
+  if (!form.elements.email.reportValidity() || !form.elements.consent.reportValidity()) return;
+  await authentication('send',{email:form.elements.email.value,consent:form.elements.consent.checked,purpose:authMode});
+  feedback('対象のメールアドレスに確認コードを送信しました。コードは10分間有効です。');
+  form.elements.code.focus();
+});
+el('journal-auth-form').onsubmit = event => {
+  event.preventDefault();
+  act(async () => {
+    const form = event.target;
+    const input = dataFrom(form);
+    input.consent = form.elements.consent.checked;
+    input.purpose = authMode;
+    await authentication(authMode === 'login' ? 'login' : 'verify',input);
+    form.reset();
+    await enter(accountMode);
+  });
+};
+el('account-exit').onclick = () => {
+  previewRecords = undefined;
+  showEntry();
+};
+el('account-logout').onclick = () => act(async () => {
+  await authentication('logout',{});
+  showEntry('ログアウトしました。');
+});
+el('account-delete').onclick = () => {
+  openEditor('顧客管理専用アカウントを削除',`<form id="delete-account-form">
+  <p>顧客情報、作業、写真、収支を削除します。必要なデータは先にバックアップしてください。</p>
+  <label>現在のパスワード<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+  <label><input type="checkbox" required> アカウントとデータの削除を確認しました</label>
+  <button class="warning">アカウントを削除する</button></form>`);
+  el('delete-account-form').onsubmit = event => {
+    event.preventDefault();
+    act(async () => {
+      await authentication('delete',dataFrom(event.target));
+      dialog.close(); showEntry('専用アカウントを削除しました。');
+    });
+  };
+};
 async function boot() {
-  if (!previewMode) return act(start);
+  if (!previewMode) {
+    showEntry();
+    if (params.get('account') === 'mail' || params.get('account') === 'pro') await act(() => chooseAccess(params.get('account')));
+    return;
+  }
   el('owner-preview').hidden = false;
   el('owner-preview-link').hidden = true;
   await setupAdminLogin(el('owner-login'),() => act(async () => {

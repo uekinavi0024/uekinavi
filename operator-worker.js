@@ -91,7 +91,7 @@ export async function handleOperatorAdmin(request, env, url, route) {
         WHERE contractor_id IS NOT NULL AND created_at >= ? GROUP BY week`).bind(start,start).all(),
       env.GARDEN_DB.prepare(`SELECT ${week('created_at')} AS week, count(*) AS count FROM consultations
         WHERE created_at >= ? AND substr(question,1,7)<>'【運営テスト】' GROUP BY week`).bind(start,start).all(),
-      db.prepare("SELECT count(*) AS total, count(CASE WHEN verification='verified' THEN 1 END) AS verified FROM contractors").first()
+      db.prepare("SELECT count(*) AS total, count(CASE WHEN verification='verified' THEN 1 END) AS verified FROM contractors WHERE COALESCE(json_extract(profile,'$.journalOnly'),0)=0 WHERE COALESCE(json_extract(profile,'$.journalOnly'),0)=0").first()
     ]);
     const count = (items, index) => items.results.find(row => row.week === index)?.count || 0;
     const weeks = Array.from({length:8}, (_, index) => ({

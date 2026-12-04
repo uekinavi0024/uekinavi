@@ -17,8 +17,44 @@
 <p class="hint">運営者専用の見本です。架空のデータで操作を試せます。変更は画面を閉じると消えます。</p>
 <div id="owner-login"></div>
 </div>
+<section id="access" hidden>
+<p>業者登録不要・無料で使えます。</p>
+<div class="access-options">
+<div class="card"><h2>無料でお試し</h2><p>登録なしで、見本のカレンダーや作業記録を操作できます。</p><button type="button" data-access="demo">無料でお試し</button></div>
+<div class="card"><h2>メールアドレスで無料登録</h2><p>認証後すぐに使えます。顧客管理専用のアカウントです。</p><button type="button" data-access="mail">メールで利用する</button></div>
+<div class="card"><h2>登録済み業者の方はこちら</h2><p>これまでの業者アカウントと保存データを使えます。</p><button type="button" data-access="pro">業者アカウントで利用する</button></div>
+</div>
+</section>
+<section id="credentials" class="card" hidden>
+<h2 id="auth-heading"></h2>
+<nav id="mail-tabs" aria-label="メールアカウントの操作">
+<button type="button" data-auth="login">ログイン</button>
+<button type="button" data-auth="register">新規登録</button>
+<button type="button" data-auth="reset">パスワード再設定</button>
+</nav>
+<form id="journal-auth-form">
+<label>メールアドレス<input type="email" name="email" autocomplete="username" required maxlength="254"></label>
+<div id="consent">
+<p><a href="/policies/terms" target="_blank" rel="noopener">利用規約</a>・<a href="/policies/privacy" target="_blank" rel="noopener">プライバシーポリシー</a></p>
+<label><input type="checkbox" name="consent" required> 規約と個人情報の取り扱いに同意します</label>
+</div>
+<p><button id="send-code" type="button">確認コードを送る</button></p>
+<label id="code-field">確認コード<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>
+<label>パスワード（12文字以上）<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+<div class="row"><button id="auth-submit" class="primary">ログイン</button><button data-access="back" type="button">利用方法に戻る</button></div>
+</form>
+</section>
 <p id="owner-preview-link"><a href="?preview=owner">運営者専用の見本を開く</a></p>
 <div id="app" hidden>
+<div id="session-controls" hidden>
+<p class="hint" id="account-mode"></p>
+<div class="row">
+<button id="account-exit" type="button">利用方法に戻る</button>
+<button id="account-logout" type="button">ログアウト</button>
+<a id="account-upgrade" href="/contractors.html?view=register&amp;upgrade=journal">正式な業者登録へ移行</a>
+<button id="account-delete" type="button">専用アカウントを削除</button>
+</div>
+</div>
 <nav aria-label="顧客管理メニュー">
 <button data-view="calendar">カレンダー</button>
 <button data-view="customers">顧客検索</button>

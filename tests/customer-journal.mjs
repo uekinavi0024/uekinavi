@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import worker from '../worker.js';
 
 const sqlite = new DatabaseSync(':memory:');
-for (const file of ['0002_contractors.sql','0008_admin_login.sql','0010_customer_journal.sql']) {
+for (const file of ['0002_contractors.sql','0008_admin_login.sql','0010_customer_journal.sql','0011_journal_accounts.sql']) {
   sqlite.exec(readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8'));
 }
 const db = {
@@ -98,3 +98,64 @@ const preview = await call('owner-preview',{cookie:admin});
 assert.match(preview.headers.get('cache-control'),/no-store/);
 assert.equal((await preview.json()).work[0].revenue,100000);
 console.log('owner preview authentication and demo isolation passed');
+
+Object.assign(env,{JOURNAL_ACCOUNTS_ENABLED:'1',CONSULTATION_SECRET:'s'.repeat(48),CONTRACTOR_PRIVACY_URL:'/contractor-privacy.html'});
+const password = 'test password 123!';
+const email = 'independent@example.com';
+const auth = (path,input,cookie='',source=origin) => call('auth/'+path,{input,cookie,method:input ? 'POST' : 'GET',source});
+const consent = {email,purpose:'register',consent:true};
+const rawCookie = (response,name) => response.headers.getSetCookie().find(value => value.startsWith(name+'=')).split(';')[0];
+assert.equal((await auth('send',consent,'','https://example.net')).status,403);
+assert.equal((await auth('send',{...consent,consent:false})).status,400);
+const codeCookie = rawCookie(await auth('send',consent),'__Host-uekinavi_journal_code');
+const registrationCode = mails.at(-1).text.match(/確認コード (\d{6})/)[1];
+assert.equal((await auth('verify',{...consent,code:registrationCode,password})).status,400);
+const signed = await auth('verify',{...consent,code:registrationCode,password},codeCookie);
+assert.equal(signed.status,200);
+const mailAccount = rawCookie(signed,'__Host-uekinavi_journal');
+assert.equal((await auth('verify',{...consent,code:registrationCode,password},codeCookie)).status,401);
+const existingWork = crypto.randomUUID();
+const routeFor = 'work/'+existingWork+'?account=mail';
+assert.equal((await call(routeFor,{method:'PUT',cookie:mailAccount,input:{...work,photos:[{jpeg:photo}]}})).status,200);
+const records = await (await call('work?account=mail',{cookie:mailAccount})).json();
+assert.deepEqual(records.map(item => item.id),[existingWork]);
+assert.equal((await call('work?account=mail',{cookie:owner})).status,401);
+assert.equal((await call('photo/'+existingWork+'/0',{cookie:owner})).status,404);
+assert.equal((await call('photo/'+existingWork+'/0?account=mail',{cookie:mailAccount})).status,200);
+assert.deepEqual((await (await call('work',{cookie:owner})).json()).map(item => item.id),[]);
+assert.equal((await auth('logout',{},mailAccount)).status,200);
+assert.equal((await call(routeFor,{cookie:mailAccount})).status,401);
+const secondDevice = rawCookie(await auth('login',{email,password}),'__Host-uekinavi_journal');
+assert.equal((await call(routeFor,{cookie:secondDevice})).status,200);
+const reset = {email,purpose:'reset'};
+const resetCookie = rawCookie(await auth('send',reset),'__Host-uekinavi_journal_code');
+const resetCode = mails.at(-1).text.match(/確認コード (\d{6})/)[1];
+const newPassword = 'test password 456!';
+const recovered = rawCookie(await auth('verify',{...reset,code:resetCode,password:newPassword},resetCookie),'__Host-uekinavi_journal');
+assert.equal((await auth('login',{email,password})).status,401);
+assert.equal((await call(routeFor,{cookie:secondDevice})).status,401);
+const profile = {email,password:newPassword,company:'見本造園',contact:'見本',prefecture:'徳島県',municipality:'徳島市',
+  address:'見本の所在地',phone:'0880000000',areas:['徳島市'],services:['剪定'],acceptPrivacy:true,listed:true};
+const contractorCall = (path,input,cookie='') => worker.fetch(new Request(origin+'/api/contractors/'+path,{
+  method:input ? 'POST' : 'GET',body:input && JSON.stringify(input),headers:{Origin:origin,Cookie:cookie}
+}),env,{});
+assert.equal((await contractorCall('login',{email,password:newPassword})).status,401);
+const ownerId = sqlite.prepare('SELECT id FROM contractors WHERE email=?').get(email).id;
+assert.equal((await worker.fetch(new Request(origin+'/pro/'+ownerId),env,{})).status,404);
+const upgraded = await contractorCall('upgrade',profile,recovered);
+assert.equal(upgraded.status,200,await upgraded.clone().text());
+const newPro = rawCookie(upgraded,'__Host-uekinavi_pro');
+assert.equal((await call('photo/'+existingWork+'/0',{cookie:newPro})).status,200);
+assert.equal((await worker.fetch(new Request(origin+'/pro/'+ownerId),env,{})).status,404);
+assert.equal((await auth('delete',{password:newPassword},recovered)).status,403);
+const deleteEmail = 'delete-me@example.com';
+const deletedDetails = {...consent,email:deleteEmail};
+const deleteCodeCookie = rawCookie(await auth('send',deletedDetails),'__Host-uekinavi_journal_code');
+const deleteCode = mails.at(-1).text.match(/確認コード (\d{6})/)[1];
+const deletable = rawCookie(await auth('verify',{...deletedDetails,code:deleteCode,password},deleteCodeCookie),'__Host-uekinavi_journal');
+const removedWork = crypto.randomUUID();
+await call('work/'+removedWork+'?account=mail',{method:'PUT',cookie:deletable,input:{...work,photos:[{jpeg:photo}]}});
+assert.equal((await auth('delete',{password},deletable)).status,200);
+assert.equal((await call('work?account=mail',{cookie:deletable})).status,401);
+assert.equal(sqlite.prepare('SELECT count(*) AS count FROM journal_photos WHERE work_id=?').get(removedWork).count,0);
+console.log('verified mail signup, password reset, persistence, account isolation, upgrade and account deletion passed');

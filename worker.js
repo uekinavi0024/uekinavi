@@ -1,3 +1,4 @@
+import {handleJournalAuth} from './journal-auth.js';
 import {handleJournal, handleJournalPreview, flushJournal} from './journal-worker.js';
 import {repairPath, serveRepair} from './machine-repair-worker.js';
 import {handleMessages, flushMessages} from './messages-worker.js';
@@ -49,6 +50,7 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Contro
 if (url.pathname.startsWith("/api/journal/")) {
   if (env.JOURNAL_ENABLED !== "1") return reply({error:"日々の顧客管理は準備中です。"},503);
   try {
+    if (url.pathname.startsWith("/api/journal/auth/")) return await handleJournalAuth(request, env, url);
     if (url.pathname === "/api/journal/owner-preview") return await handleJournalPreview(request, env);
     return await handleJournal(request, env, url);
   }
