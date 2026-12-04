@@ -19,6 +19,7 @@ drafts/
 
 catalog-pages.js
 policy-worker.js
+policy-public-text.js
 
 moderation-worker.js
 products-worker.js
