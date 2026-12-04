@@ -8,9 +8,10 @@ export const productAudiences = ['プロ向け', '一般家庭向け', 'プロ�
 // Manufacturer and retailer references for the initial catalog.
 export const starterProducts = [
   ['岡恒 剪定鋏 200mm', '岡恒', 'No.103', '剪定ばさみ', 'プロ・一般家庭向け',
-    '庭木の小枝を切り戻すときに使う剪定ばさみです。',
-    '庭木を数本手入れするなら、まず手の大きさに合う剪定ばさみを。硬い枝や刃の間に収まりにくい枝には剪定ノコギリを選びます。',
-    'https://e-shop.asahipen.jp/view/item/000000003356'],
+    '全長200mm、重量230gの箱入りモデル。庭木の小枝や伸びた枝先を切り戻すときに使います。',
+    '庭木の枝を一本ずつ選んで整えるときに。握り幅が手に合うかを確認し、硬い枝や刃の間に収まりにくい枝には剪定ノコギリを使い分けます。',
+    'https://www.fujiwarasangyo-markeweb2.com/DispDetail.do?itemID=t000100000430&volumeName=00017',
+    'https://product.rakuten.co.jp/product/-/d67ce126d819897bd0d433909c18705d/'],
   ['アルス 植木鋏', 'アルスコーポレーション', 'U-600', '植木ばさみ', 'プロ・一般家庭向け',
     '植木の細枝や葉を整えるときに使う植木ばさみです。',
     '枝先の向きを見ながら、シルエットを細かく整えたいときに。剪定ばさみと用途を分けると選びやすくなります。',
@@ -35,7 +36,8 @@ export const starterProducts = [
     '対応する細めのホースにつなぐ屋外散水用ノズルです。対応ホース内径は7.5〜9mmです。',
     '鉢植えや花壇への水やりに。購入前に、手持ちのホースの内径と接続方式を確認します。',
     'https://global.takagi.co.jp/products/nozzle/qg1583/'],
-].map(([name, maker, model, category, audience, features, recommendation, source], index) => ({
+].map(([name, maker, model, category, audience, features, recommendation, source, rakutenProductPage], index) => ({
   id: '27db60a0-6720-478f-bf2f-' + String(index + 1).padStart(12, '0'),
   name, maker, model, category, audience, features, recommendation, source, published: true,
+  ...(rakutenProductPage && {rakutenProductPage}),
 }));

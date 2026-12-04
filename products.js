@@ -51,7 +51,9 @@ function card(product, detail = false) {
       if (product.amazon) node.append(link('Amazonで購入', product.amazon, true), '　', element('p', 'Amazonのアソシエイトとして、植木ナビ.comは適格販売により収入を得ています。'));
       if (product.rakuten) node.append(link('楽天市場で購入', product.rakuten, true));
     }
-    if (!product.rakuten) {
+    if (!product.rakuten && product.rakutenProductPage) {
+      node.append('　', link('楽天市場で価格・取扱店を見る', product.rakutenProductPage));
+    } else if (!product.rakuten) {
       const query = [product.name, product.model].join(' ');
       node.append('　', link('楽天市場で探す', 'https://search.rakuten.co.jp/search/mall/' + encodeURIComponent(query) + '/'));
     }
