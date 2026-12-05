@@ -1,3 +1,4 @@
+import {analyticsReport} from './analytics-worker.js';
 import {adminSession} from './admin-auth-worker.js';
 import {authorized, readBody} from './consultation-worker.js';
 import {sendMail} from './mail-worker.js';
@@ -76,6 +77,10 @@ export async function handleOperatorAdmin(request, env, url, route) {
   if (!await adminSession(request, env) && !(await Promise.all(secrets.map(secret => authorized(request, secret)))).some(Boolean)) {
     return json({error: '管理者の認証が必要です。'}, 401);
   }
+  if (route === 'operator/analytics' && request.method === 'GET') {
+    try { return json(await analyticsReport(env, url)); }
+    catch { return json({error:'アクセス解析を読み込めませんでした。GA4連携設定をご確認ください。'}, 502); }
+  }
   const db = env.CONTRACTOR_DB;
   if (route === 'operator/stats' && request.method === 'GET') {
     const day = 86400;
@@ -91,7 +96,7 @@ export async function handleOperatorAdmin(request, env, url, route) {
         WHERE contractor_id IS NOT NULL AND created_at >= ? GROUP BY week`).bind(start,start).all(),
       env.GARDEN_DB.prepare(`SELECT ${week('created_at')} AS week, count(*) AS count FROM consultations
         WHERE created_at >= ? AND substr(question,1,7)<>'【運営テスト】' GROUP BY week`).bind(start,start).all(),
-      db.prepare("SELECT count(*) AS total, count(CASE WHEN verification='verified' THEN 1 END) AS verified FROM contractors WHERE COALESCE(json_extract(profile,'$.journalOnly'),0)=0 WHERE COALESCE(json_extract(profile,'$.journalOnly'),0)=0").first()
+      db.prepare("SELECT count(*) AS total, count(CASE WHEN verification='verified' THEN 1 END) AS verified FROM contractors WHERE COALESCE(json_extract(profile,'$.journalOnly'),0)=0").first()
     ]);
     const count = (items, index) => items.results.find(row => row.week === index)?.count || 0;
     const weeks = Array.from({length:8}, (_, index) => ({

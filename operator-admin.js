@@ -6,6 +6,7 @@ let page = 0;
 async function api(path, payload) {
   const response = await fetch('/api/contractors/operator/' + path, {
     method: payload ? 'POST' : 'GET',
+    cache: 'no-store',
     headers: payload ? {'Content-Type': 'application/json'} : undefined,
     body: payload && JSON.stringify(payload)
   });
@@ -106,7 +107,65 @@ async function loadStats() {
   }
 }
 
+const analyticsPeriod = byId('analytics-period');
+let analyticsRequest = 0;
+const formatCount = new Intl.NumberFormat('ja-JP').format;
+
+function analyticsTable(title, headers, rows) {
+  const table = document.createElement('table');
+  table.createCaption().textContent = title;
+  const heading = table.createTHead().insertRow();
+  for (const label of headers) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = label;
+    heading.append(th);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.insertCell().textContent = value;
+  }
+  if (!rows.length) {
+    const cell = body.insertRow().insertCell();
+    cell.colSpan = headers.length;
+    cell.textContent = '表示できるデータはありません。';
+  }
+  return table;
+}
+
+async function loadAnalytics() {
+  const request = ++analyticsRequest;
+  const message = byId('analytics-status');
+  const results = byId('analytics-results');
+  byId('analytics').hidden = false;
+  message.textContent = 'GA4の集計を読み込んでいます。';
+  results.replaceChildren();
+  try {
+    const data = await api('analytics?period=' + analyticsPeriod.value);
+    if (request !== analyticsRequest) return;
+    if (!data.configured) {
+      message.textContent = 'GA4の連携設定が必要です。';
+      return;
+    }
+    results.append(
+      analyticsTable('サイト全体', ['期間','訪問ユーザー数','閲覧数'],
+        data.totals.map(row => [row.label, formatCount(row.users), formatCount(row.views)])),
+      analyticsTable('よく見られているページ（上位10件）', ['ページ','閲覧数'],
+        data.pages.map(row => [row.label, formatCount(row.count)])),
+      analyticsTable('流入元（上位10件）', ['流入元／メディア','セッション数'],
+        data.sources.map(row => [row.label, formatCount(row.count)]))
+    );
+    message.textContent = 'GA4のアクティブユーザーを集計します。直近のアクセスは反映まで時間がかかることがあります。'
+      + (data.timeZone ? ' 集計タイムゾーン ' + data.timeZone + '。' : '')
+      + (data.thresholded ? ' GA4のしきい値により、一部のデータが省略されることがあります。' : '');
+  } catch (error) {
+    if (request === analyticsRequest) message.textContent = error.message || 'アクセス解析を読み込めませんでした。';
+  }
+}
+
+analyticsPeriod.onchange = () => void loadAnalytics();
 byId('previous').onclick = () => load(page - 1);
 byId('next').onclick = () => load(page + 1);
 
-void setupAdminLogin(byId('login'), () => Promise.all([load(0),loadStats()]));
+void setupAdminLogin(byId('login'), () => Promise.all([load(0),loadStats(),loadAnalytics()]));

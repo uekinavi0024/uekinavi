@@ -1,3 +1,4 @@
+import {addAnalytics} from './analytics-worker.js';
 import {handleJournalAuth} from './journal-auth.js';
 import {handleJournal, handleJournalPreview, flushJournal} from './journal-worker.js';
 import {repairPath, serveRepair} from './machine-repair-worker.js';
@@ -20,6 +21,11 @@ async scheduled(controller, env, ctx) {
   if (new Date(controller.scheduledTime).getUTCMinutes() === 0) ctx.waitUntil(flushJournal(env));
 },
 async fetch(request, env, ctx) {
+  const response = await route(request, env, ctx);
+  return addAnalytics(request, new URL(request.url), env, response);
+}};
+
+async function route(request, env, ctx) {
 const url=new URL(request.url);
 if (url.hostname === "uekinavi.akira002403.workers.dev" &&
     ["GET", "HEAD"].includes(request.method) && !url.pathname.startsWith("/api/")) {
@@ -83,7 +89,7 @@ if(request.method!=="POST") return reply({error:"植栽イメージの作成に�
 if(!env.OPENAI_API_KEY||!env.IDENTIFY_ACCESS_CODE) return reply({error:"AIの設定が未完了です"},503);
 if(request.headers.get("X-Access-Code")!==env.IDENTIFY_ACCESS_CODE) return reply({error:"アクセスコードが違います"},403);
 return generatePlanting(request, env, reply);
-}};
+}
 
 async function generatePlanting(request, env, reply) {
   const maxBytes = 6_000_000;
