@@ -1,4 +1,4 @@
-import {addAnalytics} from './analytics-worker.js';
+import {addAnalytics, prunePageViews, recordPageView} from './analytics-worker.js';
 import {handleJournalAuth} from './journal-auth.js';
 import {handleJournal, handleJournalPreview, flushJournal} from './journal-worker.js';
 import {repairPath, serveRepair} from './machine-repair-worker.js';
@@ -18,11 +18,14 @@ const plantingEnabled = false;
 export default {
 async scheduled(controller, env, ctx) {
   ctx.waitUntil(Promise.all([flushConsultationMail(env), flushOperatorMail(env), flushMessages(env)]));
+  ctx.waitUntil(prunePageViews(env, controller.scheduledTime));
   if (new Date(controller.scheduledTime).getUTCMinutes() === 0) ctx.waitUntil(flushJournal(env));
 },
 async fetch(request, env, ctx) {
+  const url = new URL(request.url);
+  if (url.pathname === "/api/site-page-view") return recordPageView(request, env, url);
   const response = await route(request, env, ctx);
-  return addAnalytics(request, new URL(request.url), env, response);
+  return env.SITE_ANALYTICS_ENABLED === "1" ? addAnalytics(request, url, response) : response;
 }};
 
 async function route(request, env, ctx) {

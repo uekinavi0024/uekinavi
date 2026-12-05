@@ -109,6 +109,9 @@ async function loadStats() {
 
 const analyticsPeriod = byId('analytics-period');
 let analyticsRequest = 0;
+let analyticsTimer;
+let liveBusy = false;
+const liveCount = byId('analytics-live');
 const formatCount = new Intl.NumberFormat('ja-JP').format;
 
 function analyticsTable(title, headers, rows) {
@@ -139,33 +142,46 @@ async function loadAnalytics() {
   const message = byId('analytics-status');
   const results = byId('analytics-results');
   byId('analytics').hidden = false;
-  message.textContent = 'GA4の集計を読み込んでいます。';
+  message.textContent = 'アクセスを集計しています。';
   results.replaceChildren();
   try {
     const data = await api('analytics?period=' + analyticsPeriod.value);
     if (request !== analyticsRequest) return;
-    if (!data.configured) {
-      message.textContent = 'GA4の連携設定が必要です。';
-      return;
-    }
+    liveCount.textContent = formatCount(data.active) + ' ブラウザ';
     results.append(
-      analyticsTable('サイト全体', ['期間','訪問ユーザー数','閲覧数'],
+      analyticsTable('サイト全体', ['期間','訪問ブラウザ数','閲覧数'],
         data.totals.map(row => [row.label, formatCount(row.users), formatCount(row.views)])),
       analyticsTable('よく見られているページ（上位10件）', ['ページ','閲覧数'],
         data.pages.map(row => [row.label, formatCount(row.count)])),
-      analyticsTable('流入元（上位10件）', ['流入元／メディア','セッション数'],
+      analyticsTable('流入元（上位10件）', ['流入元','閲覧数'],
         data.sources.map(row => [row.label, formatCount(row.count)]))
     );
-    message.textContent = 'GA4のアクティブユーザーを集計します。直近のアクセスは反映まで時間がかかることがあります。'
-      + (data.timeZone ? ' 集計タイムゾーン ' + data.timeZone + '。' : '')
-      + (data.thresholded ? ' GA4のしきい値により、一部のデータが省略されることがあります。' : '');
+    message.textContent = '日本時間で集計。訪問数は期間内に閲覧したブラウザの数です。端末やブラウザが違うと別に数えます。';
   } catch (error) {
     if (request === analyticsRequest) message.textContent = error.message || 'アクセス解析を読み込めませんでした。';
   }
+}
+
+async function refreshLive() {
+  if (document.hidden || liveBusy) return;
+  liveBusy = true;
+  try {
+    const {active} = await api('analytics?live=1');
+    liveCount.textContent = formatCount(active) + ' ブラウザ';
+  } catch {
+    liveCount.textContent = '取得できませんでした';
+  } finally {
+    liveBusy = false;
+  }
+}
+
+function startAnalytics() {
+  analyticsTimer ??= setInterval(refreshLive, 15000);
+  return loadAnalytics();
 }
 
 analyticsPeriod.onchange = () => void loadAnalytics();
 byId('previous').onclick = () => load(page - 1);
 byId('next').onclick = () => load(page + 1);
 
-void setupAdminLogin(byId('login'), () => Promise.all([load(0),loadStats(),loadAnalytics()]));
+void setupAdminLogin(byId('login'), () => Promise.all([load(0),loadStats(),startAnalytics()]));

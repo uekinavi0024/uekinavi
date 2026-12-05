@@ -1,17 +1,26 @@
 (() => {
-  if (location.hostname !== 'uekinavi.com' || location.search || location.hash ||
+  if (location.origin !== 'https://uekinavi.com' || location.search ||
       navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
-  const id = 'G-VMW263BP5D';
-  window.dataLayer = window.dataLayer || [];
-  function gtag() { window.dataLayer.push(arguments); }
-  let referrer = '';
-  try { referrer = new URL(document.referrer).origin; } catch {}
-  const page = {page_location:location.origin+location.pathname,page_referrer:referrer,page_title:location.pathname};
-  gtag('js', new Date());
-  gtag('config', id, {send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false, ...page});
-  gtag('event', 'page_view', page);
-  const tag = document.createElement('script');
-  tag.async = true;
-  tag.src = 'https://www.googletagmanager.com/gtag/js?id='+id;
-  document.head.append(tag);
+  const record = () => {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', record);
+    try {
+      let visitor = localStorage.getItem('uekinavi.analytics.visitor');
+      if (!visitor) {
+        visitor = crypto.randomUUID();
+        localStorage.setItem('uekinavi.analytics.visitor', visitor);
+      }
+      let source = '';
+      if (document.referrer) {
+        const referrer = new URL(document.referrer);
+        if (referrer.origin !== location.origin) source = referrer.hostname;
+      }
+      if (!source) source = sessionStorage.getItem('uekinavi.analytics.source') || '';
+      sessionStorage.setItem('uekinavi.analytics.source',source);
+      fetch('/api/site-page-view',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+        body:JSON.stringify({visitor,path:location.pathname,source})}).catch(() => {});
+    } catch { /* Viewing the page works when analytics storage is unavailable. */ }
+  };
+  document.addEventListener('visibilitychange',record);
+  record();
 })();
