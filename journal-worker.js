@@ -6,6 +6,7 @@ import {sendMail} from './mail-worker.js';
 const kinds = ['work', 'customer', 'category'];
 const statuses = ['予定', '完了', '延期'];
 const paymentStatuses = ['未入金', '一部入金', '入金済み'];
+const taxModes = ['none','included','10','8'];
 const dateFields = ['date', 'nextDate', 'notifyDate'];
 const textFields = ['name', 'address', 'phone', 'title', 'team', 'memo'];
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -54,11 +55,12 @@ function normalize(kind, input) {
   work.status = select(input.status, statuses);
   work.payment = select(input.payment, paymentStatuses);
   work.revenue = number(input.revenue);
+  work.revenueTax = select(input.revenueTax,taxModes);
   work.people = number(input.people, 100_000);
   work.customer = cleanText(input.customer, 36);
   if (work.customer && !uuid.test(work.customer)) invalid();
   work.categories = (input.categories ?? []).map(name => cleanText(name));
-  work.expenses = (input.expenses ?? []).map(expense => ({name: cleanText(expense.name), amount: number(expense.amount)}));
+  work.expenses = (input.expenses ?? []).map(expense => ({name: cleanText(expense.name), amount: number(expense.amount), tax: select(expense.tax,taxModes)}));
   return work;
 }
 
