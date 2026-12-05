@@ -8,7 +8,7 @@ const publicDirectory = /^\/(plants|wood-waste|guides|gardeners|machine-repair|p
 export function addAnalytics(request, url, env, response) {
   if (env.GA4_COLLECTION_ENABLED !== '1' || request.method !== 'GET' ||
       url.hostname !== 'uekinavi.com' || !response.ok || !response.headers.get('Content-Type')?.includes('text/html') ||
-      url.search || (!publicPages.has(url.pathname) && !publicDirectory.test(url.pathname))) return response;
+      url.search || (!publicPages.has(url.pathname) && !publicPages.has(url.pathname + '.html') && !publicDirectory.test(url.pathname))) return response;
   return new HTMLRewriter().on('head', {element(head) {
     head.append('<script defer src="/site-analytics.js"></script>', {html:true});
   }}).transform(response);
