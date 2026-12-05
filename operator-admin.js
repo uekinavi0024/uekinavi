@@ -114,6 +114,37 @@ let liveBusy = false;
 const liveCount = byId('analytics-live');
 const formatCount = new Intl.NumberFormat('ja-JP').format;
 
+const analyticsPageNames = new Map([
+  ['/', 'ホーム'],
+  ['/customer-journal', '日々の顧客管理'],
+  ['/find-contractors', '造園業者を探す'],
+  ['/contractors', '業者登録・マイページ'],
+  ['/consultation', 'お庭の無料相談'],
+  ['/documents', '見積書・請求書作成'],
+  ['/products', '造園資材・道具'],
+  ['/planting-layout', '植栽割付シミュレーター'],
+  ['/plants', '植木図鑑'],
+  ['/wood-waste', '木くず処分場検索'],
+  ['/guides', '庭づくりガイド'],
+  ['/gardeners', '地域の造園業者'],
+  ['/machine-repair', '造園機械の故障・修理ガイド'],
+  ['/pro', '造園業者の詳細'],
+  ['/policies', '利用規約・ポリシー'],
+  ['/policies/terms', '利用規約'],
+  ['/policies/disclaimer', '免責事項'],
+  ['/policies/privacy', 'プライバシーポリシー'],
+  ['/policies/contractors', '造園業者向け登録規約'],
+  ['/policies/customers', '一般のお客様向け注意事項']
+]);
+
+function analyticsPageName(path) {
+  const name = analyticsPageNames.get(path);
+  if (name) return name;
+
+  const section = analyticsPageNames.get('/' + path.split('/')[1]);
+  return section ? section + '（' + path + '）' : path;
+}
+
 function analyticsTable(title, headers, rows) {
   const table = document.createElement('table');
   table.createCaption().textContent = title;
@@ -152,7 +183,7 @@ async function loadAnalytics() {
       analyticsTable('サイト全体', ['期間','訪問ブラウザ数','閲覧数'],
         data.totals.map(row => [row.label, formatCount(row.users), formatCount(row.views)])),
       analyticsTable('よく見られているページ（上位10件）', ['ページ','閲覧数'],
-        data.pages.map(row => [row.label, formatCount(row.count)])),
+        data.pages.map(row => [analyticsPageName(row.label), formatCount(row.count)])),
       analyticsTable('流入元（上位10件）', ['流入元','閲覧数'],
         data.sources.map(row => [row.label, formatCount(row.count)]))
     );
