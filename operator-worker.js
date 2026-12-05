@@ -79,7 +79,7 @@ export async function handleOperatorAdmin(request, env, url, route) {
   }
   if (route === 'operator/analytics' && request.method === 'GET') {
     try { return json(await analyticsReport(env, url)); }
-    catch { return json({error:'アクセス解析を読み込めませんでした。GA4連携設定をご確認ください。'}, 502); }
+    catch { return json({error:'アクセス解析を読み込めませんでした。時間をおいてお試しください。'}, 502); }
   }
   const db = env.CONTRACTOR_DB;
   if (route === 'operator/stats' && request.method === 'GET') {
