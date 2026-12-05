@@ -21,6 +21,7 @@
     }
   ],
   "vars": {
+    "GA4_PROPERTY_ID": "567341369",
     "CONTRACTOR_ENABLED": "1",
     "MESSAGES_ENABLED": "1",
     "JOURNAL_ENABLED": "1",
