@@ -49,3 +49,5 @@ machine-repair-checks.js
 journal-worker.js
 
 journal-auth.js
+
+analytics-worker.js

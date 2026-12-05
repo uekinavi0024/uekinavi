@@ -8,7 +8,11 @@
 body{max-width:680px;margin:auto;padding:16px;color:#203d30;background:#f5f5ed;font:16px/1.6 system-ui,sans-serif}
 article{background:white;padding:16px;border-radius:14px;margin:16px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{text-align:left;padding:5px;border-bottom:1px solid #d2ded1}
-input,button{font:inherit;min-height:44px;margin:4px}
+input,button,select{font:inherit;min-height:44px;margin:4px}
+#analytics{background:white;border-radius:14px;padding:16px;margin:16px 0}
+#analytics h2{margin-top:0}
+#analytics td{overflow-wrap:anywhere}
+#analytics td:last-child,#analytics th:last-child{text-align:right}
 </style>
 <script type="module" src="/operator-admin.js"></script>
 <main>
@@ -16,6 +20,17 @@ input,button{font:inherit;min-height:44px;margin:4px}
 <p><a href="/consultation.html#admin">無料相談の管理</a> · <a href="/contractor-moderation.html">口コミ・通報の管理</a></p>
 <div id="login"></div>
 <p id="status" role="status"></p>
+<section id="analytics" hidden aria-labelledby="analytics-title">
+<h2 id="analytics-title">アクセス解析</h2>
+<label for="analytics-period">ページ・流入元の集計期間</label>
+<select id="analytics-period">
+<option value="today">今日</option>
+<option value="6daysAgo" selected>過去7日</option>
+<option value="29daysAgo">過去30日</option>
+</select>
+<p id="analytics-status" role="status"></p>
+<div id="analytics-results"></div>
+</section>
 <div id="inbox" hidden>
 <section>
 <h2>週別の受付件数</h2><div id="stats"></div>
