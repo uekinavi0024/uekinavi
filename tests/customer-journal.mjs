@@ -53,12 +53,14 @@ const route = 'work/'+id;
 assert.equal((await call('work',{cookie:''})).status,401);
 assert.equal((await call(route,{method:'PUT',source:'https://other.test',input:{}})).status,403);
 const photo = '/9j/AA==';
-const work = {date:'2026-01-01',nextDate:'2026-01-08',notifyDate:'2026-01-05',name:'テスト顧客',
-  revenue:100000,expenses:[{name:'処分場代',amount:35000}],status:'完了',photos:[{jpeg:photo}]};
+const work = {revenueTax:'included',date:'2026-01-01',nextDate:'2026-01-08',notifyDate:'2026-01-05',name:'テスト顧客',
+  revenue:100000,expenses:[{name:'処分場代',amount:35000,tax:'10'}],status:'完了',photos:[{jpeg:photo}]};
 const saved = await call(route,{method:'PUT',input:work});
 assert.equal(saved.status,200);
 const {revision} = await saved.json();
 assert.equal((await (await call('work')).json())[0].expenses[0].amount,35000);
+assert.equal((await (await call("work")).json())[0].expenses[0].tax,"10");
+assert.equal((await (await call("work")).json())[0].revenueTax,"included");
 assert.deepEqual(await (await call('work',{cookie:other})).json(),[]);
 assert.equal((await call(route,{cookie:other})).status,404);
 assert.equal((await call('photo/'+id+'/0',{cookie:other})).status,404);

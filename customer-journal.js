@@ -116,25 +116,31 @@ function categories(type, showHidden = false) {
   return [...merged.values()].filter(item => item.type === type && !item.deleted && (showHidden || !item.hidden))
     .sort((a,b) => a.position-b.position || a.id.localeCompare(b.id));
 }
+const taxChoices = {'':'従来どおり（入力額）','none':'消費税なし','included':'税込','10':'税抜から10％加算','8':'税抜から8％加算'};
+const gross = (amount,tax) => amount == null ? null : amount+Math.floor(amount*(tax === '10' ? 10 : tax === '8' ? 8 : 0)/100);
+const revenueTotal = work => gross(work.revenue,work.revenueTax);
 const enteredExpenses = work => (work.expenses ?? []).filter(item => item.amount != null);
-const expenseTotal = work => enteredExpenses(work).length ? enteredExpenses(work).reduce((sum,item) => sum+item.amount,0) : null;
+const sumAmounts = amounts => amounts.length ? amounts.reduce((sum,amount) => sum+amount,0) : null;
+const expenseTotal = work => sumAmounts(enteredExpenses(work).map(item => gross(item.amount,item.tax)));
 const missingExpense = work => !work.expenses?.length || work.expenses.some(item => item.amount == null);
-const balance = work => work.revenue == null || missingExpense(work) ? null : work.revenue-expenseTotal(work);
+const balance = work => work.revenue == null || missingExpense(work) ? null : revenueTotal(work)-expenseTotal(work);
 const sortedWorks = items => [...items].sort((a,b) => (b.date || '').localeCompare(a.date || '') || (b.start || '').localeCompare(a.start || ''));
 const workName = work => work.title || work.name || '名称未入力の作業';
 function list(items) {
   return sortedWorks(items).map(work => `<button class="item" data-action="work" data-id="${work.id}"><strong>${escape(workName(work))}</strong><br><small>${escape([work.date || '日付未入力',work.name,work.address,work.status,work.payment].filter(Boolean).join(' · '))}</small></button>`).join('') || '<p class="hint">作業記録はありません。</p>';
 }
 function totals(prefix) {
-  const completed = works.filter(work => work.status === '完了' && work.date?.startsWith(prefix));
-  const revenue = completed.filter(work => work.revenue != null);
-  const expenses = completed.flatMap(enteredExpenses);
-  const sums = [
-    revenue.length ? revenue.reduce((sum,work) => sum+work.revenue,0) : null,
-    expenses.length ? expenses.reduce((sum,item) => sum+item.amount,0) : null
-  ];
-  const missing = completed.filter(work => balance(work) == null).length;
-  return {completed:completed.length,missing,values:[...sums,sums.every(value => value != null) ? sums[0]-sums[1] : null]};
+  const period = works.filter(work => work.date?.startsWith(prefix));
+  const completed = period.filter(work => work.status === '完了');
+  const sumExpenses = items => sumAmounts(items.flatMap(enteredExpenses).map(item => gross(item.amount,item.tax)));
+  const revenue = sumAmounts(completed.filter(work => work.revenue != null).map(revenueTotal));
+  const expenses = sumExpenses(completed);
+  return {
+    completed:completed.length,
+    missing:completed.filter(work => balance(work) == null).length,
+    pendingExpenses:sumExpenses(period.filter(work => work.status !== '完了')),
+    values:[revenue,expenses,revenue != null && expenses != null ? revenue-expenses : null]
+  };
 }
 function amountTable(values,labels) {
   return '<table class="amounts"><tbody>'+labels.map((label,index) => `<tr><th scope="row">${label}</th><td>${showMoney ? yen(values[index]) : '••••'}</td></tr>`).join('')+'</tbody></table>';
@@ -153,11 +159,12 @@ function renderCalendar() {
     const count = counts.get(date) || 0;
     return `<td><button data-action="day" data-id="${date}" aria-pressed="${date === selected}" aria-label="${date}、${count}件"${date === today ? ' aria-current="date"' : ''}>${day}${count ? '<small>'+count+'件</small>' : ''}</button></td>`;
   });
-  const {completed,missing,values} = totals(annual ? String(year)+'-' : month+'-');
+  const {completed,missing,values,pendingExpenses} = totals(annual ? String(year)+'-' : month+'-');
   view.innerHTML = `<div class="card"><div class="row between"><h2>${year}年${annual ? 'の年間収支' : num+'月の収支'}</h2>
   <button data-action="money" aria-pressed="${showMoney}">${showMoney ? '◉ 金額を隠す' : '◉ 金額を表示'}</button></div>
   ${amountTable(values,['売上合計','経費合計','経費差引額'])}
-  <p class="hint">完了 ${completed}件 · 金額未入力 ${missing}件${missing ? '（入力済み金額の集計）' : ''}</p>
+  ${pendingExpenses == null ? '' : amountTable([pendingExpenses],['未完了の作業の経費（参考）'])}
+  <p class="hint">実績は完了した作業を集計。完了 ${completed}件 · 金額未入力 ${missing}件${missing ? '（入力済み金額の集計）' : ''}</p>
   <button data-action="annual">${annual ? '月間収支を見る' : '年間収支を見る'}</button></div>
   <div class="card"><div class="row between"><button data-action="previous">前月</button><h2>${year}年${num}月</h2><button data-action="next">翌月</button></div>
   <label>月を指定 <input id="month-picker" type="month" value="${month}"></label>
@@ -235,10 +242,28 @@ function timeField(label,name,value) {
   const options = count => Array.from({length:count},(_,i) => String(i).padStart(2,'0'));
   return select(label+'（時）',name+'Hour',options(24),hour)+select(label+'（分）',name+'Minute',options(60),minute);
 }
+function taxField(label,name,value = '') {
+  return `<label>${label}<select name="${name}">${Object.entries(taxChoices).map(([key,text]) =>
+    `<option value="${key}"${value === key ? ' selected' : ''}>${text}</option>`).join('')}</select></label>`;
+}
+function readExpenses(form) {
+  return Array.from(form.querySelectorAll('.expense'),row => ({
+    name:row.querySelector('[name=expenseName]').value,
+    amount:nullableNumber(row.querySelector('[name=expenseAmount]').value),
+    tax:row.querySelector('[name=expenseTax]').value
+  })).filter(item => item.name || item.amount != null);
+}
+function refreshWorkAmounts() {
+  const form = el('work-form');
+  if (!form) return;
+  const work = {revenue:nullableNumber(form.elements.revenue.value),revenueTax:form.elements.revenueTax.value,expenses:readExpenses(form)};
+  el('work-amounts').innerHTML = amountTable([revenueTotal(work),expenseTotal(work),balance(work)],['売上','経費合計','経費差引額']);
+}
 function expenseRow(item = {}) {
   const names = [...new Set([...categories('expense').map(row => row.name),item.name].filter(Boolean))];
   return `<div class="expense fields card">${select('経費カテゴリー','expenseName',names,item.name)}
     ${htmlInput('金額（円）','expenseAmount','number',item.amount,'min="0" max="999999999" step="1" inputmode="numeric"')}
+    ${taxField('経費の消費税','expenseTax',item.tax)}
     <button type="button" data-action="remove-expense">この経費を外す</button></div>`;
 }
 function paintPhotos(id) {
@@ -257,8 +282,8 @@ async function openWork(id, customerId) {
   photoReady = Promise.resolve();
   const workNames = [...new Set([...categories('work').map(item => item.name),...(work.categories ?? [])])];
   openEditor(existing ? '作業詳細' : '作業を登録',`<form id="work-form" data-id="${work.id}">
-  ${existing ? amountTable([work.revenue,expenseTotal(work),balance(work)],['売上','経費合計','経費差引額'])+
-     '<button type="button" data-action="detail-money">金額の表示切替</button>' : ''}
+  <div id="work-amounts" aria-live="polite"></div>
+  <button type="button" data-action="detail-money">${showMoney ? '金額を隠す' : '金額を表示'}</button>
   <div class="fields">
   ${htmlInput('作業日','date','date',work.date)}
   ${select('作業状況','status',states,work.status)}
@@ -271,13 +296,14 @@ async function openWork(id, customerId) {
   ${htmlInput('班名','team','text',work.team,'maxlength="250"')}
   ${timeField('作業開始時間','start',work.start)}${timeField('作業終了時間','end',work.end)}
   ${htmlInput('売上金額（円）','revenue','number',work.revenue,'min="0" max="999999999" inputmode="numeric"')}
+  ${taxField('売上の消費税','revenueTax',work.revenueTax)}
   ${select('入金状況','payment',payments,work.payment)}
   </div>
   <details${work.categories?.length ? ' open' : ''}><summary>作業カテゴリー</summary><div class="row">${workNames.map(name => `<label><input type="checkbox" name="categories" value="${escape(name)}"${work.categories?.includes(name) ? ' checked' : ''}> ${escape(name)}</label>`).join('')}</div>
   <button type="button" data-action="inline-category" data-id="work">＋カテゴリーを追加</button></details>
   <details${work.expenses?.length ? ' open' : ''}><summary>経費</summary><div id="expense-list">${(work.expenses ?? []).map(expenseRow).join('')}</div>
   <div class="row"><button type="button" data-action="add-expense">＋経費を追加</button><button type="button" data-action="inline-category" data-id="expense">＋経費カテゴリーを追加</button></div>
-  <p class="hint">経費が発生しなかった場合は金額に0円を入力できます。</p></details>
+  <p class="hint">経費がなければ0円を入力できます。税抜を選ぶと、明細ごとに1円未満を切り捨てた消費税を加算します。</p></details>
   <details${currentPhotos.length ? ' open' : ''}><summary>作業写真（最大5枚）</summary>
   <div class="photos" id="photo-list"></div><label>写真を追加<input id="photos" type="file" accept="image/*" multiple></label></details>
   ${textarea('自由メモ','memo',work.memo)}
@@ -290,6 +316,7 @@ async function openWork(id, customerId) {
   </form>`);
   el('work-form').elements.customer.value = work.customer || '';
   paintPhotos(work.id);
+  refreshWorkAmounts();
 }
 function openCustomer(id) {
   const item = customers.find(customer => customer.id === id) ?? {id:crypto.randomUUID(),...(accountMode === 'demo' && {name:'見本のお客様',address:'見本の住所',phone:'',notes:'見本の注意事項'})};
@@ -313,9 +340,7 @@ async function saveWork(form) {
   record.people = nullableNumber(record.people);
   record.revenue = nullableNumber(record.revenue);
   record.categories = new FormData(form).getAll('categories');
-  record.expenses = Array.from(form.querySelectorAll('.expense'),row => ({
-    name:row.querySelector('[name=expenseName]').value,amount:nullableNumber(row.querySelector('[name=expenseAmount]').value)
-  })).filter(item => item.name || item.amount != null);
+  record.expenses = readExpenses(form);
   record.photos = currentPhotos;
   record.revision = works.find(item => item.id === form.dataset.id)?.revision;
   await api('work/'+form.dataset.id,'PUT',record);
@@ -383,18 +408,18 @@ function csv(rows,filename) {
 }
 function exportWorks() {
   csv([['作業日','お客様名','住所','電話番号','作業名','作業状況','作業人数','班名','開始','終了',
-    '売上','経費合計','経費差引額','経費明細','作業カテゴリー','入金状況','自由メモ','次回作業予定日','通知日'],
+    '売上','経費合計','経費差引額','経費明細','作業カテゴリー','入金状況','自由メモ','次回作業予定日','通知日','売上の消費税'],
   ...sortedWorks(works).map(item => [item.date,item.name,item.address,item.phone,item.title,item.status,item.people,item.team,
-    item.start,item.end,item.revenue,expenseTotal(item),balance(item),item.expenses?.map(row => row.name+' '+yen(row.amount)).join(' / '),
-    item.categories?.join(' / '),item.payment,item.memo,item.nextDate,item.notifyDate])],'作業履歴.csv');
+    item.start,item.end,revenueTotal(item),expenseTotal(item),balance(item),item.expenses?.map(row => row.name+' '+yen(gross(row.amount,row.tax))+'（'+(taxChoices[row.tax] ?? taxChoices[''])+'）').join(' / '),
+    item.categories?.join(' / '),item.payment,item.memo,item.nextDate,item.notifyDate,taxChoices[item.revenueTax] ?? taxChoices['']])],'作業履歴.csv');
 }
 function exportFinance() {
-  const months = [...new Set(works.filter(item => item.status === '完了' && item.date).map(item => item.date.slice(0,7)))].sort();
+  const months = [...new Set(works.filter(item => item.date && (item.status === '完了' || enteredExpenses(item).length)).map(item => item.date.slice(0,7)))].sort();
   const years = [...new Set(months.map(value => value.slice(0,4)))];
-  csv([['期間','売上合計','経費合計','経費差引額','完了件数','金額未入力件数'],
+  csv([['期間','売上合計','経費合計','経費差引額','完了件数','金額未入力件数','未完了の作業の経費（参考）'],
     ...[...years,...months].map(period => {
       const result = totals(period+'-');
-      return [period,...result.values,result.completed,result.missing];
+      return [period,...result.values,result.completed,result.missing,result.pendingExpenses];
     })],'収支.csv');
 }
 async function backup() {
@@ -483,6 +508,7 @@ document.addEventListener('submit',event => {
   });
 });
 document.addEventListener('input',event => {
+  if (event.target.form?.id === 'work-form' && ['revenue','revenueTax','expenseName','expenseAmount','expenseTax'].includes(event.target.name)) refreshWorkAmounts();
   if (event.target.id === 'customer-query') { customerQuery = event.target.value; renderCustomerResults(); }
 });
 document.addEventListener('change',event => {
@@ -547,15 +573,15 @@ document.addEventListener('click',event => {
         el('customer-history').scrollIntoView({block:'nearest'});
         break;
       case 'detail-money': {
-        const item = works.find(work => work.id === el('work-form').dataset.id);
         showMoney = !showMoney;
-        button.previousElementSibling.outerHTML = amountTable([item.revenue,expenseTotal(item),balance(item)],['売上','経費合計','経費差引額']);
+        button.textContent = showMoney ? '金額を隠す' : '金額を表示';
+        refreshWorkAmounts();
         if (section === 'calendar') renderCalendar();
         break;
       }
       case 'close': await photoReady.catch(() => {}); dialog.close(); break;
       case 'add-expense': el('expense-list').insertAdjacentHTML('beforeend',expenseRow()); break;
-      case 'remove-expense': button.closest('.expense').remove(); break;
+      case 'remove-expense': button.closest('.expense').remove(); refreshWorkAmounts(); break;
       case 'remove-photo':
         await photoReady.catch(() => {});
         currentPhotos.splice(Number(id),1);
