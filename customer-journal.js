@@ -233,7 +233,7 @@ function openEditor(title, body) {
   content.innerHTML = `<div class="row between"><h2>${title}</h2><button type="button" data-action="close">閉じる</button></div><p class="warning" id="editor-error" role="alert"></p>`+body;
   if (accountMode === 'demo') {
     for (const field of content.querySelectorAll('input[type=text], input[type=tel], textarea')) field.readOnly = true;
-    for (const field of content.querySelectorAll('input[type=file], [data-action=inline-category]')) field.disabled = true;
+    for (const field of content.querySelectorAll('input[type=file]')) field.disabled = true;
   }
   if (!dialog.open) dialog.showModal();
 }
@@ -273,6 +273,17 @@ function paintPhotos(id) {
     <button type="button" data-action="remove-photo" data-id="${index}">外す</button></figure>`;
   }).join('');
 }
+function categoryEditor(type) {
+  const label = type === 'work' ? '作業カテゴリー' : '経費カテゴリー';
+  const candidates = type === 'work' ? ['見本・植栽','見本・消毒','見本・除草'] : ['見本・道具代','見本・運搬費','見本・消耗品'];
+  const field = accountMode === 'demo'
+    ? select(label+'名','new-'+type+'-category',candidates.filter(name => !categories(type,true).some(item => item.name === name)))
+    : htmlInput(label+'名','new-'+type+'-category','text','','maxlength="250"');
+  return `<div class="category-editor" data-inline-category="${type}" hidden>
+    ${field}
+    <div class="row"><button type="button" class="primary" data-action="save-inline-category" data-id="${type}">追加して選ぶ</button></div>
+  </div>`;
+}
 async function openWork(id, customerId) {
   const existing = works.find(work => work.id === id);
   const customer = customers.find(item => item.id === customerId);
@@ -299,10 +310,10 @@ async function openWork(id, customerId) {
   ${taxField('売上の消費税','revenueTax',work.revenueTax)}
   ${select('入金状況','payment',payments,work.payment)}
   </div>
-  <details${work.categories?.length ? ' open' : ''}><summary>作業カテゴリー</summary><div class="row">${workNames.map(name => `<label><input type="checkbox" name="categories" value="${escape(name)}"${work.categories?.includes(name) ? ' checked' : ''}> ${escape(name)}</label>`).join('')}</div>
-  <button type="button" data-action="inline-category" data-id="work">＋カテゴリーを追加</button></details>
+  <details${work.categories?.length ? ' open' : ''}><summary>作業カテゴリー</summary><div id="work-category-options" class="row">${workNames.map(name => `<label><input type="checkbox" name="categories" value="${escape(name)}"${work.categories?.includes(name) ? ' checked' : ''}> ${escape(name)}</label>`).join('')}</div>
+  <button type="button" data-action="inline-category" data-id="work" aria-expanded="false">＋作業カテゴリーを追加</button>${categoryEditor('work')}</details>
   <details${work.expenses?.length ? ' open' : ''}><summary>経費</summary><div id="expense-list">${(work.expenses ?? []).map(expenseRow).join('')}</div>
-  <div class="row"><button type="button" data-action="add-expense">＋経費を追加</button><button type="button" data-action="inline-category" data-id="expense">＋経費カテゴリーを追加</button></div>
+  <div class="row"><button type="button" data-action="add-expense">＋経費を追加</button><button type="button" data-action="inline-category" data-id="expense" aria-expanded="false">＋経費カテゴリーを追加</button></div>${categoryEditor('expense')}
   <p class="hint">経費がなければ0円を入力できます。税抜を選ぶと、明細ごとに1円未満を切り捨てた消費税を加算します。</p></details>
   <details${currentPhotos.length ? ' open' : ''}><summary>作業写真（最大5枚）</summary>
   <div class="photos" id="photo-list"></div><label>写真を追加<input id="photos" type="file" accept="image/*" multiple></label></details>
@@ -507,6 +518,13 @@ document.addEventListener('submit',event => {
     }
   });
 });
+document.addEventListener('keydown',event => {
+  if (event.key !== 'Enter' || event.isComposing || event.target.tagName !== 'INPUT') return;
+  const editor = event.target.closest('[data-inline-category]');
+  if (!editor) return;
+  event.preventDefault();
+  editor.querySelector('[data-action=save-inline-category]').click();
+});
 document.addEventListener('input',event => {
   if (event.target.form?.id === 'work-form' && ['revenue','revenueTax','expenseName','expenseAmount','expenseTax'].includes(event.target.name)) refreshWorkAmounts();
   if (event.target.id === 'customer-query') { customerQuery = event.target.value; renderCustomerResults(); }
@@ -588,17 +606,39 @@ document.addEventListener('click',event => {
         paintPhotos(el('work-form').dataset.id);
         break;
       case 'inline-category': {
-        const name = prompt('新しいカテゴリー名');
-        if (name == null) break;
+        const editor = el('work-form').querySelector(`[data-inline-category="${id}"]`);
+        editor.hidden = !editor.hidden;
+        button.setAttribute('aria-expanded',String(!editor.hidden));
+        if (!editor.hidden) editor.querySelector('input,select').focus();
+        break;
+      }
+      case 'save-inline-category': {
+        const editor = button.closest('[data-inline-category]');
+        const field = editor.querySelector('input,select');
+        const name = field.value.trim();
         await addCategory(id,name);
-        const form = el('work-form');
         if (id === 'work') {
-          button.previousElementSibling.insertAdjacentHTML('beforeend',
-            `<label><input type="checkbox" name="categories" checked value="${escape(name.trim())}"> ${escape(name.trim())}</label>`);
+          const options = el('work-category-options');
+          const existing = [...options.querySelectorAll('input')].find(option => option.value === name);
+          if (existing) existing.checked = true;
+          else options.insertAdjacentHTML('beforeend',
+            `<label><input type="checkbox" name="categories" checked value="${escape(name)}"> ${escape(name)}</label>`);
         } else {
-          for (const field of form.querySelectorAll('[name=expenseName]')) field.add(new Option(name.trim(),name.trim()));
-          el('expense-list').insertAdjacentHTML('beforeend',expenseRow({name:name.trim()}));
+          const fields = [...el('expense-list').querySelectorAll('[name=expenseName]')];
+          for (const optionList of fields) {
+            if (![...optionList.options].some(option => option.value === name)) optionList.add(new Option(name,name));
+          }
+          const unnamed = fields.find(optionList => !optionList.value);
+          if (unnamed) unnamed.value = name;
+          else el('expense-list').insertAdjacentHTML('beforeend',expenseRow({name}));
         }
+        if (field.tagName === 'SELECT') field.selectedOptions[0]?.remove();
+        field.value = '';
+        editor.hidden = true;
+        const toggle = el('work-form').querySelector(`[data-action="inline-category"][data-id="${id}"]`);
+        toggle.setAttribute('aria-expanded','false');
+        toggle.focus();
+        feedback(name+'を追加しました。');
         break;
       }
       case 'delete-work':
